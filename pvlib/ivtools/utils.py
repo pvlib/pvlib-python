@@ -285,7 +285,9 @@ def _schumaker_qspline(x, y, use_numba=False):
     if use_numba:
         return _schumaker_qspline_numba(x_2d, y)
 
-    return _schumaker_qspline_numpy_batch(x_2d, y)
+    results = _schumaker_qspline_numpy_batch(x_2d, y)
+    # keep old behavior, drop nknots
+    return results[:4]
 
 
 def _schumaker_qspline_numpy_batch(x, y):

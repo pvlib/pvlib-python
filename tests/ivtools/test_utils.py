@@ -64,7 +64,7 @@ def test__schmumaker_qspline_numpy(x, y, expected):
     np.testing.assert_allclose(t, expected[1], atol=0.0001)
     np.testing.assert_allclose(yhat, expected[2], atol=0.0001)
     np.testing.assert_allclose(kflag, expected[3], atol=0.0001)
-    assert nknots==len(t)
+    assert nknots == len(t)
 
 
 @pytest.mark.parametrize("seed", [0, 1, 42])
@@ -86,15 +86,18 @@ def test__schmumaker_qspline_numba_matches_numpy(seed):
         + 0.03 * x[::4]
     )
 
-    t_batch, c_batch, yhat, kflag, nknots = _schumaker_qspline(x, y, use_numba=True)
+    t_batch, c_batch, yhat, kflag, nknots = _schumaker_qspline(
+        x, y, use_numba=True)
 
     # iterate through rows of x, y and use numpy
     for row in range(batch):
-        t_ref, c_ref, yhat_ref, kflag_ref, nknots_ref = _schumaker_qspline(x[row], y[row])
+        t_ref, c_ref, yhat_ref, kflag_ref, nknots_ref = _schumaker_qspline(
+            x[row], y[row])
 
         count = nknots[row]
         np.testing.assert_array_equal(t_batch[row, :count].shape, t_ref.shape)
-        np.testing.assert_array_equal(c_batch[row, :count - 1].shape, c_ref.shape)
+        np.testing.assert_array_equal(c_batch[row, :count - 1].shape,
+                                      c_ref.shape)
 
         np.testing.assert_allclose(
             t_batch[row, :count],

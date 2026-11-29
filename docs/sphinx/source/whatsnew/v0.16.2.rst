@@ -15,7 +15,11 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * :py:func:`pvlib.iotools.get_pvgis_tmy` now accounts for the time zone in
-  the EPW header when coercing the year or rolling the data. (:issue:`2956`)
+  the EPW header when coercing the year or rolling the data. For the PVGIS
+  sample at 45°N, 8°E, the header declares UTC+1 and the hourly values match
+  the JSON file on a UTC clock. Applying the header offset moves the EPW
+  values one hour earlier than JSON. Use ``outputformat='json'`` for the
+  PVGIS UTC series. (:issue:`2956`)
 * Correct the Series name in ``ModelChain.results.dc_ohmic_losses`` from
   ``i_mp`` to ``p_dc_ohmic_loss`` when using ``dc_ohms_from_percent``.
   (:issue:`1959`, :pull:`2912`)

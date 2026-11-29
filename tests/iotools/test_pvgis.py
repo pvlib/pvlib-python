@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 import io
 import pytest
+import re
 import requests
+from zoneinfo import ZoneInfo
 from pvlib.iotools import get_pvgis_tmy, read_pvgis_tmy
 from pvlib.iotools import get_pvgis_hourly, read_pvgis_hourly
 from pvlib.iotools import get_pvgis_horizon
@@ -542,6 +544,17 @@ def test_get_pvgis_tmy_epw(expected, epw_meta):
     _compare_pvgis_tmy_epw(expected, epw_meta, pvgis_data)
 
 
+def test_get_pvgis_tmy_epw_default_utc(requests_mock):
+    path = TESTS_DATA_DIR / 'tmy_45.000_8.000_2005_2023.epw'
+    requests_mock.get('https://re.jrc.ec.europa.eu/api/tmy',
+                      content=path.read_bytes())
+    data, _ = get_pvgis_tmy(45, 8, outputformat='epw')
+
+    # The file reports 149 W/m² for January 1, EPW hour 10. The interval
+    # starts at 09:00 local time and the header declares UTC+1.
+    assert data.at[pd.Timestamp('1990-01-01 08:00', tz='UTC'), 'ghi'] == 149
+
+
 @pytest.mark.parametrize(
     'source_tz, target_tz, year, first_row, first_minute',
     [(9, None, 1990, 9, 0), (0, None, 1990, 0, 0),
@@ -553,6 +566,9 @@ def test_get_pvgis_tmy_epw_timezone(requests_mock, source_tz, target_tz,
     header, rows = path.read_bytes().split(b'\n', 1)
     fields = header.split(b',')
     fields[8] = str(source_tz).encode()
+    # Select February and March from a leap year. Converting in the source
+    # years would create a February 29 when crossing this month boundary.
+    rows = re.sub(rb'^\d{4},([23]),', rb'2020,\1,', rows, flags=re.MULTILINE)
     requests_mock.get('https://re.jrc.ec.europa.eu/api/tmy',
                       content=b','.join(fields) + b'\n' + rows)
 
@@ -562,7 +578,7 @@ def test_get_pvgis_tmy_epw_timezone(requests_mock, source_tz, target_tz,
 
     # The first observation of the target year can come from either end
     # of the local year. A TMY has no February 29, even in a leap year.
-    tz = 'Etc/GMT-2' if target_tz == 2 else 'UTC'
+    tz = ZoneInfo('Etc/GMT-2' if target_tz == 2 else 'UTC')
     hours = pd.date_range(f'{year}-01-01', f'{year + 1}-01-01', freq='h',
                           inclusive='left', tz=tz, name=f'time({tz})')
     hours = hours[~((hours.month == 2) & (hours.day == 29))]

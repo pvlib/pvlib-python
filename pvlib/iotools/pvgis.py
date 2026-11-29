@@ -447,8 +447,9 @@ def get_pvgis_tmy(latitude, longitude, outputformat='json', usehorizon=True,
     outputformat : str, default 'json'
         Must be in ``['csv', 'epw', 'json']``. See PVGIS TMY tool
         documentation [2]_ for more info. EPW timestamps use the UTC offset
-        in the file header. At some locations PVGIS supplies EPW and JSON
-        data with inconsistent timing. Use JSON for the PVGIS UTC time series.
+        in the file header. At some locations this places the hourly values
+        one hour earlier than in the PVGIS JSON file. Use
+        ``outputformat='json'`` for the PVGIS UTC time series.
     usehorizon : bool, default True
         include effects of horizon
     userhorizon : list of float, optional

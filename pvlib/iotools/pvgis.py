@@ -18,7 +18,6 @@ import io
 import json
 from pathlib import Path
 import requests
-import numpy as np
 import pandas as pd
 import zoneinfo
 from pvlib.iotools import read_epw
@@ -406,29 +405,21 @@ def read_pvgis_hourly(filename, pvgis_format=None, map_variables=True):
 
 
 def _coerce_and_roll_tmy(tmy_data, tz, year):
-    """
-    Assumes ``tmy_data`` input is UTC, converts from UTC to ``tz``, rolls
-    dataframe so timeseries starts at midnight, and forces all indices to
-    ``year``. Only works for integer ``tz``, but ``None`` and ``False`` are
-    re-interpreted as zero / UTC.
+    """Convert hourly TMY data from its source time zone to a typical year
+    in the requested fixed-offset time zone (UTC by default).
     """
     if tz:
         tzname = zoneinfo.ZoneInfo(f'Etc/GMT{-tz:+d}')  # noqa: E231
     else:
-        tz = 0
         tzname = zoneinfo.ZoneInfo('UTC')
-    new_index = pd.DatetimeIndex([
-        timestamp.replace(year=year, tzinfo=tzname)
-        for timestamp in tmy_data.index],
-        name=f'time({tzname})')
-    new_tmy_data = pd.DataFrame(
-        np.roll(tmy_data, tz, axis=0),
-        columns=tmy_data.columns,
-        index=new_index)
-    # GH 2399
-    new_tmy_data = \
-        new_tmy_data.astype(dtype=dict(zip(tmy_data.columns, tmy_data.dtypes)))
-    return new_tmy_data
+
+    # The months can come from different years. Convert on a continuous
+    # non-leap calendar so crossing a month boundary cannot introduce Feb 29.
+    typical_year = tmy_data.index.map(lambda ts: ts.replace(year=1990))
+    local_time = typical_year.tz_convert(tzname)
+    # Fold observations crossing New Year back into the requested TMY.
+    index = local_time.map(lambda ts: ts.replace(year=year))
+    return tmy_data.set_axis(index.rename(f'time({tzname})')).sort_index()
 
 
 def get_pvgis_tmy(latitude, longitude, outputformat='json', usehorizon=True,
@@ -455,7 +446,9 @@ def get_pvgis_tmy(latitude, longitude, outputformat='json', usehorizon=True,
         Longitude in degrees east
     outputformat : str, default 'json'
         Must be in ``['csv', 'epw', 'json']``. See PVGIS TMY tool
-        documentation [2]_ for more info.
+        documentation [2]_ for more info. EPW timestamps use the UTC offset
+        in the file header. At some locations PVGIS supplies EPW and JSON
+        data with inconsistent timing. Use JSON for the PVGIS UTC time series.
     usehorizon : bool, default True
         include effects of horizon
     userhorizon : list of float, optional
@@ -474,9 +467,10 @@ def get_pvgis_tmy(latitude, longitude, outputformat='json', usehorizon=True,
     timeout : int, default 30
         time in seconds to wait for server response before timeout
     roll_utc_offset: int, optional
-        Use to specify a time zone other than the default UTC zero and roll
-        dataframe by ``roll_utc_offset`` so it starts at midnight on January
-        1st. Ignored if ``None``, otherwise will force year to ``coerce_year``.
+        UTC offset in hours for the output index. The data are ordered from
+        January 1 in that time zone. Specifying an offset also coerces the
+        year, even if ``coerce_year`` is None. The default output zone when
+        coercing the year is UTC.
     coerce_year: int, default 1990
         Use to force indices to desired year. Defaults to 1990. Specify
         ``None`` to return the actual indices used for the TMY. If

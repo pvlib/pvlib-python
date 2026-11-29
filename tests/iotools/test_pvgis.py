@@ -542,6 +542,35 @@ def test_get_pvgis_tmy_epw(expected, epw_meta):
     _compare_pvgis_tmy_epw(expected, epw_meta, pvgis_data)
 
 
+@pytest.mark.parametrize(
+    'source_tz, target_tz, year, first_row, first_minute',
+    [(9, None, 1990, 9, 0), (0, None, 1990, 0, 0),
+     (-7, 2, 2020, -9, 0), (5.5, None, 2020, 6, 30)])
+def test_get_pvgis_tmy_epw_timezone(requests_mock, source_tz, target_tz,
+                                    year, first_row, first_minute):
+    # Exercise the EPW reader and the public conversion path without the API.
+    path = TESTS_DATA_DIR / 'tmy_45.000_8.000_2005_2023.epw'
+    header, rows = path.read_bytes().split(b'\n', 1)
+    fields = header.split(b',')
+    fields[8] = str(source_tz).encode()
+    requests_mock.get('https://re.jrc.ec.europa.eu/api/tmy',
+                      content=b','.join(fields) + b'\n' + rows)
+
+    raw, _ = get_pvgis_tmy(45, 8, outputformat='epw', coerce_year=None)
+    data, _ = get_pvgis_tmy(45, 8, outputformat='epw', coerce_year=year,
+                            roll_utc_offset=target_tz)
+
+    # The first observation of the target year can come from either end
+    # of the local year. A TMY has no February 29, even in a leap year.
+    tz = 'Etc/GMT-2' if target_tz == 2 else 'UTC'
+    hours = pd.date_range(f'{year}-01-01', f'{year + 1}-01-01', freq='h',
+                          inclusive='left', tz=tz, name=f'time({tz})')
+    hours = hours[~((hours.month == 2) & (hours.day == 29))]
+    expected = pd.concat([raw.iloc[first_row:], raw.iloc[:first_row]])
+    expected.index = hours + pd.Timedelta(minutes=first_minute)
+    pd.testing.assert_frame_equal(data, expected, check_freq=False)
+
+
 def _compare_pvgis_tmy_epw(expected, epw_meta, pvgis_data):
     data, meta = pvgis_data
     assert np.allclose(data.ghi, expected['G(h)'])

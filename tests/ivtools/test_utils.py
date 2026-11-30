@@ -5,7 +5,7 @@ from pvlib.ivtools.utils import _numdiff, rectify_iv_curve, astm_e1036
 from pvlib.ivtools.utils import _schumaker_qspline, _schumaker_qspline_numpy
 from pvlib.ivtools.utils import _lambertw_pvlib
 
-from tests.conftest import TESTS_DATA_DIR
+from tests.conftest import TESTS_DATA_DIR, requires_numba
 
 
 @pytest.fixture
@@ -67,6 +67,7 @@ def test__schmumaker_qspline_numpy(x, y, expected):
     assert nknots == len(t)
 
 
+@requires_numba
 @pytest.mark.parametrize("seed", [0, 1, 42])
 def test__schmumaker_qspline_numba_matches_numpy(seed):
     rng = np.random.default_rng(seed)

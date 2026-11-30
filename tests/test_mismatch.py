@@ -38,7 +38,7 @@ def test__singlediode_mismatch_isc_voc():
     assert np.isclose(voc[0], expected_voc.sum())
 
 
-def test__singlediode_mismatch_cliffsim():
+def test__singlediode_mismatch_five_points():
     # Reference values transcribed from CliffSim-1-compare.xlsx.
     # The expected values are from the non-Cliff spreadsheet column.
     IL = np.array([[6.], [4.]])

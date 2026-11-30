@@ -108,7 +108,8 @@ def test__schmumaker_qspline_2d(seed):
     t_ref, c_ref, yhat_ref, kflag_ref, nknots_ref = _schumaker_qspline(
         x, y)
 
-    # compare results: iterate through rows of x, y
+    # compare results: iterate through rows of x, y, since output is padded
+    # with nan
     for row in range(batch):
 
         c1 = nknots[row]
@@ -126,7 +127,7 @@ def test__schmumaker_qspline_2d(seed):
         )
         np.testing.assert_allclose(
             c_batch[row, :c1 - 1],
-            c_ref[row, :c2 -1],
+            c_ref[row, :c2 - 1],
             rtol=1e-11,
             atol=1e-12,
         )
@@ -136,32 +137,6 @@ def test__schmumaker_qspline_2d(seed):
         assert np.isnan(c_batch[row, c1 - 1:]).all()
         assert np.isnan(t_ref[row, c2:]).all()
         assert np.isnan(c_ref[row, c2 - 1:]).all()
-    # # iterate through rows of x, y and use numpy
-    # for row in range(batch):
-    #     t_ref, c_ref, yhat_ref, kflag_ref = _schumaker_qspline(
-    #         x[row], y[row])
-
-    #     count = nknots[row]
-    #     np.testing.assert_array_equal(t_batch[row, :count].shape, t_ref.shape)
-    #     np.testing.assert_array_equal(c_batch[row, :count - 1].shape,
-    #                                   c_ref.shape)
-
-    #     np.testing.assert_allclose(
-    #         t_batch[row, :count],
-    #         t_ref,
-    #         rtol=1e-11,
-    #         atol=1e-12,
-    #     )
-    #     np.testing.assert_allclose(
-    #         c_batch[row, :count - 1],
-    #         c_ref,
-    #         rtol=1e-11,
-    #         atol=1e-12,
-    #     )
-
-    #     # Check that the unused, padded output entries are NaN.
-    #     assert np.isnan(t_batch[row, count:]).all()
-    #     assert np.isnan(c_batch[row, count - 1:]).all()
 
 
 def test__schumaker_qspline_error_messages():

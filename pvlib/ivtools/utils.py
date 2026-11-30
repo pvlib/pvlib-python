@@ -287,10 +287,10 @@ def _schumaker_qspline(x, y, use_numba=False):
     if use_numba:
         return _schumaker_qspline_numba(x_2d, y)
     else:
-        return _schumaker_qspline_numpy_batch(x_2d, y)
+        return _schumaker_qspline_numpy_2d(x_2d, y)
 
 
-def _schumaker_qspline_numpy_batch(x, y):
+def _schumaker_qspline_numpy_2d(x, y):
     """Apply the 1D NumPy implementation row by row and pad its results."""
     batch, n = y.shape
     max_knots = 2 * n - 1
@@ -699,8 +699,7 @@ def _schumaker_qspline_numba(x, y):
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
 
-    # The kernel processes batches. Promote 1D inputs to a one-row batch,
-    # then remove that batch dimension and the padding for the 1D result.
+    # The numba kernel processes 2d. Promote 1D inputs to 2D (1, n),
     was_1d = x.ndim == 1 and y.ndim == 1
     if was_1d:
         x = x[None, :]
@@ -709,15 +708,9 @@ def _schumaker_qspline_numba(x, y):
     x = np.ascontiguousarray(x, dtype=np.float64)
     y = np.ascontiguousarray(y, dtype=np.float64)
 
-    if x.ndim != 2 or y.ndim != 2 or x.shape != y.shape:
-        raise ValueError("Numba inputs must be matching 2D arrays")
-    if x.shape[1] < 3:
-        raise ValueError("Each row must contain at least 3 points")
-    if np.any(np.diff(x, axis=1) <= 0.0):
-        raise ValueError("Each row of x must be strictly increasing")
-
     t, c, yhat, kflag, nknots = _schumaker_qspline_numba_kernel(x, y)
 
+    # if input is 1D, return 1D results
     if was_1d:
         count = int(nknots[0])
         return (

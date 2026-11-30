@@ -72,10 +72,8 @@ def test__singlediode_mismatch_five_points():
 
 
 def test__v_from_i_mismatch_cliffsim():
-    # Reference values transcribed from CliffSim-1-compare.xlsx and
-    # points_of_interest_1_to_6A.csv. The Keith and Norman solutions are
-    # compared against the same pvlib calculation. For Norman's solution,
-    # use columns A (current) and B (string voltage); ignore columns C-E.
+    # Expected values from SunSolve (K. McIntosh, private communication,
+    # Sept. 2026) and from Xyce (N. Jost, private communication, Sept. 2026).
     IL = np.array([[6.], [4.]])
     Io = np.array([[1e-9], [5e-8]])
     Rs = np.array([[0.5], [0.7]])

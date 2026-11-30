@@ -21,6 +21,9 @@ Bug fixes
   is scalar (:issue:`2881`, :pull:`2882`)
 * :py:func:`pvlib.scaling.wvm` no longer returns all NaNs when ``positions``
   contains a single site (:issue:`2895`, :pull:`2896`)
+* Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
+  uses. Its docstring named the GridData endpoint; should be StnData.
+  (:pull:`2950`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -65,6 +68,9 @@ Requirements
 
 Maintenance
 ~~~~~~~~~~~
+* Add file ``.git-blame-ignore-revs`` to exclude commits from blame history.
+  It is used automatically by GitHub. Developers may set this behavior locally with
+  ``git config blame.ignoreRevsFile .git-blame-ignore-revs``. (:pull:`2933`)
 
 
 Contributors
@@ -80,3 +86,4 @@ Contributors
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Dylan Pulver (:ghuser:`dylanpulver`)

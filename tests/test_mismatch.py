@@ -103,3 +103,42 @@ def test__v_from_i_mismatch_corroboration():
         voltages[:, sunsolve_voltages.shape[1]], keith_voltages,
         atol=5e-3, rtol=0.)
     np.testing.assert_allclose(voltages, xyce_voltages, atol=2e-2, rtol=0.)
+
+
+def test__v_from_i_mismatch_single_curve():
+    # One IV curve in should give the same IV curve out. Use parameters from
+    # the SunSolve/Xyce comparison and evaluate many voltage points by first
+    # choosing 50 current points.
+    IL = np.array([[6.]])
+    Io = np.array([[1e-9]])
+    Rs = np.array([[0.5]])
+    Rsh = np.array([[2000.]])
+    nNsVth = np.array([[2.5]])
+    neg_v_limit = -5.
+    currents = np.linspace(0., 5.5, 50)[np.newaxis, :]
+
+    expected = _singlediode._lambertw_v_from_i(
+        currents, IL, Io, Rs, Rsh, nNsVth)
+    voltages = _v_from_i_mismatch(
+        currents, IL, Io, Rs, Rsh, nNsVth, neg_v_limit=neg_v_limit)
+
+    np.testing.assert_allclose(voltages, expected)
+
+
+def test__v_from_i_mismatch_identical_curves_in_series():
+    # Two identical IV curves in series should have the same current and the
+    # sum of the voltages from the two curves.
+    IL = np.array([[6.], [6.]])
+    Io = np.array([[1e-9], [1e-9]])
+    Rs = np.array([[0.5], [0.5]])
+    Rsh = np.array([[2000.], [2000.]])
+    nNsVth = np.array([[2.5], [2.5]])
+    neg_v_limit = -5.
+    currents = np.linspace(0., 5.5, 50)[np.newaxis, :]
+
+    expected_single = _singlediode._lambertw_v_from_i(
+        currents, IL[:1], Io[:1], Rs[:1], Rsh[:1], nNsVth[:1])
+    voltages = _v_from_i_mismatch(
+        currents, IL, Io, Rs, Rsh, nNsVth, neg_v_limit=neg_v_limit)
+
+    np.testing.assert_allclose(voltages, 2 * expected_single)

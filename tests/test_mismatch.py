@@ -71,7 +71,7 @@ def test__singlediode_mismatch_five_points():
     np.testing.assert_allclose(ff, expected['ff'], atol=1e-5, rtol=0.)
 
 
-def test__v_from_i_mismatch_cliffsim():
+def test__v_from_i_mismatch_corroboration():
     # Expected values from SunSolve (K. McIntosh, private communication,
     # Sept. 2026) and from Xyce (N. Jost, private communication, Sept. 2026).
     IL = np.array([[6.], [4.]])

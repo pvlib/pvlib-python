@@ -217,23 +217,23 @@ def _schumaker_qspline(x, y, use_numba=False):
     -------
     t : ndarray
         Knot locations. For 1D input, shape is ``(M,)``. For 2D input,
-        shape is ``(B, 2*K - 1)`` and rows are padded with NaN.
+        shape is ``(N, 2*K - 1)`` and rows are padded with NaN.
     c : ndarray
         Quadratic coefficients for intervals between successive knots.
         The polynomial for interval i is
         ``c[i, 0] * (z - t[i])**2 + c[i, 1] * (z - t[i]) + c[i, 2]``.
         For 1D input, shape is ``(M - 1, 3)``. For 2D input, shape is
-        ``(B, 2*K - 2, 3)`` and rows are padded with NaN.
+        ``(N, 2*K - 2, 3)`` and rows are padded with NaN.
     yhat : ndarray
         Values at the knots. For 1D input, shape is ``(M,)``. For 2D
-        input, shape is ``(B, 2*K - 1)`` and rows are padded with NaN.
+        input, shape is ``(N, 2*K - 1)`` and rows are padded with NaN.
     kflag : ndarray
         Boolean flags identifying inserted knots. For 1D input, shape is
-        ``(M,)``. For 2D input, shape is ``(B, 2*K - 1)``. Padding is
+        ``(M,)``. For 2D input, shape is ``(N, 2*K - 1)``. Padding is
         False; use ``nknots`` to distinguish padding from valid entries.
     nknots : int or ndarray of int
         Number of valid knots. For 1D input, this is an integer. For 2D
-        input, this is an integer array of shape ``(B,)``. For row b,
+        input, this is an integer array of shape ``(N,)``. For row b,
         the valid outputs are ``t[b, :nknots[b]]``,
         ``yhat[b, :nknots[b]]``, ``kflag[b, :nknots[b]]``, and
         ``c[b, :nknots[b] - 1]``.
@@ -265,9 +265,9 @@ def _schumaker_qspline(x, y, use_numba=False):
             t, c, yhat, kflag, nknots = _schumaker_qspline_numba(x, y)
             return t, c, yhat, kflag, int(nknots)
         else:
-            t, c, yhat, kflag, _ = _schumaker_qspline_numpy(x, y)
+            t, c, yhat, kflag, nknots = _schumaker_qspline_numpy(x, y)
             kflag = np.asarray(kflag, dtype=bool)
-            return t, c, yhat, kflag
+            return t, c, yhat, kflag, nknots
 
     # 2D y: each row is a separate curve.
     if x.ndim == 1:
@@ -286,10 +286,8 @@ def _schumaker_qspline(x, y, use_numba=False):
 
     if use_numba:
         return _schumaker_qspline_numba(x_2d, y)
-
-    t, c, yhat, kflag, _ = _schumaker_qspline_numpy_batch(x_2d, y)
-    # keep old behavior, drop nknots
-    return t, c, yhat, kflag
+    else:
+        return _schumaker_qspline_numpy_batch(x_2d, y)
 
 
 def _schumaker_qspline_numpy_batch(x, y):

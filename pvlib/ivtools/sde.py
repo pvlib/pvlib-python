@@ -330,8 +330,8 @@ def _fit_sandia_cocontent(voltage, current, nsvth):
 
     # Fit quadratic spline to IV curve in order to compute the co-content
     # (i.e., integral of Isc - I over V) more accurately
-
-    t, c, yhat, kflag = _schumaker_qspline(voltage, current)
+    # ignore 5th output since input here is 1D
+    t, c, yhat, kflag, _ = _schumaker_qspline(voltage, current)
 
     # Calculate co-content integral
     cci = _cocontent(t, c, isc, kflag)

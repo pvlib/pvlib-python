@@ -61,24 +61,25 @@ def test_rectify_iv_curve(ivcurve):
       np.array([0., 0., 1., 0., 1., 0., 0.])))])
 def test__schmumaker_qspline_1d(x, y, expected):
     # with numpy
-    t_np, c_np, yhat_np, kflag_np = _schumaker_qspline(x, y, use_numba=False)
+    t_np, c_np, yhat_np, kflag_np, nknots_np = _schumaker_qspline(
+        x, y, use_numba=False)
     np.testing.assert_allclose(c_np, expected[0], atol=0.0001)
     np.testing.assert_allclose(t_np, expected[1], atol=0.0001)
     np.testing.assert_allclose(yhat_np, expected[2], atol=0.0001)
     np.testing.assert_allclose(kflag_np, expected[3], atol=0.0001)
     # with numba
-    t_nb, c_nb, yhat_nb, kflag_nb, nknots = _schumaker_qspline(x, y,
-                                                               use_numba=True)
+    t_nb, c_nb, yhat_nb, kflag_nb, nknots_nb = _schumaker_qspline(
+        x, y, use_numba=True)
     np.testing.assert_allclose(c_nb, expected[0], atol=0.0001)
     np.testing.assert_allclose(t_nb, expected[1], atol=0.0001)
     np.testing.assert_allclose(yhat_nb, expected[2], atol=0.0001)
     np.testing.assert_allclose(kflag_nb, expected[3], atol=0.0001)
-    assert nknots == len(t_nb)
     # numpy and numba match
     np.testing.assert_allclose(t_np, t_nb, rtol=1e-12)
     np.testing.assert_allclose(c_np, c_nb, rtol=1e-12)
     np.testing.assert_allclose(yhat_np, yhat_nb, rtol=1e-12)
     np.testing.assert_array_equal(kflag_np, kflag_nb)
+    np.testing.assert_array_equal(nknots_np, nknots_nb)
 
 
 @requires_numba
@@ -104,32 +105,63 @@ def test__schmumaker_qspline_2d(seed):
     t_batch, c_batch, yhat, kflag, nknots = _schumaker_qspline(
         x, y, use_numba=True)
 
-    # iterate through rows of x, y and use numpy
-    for row in range(batch):
-        t_ref, c_ref, yhat_ref, kflag_ref = _schumaker_qspline(
-            x[row], y[row])
+    t_ref, c_ref, yhat_ref, kflag_ref, nknots_ref = _schumaker_qspline(
+        x, y)
 
-        count = nknots[row]
-        np.testing.assert_array_equal(t_batch[row, :count].shape, t_ref.shape)
-        np.testing.assert_array_equal(c_batch[row, :count - 1].shape,
-                                      c_ref.shape)
+    # compare results: iterate through rows of x, y
+    for row in range(batch):
+
+        c1 = nknots[row]
+        c2 = nknots_ref[row]
+        np.testing.assert_array_equal(t_batch[row, :c1].shape,
+                                      t_ref[row, :c2].shape)
+        np.testing.assert_array_equal(c_batch[row, :c1 - 1].shape,
+                                      c_ref[row, :c2 - 1].shape)
 
         np.testing.assert_allclose(
-            t_batch[row, :count],
-            t_ref,
+            t_batch[row, :c1],
+            t_ref[row, :c2],
             rtol=1e-11,
             atol=1e-12,
         )
         np.testing.assert_allclose(
-            c_batch[row, :count - 1],
-            c_ref,
+            c_batch[row, :c1 - 1],
+            c_ref[row, :c2 -1],
             rtol=1e-11,
             atol=1e-12,
         )
 
         # Check that the unused, padded output entries are NaN.
-        assert np.isnan(t_batch[row, count:]).all()
-        assert np.isnan(c_batch[row, count - 1:]).all()
+        assert np.isnan(t_batch[row, c1:]).all()
+        assert np.isnan(c_batch[row, c1 - 1:]).all()
+        assert np.isnan(t_ref[row, c2:]).all()
+        assert np.isnan(c_ref[row, c2 - 1:]).all()
+    # # iterate through rows of x, y and use numpy
+    # for row in range(batch):
+    #     t_ref, c_ref, yhat_ref, kflag_ref = _schumaker_qspline(
+    #         x[row], y[row])
+
+    #     count = nknots[row]
+    #     np.testing.assert_array_equal(t_batch[row, :count].shape, t_ref.shape)
+    #     np.testing.assert_array_equal(c_batch[row, :count - 1].shape,
+    #                                   c_ref.shape)
+
+    #     np.testing.assert_allclose(
+    #         t_batch[row, :count],
+    #         t_ref,
+    #         rtol=1e-11,
+    #         atol=1e-12,
+    #     )
+    #     np.testing.assert_allclose(
+    #         c_batch[row, :count - 1],
+    #         c_ref,
+    #         rtol=1e-11,
+    #         atol=1e-12,
+    #     )
+
+    #     # Check that the unused, padded output entries are NaN.
+    #     assert np.isnan(t_batch[row, count:]).all()
+    #     assert np.isnan(c_batch[row, count - 1:]).all()
 
 
 def test__schumaker_qspline_error_messages():

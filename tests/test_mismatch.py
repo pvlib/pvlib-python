@@ -39,8 +39,9 @@ def test__singlediode_mismatch_isc_voc():
 
 
 def test__singlediode_mismatch_five_points():
-    # Reference values transcribed from CliffSim-1-compare.xlsx.
-    # The expected values are from the non-Cliff spreadsheet column.
+    # Expected values from SunSolve (K. McIntosh, private communcication,
+    # Sept. 2026). pvlib calculations are corroborated by comparison with
+    # the SunSolve calculations.
     IL = np.array([[6.], [4.]])
     Io = np.array([[1e-9], [5e-8]])
     Rs = np.array([[0.5], [0.7]])

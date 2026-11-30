@@ -261,11 +261,11 @@ def _schumaker_qspline(x, y, use_numba=False):
 
         if use_numba:
             t, c, yhat, kflag, nknots = _schumaker_qspline_numba(x, y)
+            return t, c, yhat, kflag, int(nknots)
         else:
-            t, c, yhat, kflag, nknots = _schumaker_qspline_numpy(x, y)
+            t, c, yhat, kflag, _ = _schumaker_qspline_numpy(x, y)
             kflag = np.asarray(kflag, dtype=bool)
-
-        return t, c, yhat, kflag, int(nknots)
+            return t, c, yhat, kflag
 
     # 2D y: each row is a separate curve.
     if x.ndim == 1:

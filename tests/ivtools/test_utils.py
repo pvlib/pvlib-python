@@ -92,7 +92,7 @@ def test__schmumaker_qspline_numba_matches_numpy(seed):
 
     # iterate through rows of x, y and use numpy
     for row in range(batch):
-        t_ref, c_ref, yhat_ref, kflag_ref, nknots_ref = _schumaker_qspline(
+        t_ref, c_ref, yhat_ref, kflag_ref = _schumaker_qspline(
             x[row], y[row])
 
         count = nknots[row]

@@ -102,4 +102,4 @@ def test__v_from_i_mismatch_corroboration():
     np.testing.assert_allclose(
         voltages[:, sunsolve_voltages.shape[1]], keith_voltages,
         atol=5e-3, rtol=0.)
-    np.testing.assert_allclose(voltages, norman_voltages, atol=2e-2, rtol=0.)
+    np.testing.assert_allclose(voltages, xyce_voltages, atol=2e-2, rtol=0.)

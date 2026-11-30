@@ -247,12 +247,14 @@ def _schumaker_qspline(x, y, use_numba=False):
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
 
+    # check inputs: array dimension, minimum points
     if y.ndim not in (1, 2):
         raise ValueError("y must be a 1D or 2D array")
 
     if y.shape[-1] < 3:
         raise ValueError("Each curve must contain at least 3 points")
 
+    # operate on 1D input
     if y.ndim == 1:
         if x.ndim != 1 or x.shape != y.shape:
             raise ValueError("For 1D y, x must be 1D and have the same shape")

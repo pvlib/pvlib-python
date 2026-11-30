@@ -58,18 +58,30 @@ def test_rectify_iv_curve(ivcurve):
       np.array([-.5, -.1, -.05, 0., .1, .2, .3]),
       np.array([-5., -1., -.297, .2, .3485, .5, 2.]),
       np.array([0., 0., 1., 0., 1., 0., 0.])))])
-def test__schmumaker_qspline_numpy(x, y, expected):
-    t, c, yhat, kflag, nknots = _schumaker_qspline_numpy(x, y)
-    np.testing.assert_allclose(c, expected[0], atol=0.0001)
-    np.testing.assert_allclose(t, expected[1], atol=0.0001)
-    np.testing.assert_allclose(yhat, expected[2], atol=0.0001)
-    np.testing.assert_allclose(kflag, expected[3], atol=0.0001)
-    assert nknots == len(t)
+def test__schmumaker_qspline_1d(x, y, expected):
+    # with numpy
+    t_np, c_np, yhat_np, kflag_np = _schumaker_qspline(x, y, use_numba=False)
+    np.testing.assert_allclose(c_np, expected[0], atol=0.0001)
+    np.testing.assert_allclose(t_np, expected[1], atol=0.0001)
+    np.testing.assert_allclose(yhat_np, expected[2], atol=0.0001)
+    np.testing.assert_allclose(kflag_np, expected[3], atol=0.0001)
+    # with numba
+    t_nb, c_nb, yhat_nb, kflag_nb, nknots = _schumaker_qspline(x, y, use_numba=True)
+    np.testing.assert_allclose(c_nb, expected[0], atol=0.0001)
+    np.testing.assert_allclose(t_nb, expected[1], atol=0.0001)
+    np.testing.assert_allclose(yhat_nb, expected[2], atol=0.0001)
+    np.testing.assert_allclose(kflag_nb, expected[3], atol=0.0001)
+    assert nknots == len(t_nb)
+    # numpy and numba match
+    np.testing.assert_allclose(t_np, t_nb, rtol=1e-12)
+    np.testing.assert_allclose(c_np, c_nb, rtol=1e-12)
+    np.testing.assert_allclose(yhat_np, yhat_nb, rtol=1e-12)
+    np.testing.assert_array_equal(kflag_np, kflag_nb)
 
 
 @requires_numba
 @pytest.mark.parametrize("seed", [0, 1, 42])
-def test__schmumaker_qspline_numba_matches_numpy(seed):
+def test__schmumaker_qspline_2d(seed):
     rng = np.random.default_rng(seed)
 
     batch = 32
@@ -116,6 +128,81 @@ def test__schmumaker_qspline_numba_matches_numpy(seed):
         # Check that the unused, padded output entries are NaN.
         assert np.isnan(t_batch[row, count:]).all()
         assert np.isnan(c_batch[row, count - 1:]).all()
+
+
+def test__schumaker_qspline_error_messages():
+    # y must be 1D or 2D.
+    with pytest.raises(ValueError, match=r"^y must be a 1D or 2D array$"):
+        _schumaker_qspline(
+            x=np.zeros((3,)),
+            y=np.zeros((1, 1, 1)),
+        )
+    # Each curve must contain at least three points.
+    with pytest.raises(
+        ValueError,
+        match=r"^Each curve must contain at least 3 points$",
+    ):
+        _schumaker_qspline(
+            x=np.array([0.0, 1.0]),
+            y=np.array([0.0, 1.0]),
+        )
+    # For 1D y, x must be 1D and have the same shape.
+    with pytest.raises(
+        ValueError,
+        match=r"^For 1D y, x must be 1D and have the same shape$",
+    ):
+        _schumaker_qspline(
+            x=np.array([[0.0, 1.0, 2.0]]),
+            y=np.array([0.0, 1.0, 2.0]),
+        )
+    # x must be strictly increasing for 1D inputs.
+    with pytest.raises(
+        ValueError,
+        match=r"^x must be strictly increasing$",
+    ):
+        _schumaker_qspline(
+            x=np.array([0.0, 2.0, 1.0]),
+            y=np.array([0.0, 1.0, 2.0]),
+        )
+    # A shared 1D x grid must have one value per column of y.
+    with pytest.raises(
+        ValueError,
+        match=r"^1D x must have one value per column of y$",
+    ):
+        _schumaker_qspline(
+            x=np.array([0.0, 1.0]),
+            y=np.zeros((2, 3)),
+        )
+    # A 2D x array must have the same shape as y.
+    with pytest.raises(
+        ValueError,
+        match=r"^2D x and y must have the same shape$",
+    ):
+        _schumaker_qspline(
+            x=np.zeros((2, 4)),
+            y=np.zeros((2, 3)),
+        )
+    # x must be either 1D or 2D.
+    with pytest.raises(
+        ValueError,
+        match=r"^x must be a 1D or 2D array$",
+    ):
+        _schumaker_qspline(
+            x=np.zeros((1, 2, 3)),
+            y=np.zeros((2, 3)),
+        )
+    # Every row of a 2D x array must be strictly increasing.
+    with pytest.raises(
+        ValueError,
+        match=r"^Each row of x must be strictly increasing$",
+    ):
+        _schumaker_qspline(
+            x=np.array([
+                [0.0, 2.0, 1.0],
+                [0.0, 1.0, 2.0],
+            ]),
+            y=np.zeros((2, 3)),
+        )
 
 
 @pytest.fixture

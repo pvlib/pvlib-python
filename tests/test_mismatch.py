@@ -100,6 +100,6 @@ def test__v_from_i_mismatch_cliffsim():
         currents, IL, Io, Rs, Rsh, nNsVth, neg_v_limit=neg_v_limit)
 
     np.testing.assert_allclose(
-        voltages[:, :keith_voltages.shape[1]], keith_voltages,
+        voltages[:, sunsolve_voltages.shape[1]], keith_voltages,
         atol=5e-3, rtol=0.)
     np.testing.assert_allclose(voltages, norman_voltages, atol=2e-2, rtol=0.)

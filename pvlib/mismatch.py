@@ -126,8 +126,8 @@ def _insert_mpp(vol, cur, vmp, imp):
 
 
 def _singlediode_mismatch(photocurrent, saturation_current, resistance_series,
-                         resistance_shunt, nNsVth, neg_v_limit=0.,
-                         npts=100):
+                          resistance_shunt, nNsVth, neg_v_limit=0.,
+                          npts=100):
     r'''Solve the IV curve for series-connected devices where each device
     is described by the single diode equation.
 

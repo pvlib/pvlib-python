@@ -86,7 +86,7 @@ def fit_villalva(
 
     Parameter extraction for Villalva's single-diode model [1]_ is
     described in [2]_. Parameter estimation increments the series
-    resistance from zero. For each candidate :math:`R_s`, the
+    resistance :math:`R_s` from zero. For each :math:`R_s`, the
     corresponding :math:`R_{sh}`, :math:`I_L`, and :math:`I_0` are
     calculated, and the maximum power of the resulting single-diode
     equation is evaluated. The returned parameter solution minimizes

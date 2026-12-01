@@ -28,11 +28,10 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
-* Add the Villalva single-diode model parameter extraction method
-  :py:func:`pvlib.ivtools.sdm.fit_villalva` and the corresponding
-  operating-condition parameter calculation function
-  :py:func:`pvlib.pvsystem.calcparams_villalva`.
-  (:pull:`2878`)
+* Add the Villalva single-diode model operating-condition function
+  :py:func:`pvlib.pvsystem.calcparams_villalva` and the corresponding
+  parameter extraction method :py:func:`pvlib.ivtools.sdm.fit_villalva`.
+  (:issue:`2754`, :pull:`2878`)
 
 Documentation
 ~~~~~~~~~~~~~
@@ -55,7 +54,8 @@ Documentation
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
 * Add a gallery example demonstrating Villalva single-diode model
-  parameter extraction at STC and extrapolation to different
+  parameter extraction from datasheet values, and use of the
+  Villalva SDM to calculate IV curves at different
   irradiance and temperature conditions. (:pull:`2878`)
 
 

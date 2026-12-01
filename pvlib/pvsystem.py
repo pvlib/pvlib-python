@@ -1693,9 +1693,11 @@ def calcparams_villalva(
     irrad_ref=1000.0,
     temp_ref=25.0,
 ):
-    r"""Calculate Villalva SDM parameters at operating conditions.
+    r"""Calculate five parameter values for the single diode equation at
+    effective irradiance and cell temperature using the Villalva
+    single diode model.
 
-    The Villalva auxiliary equations convert the fitted reference parameters
+    The Villalva auxiliary equations convert the reference parameters
     to the five single-diode parameters required by
     :py:func:`pvlib.pvsystem.singlediode`.
 

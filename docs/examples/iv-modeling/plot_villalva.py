@@ -60,7 +60,7 @@ print(pd.Series(module))
 # %%
 # Fit the STC parameters
 # ----------------------
-# The algorithm increments ``R_s`` and selects the valid iteration that
+# The algorithm increments ``R_s`` and selects the value that
 # minimizes the absolute difference between modeled and reference maximum
 # power, where the reference target is ``V_mp * I_mp``.
 
@@ -109,7 +109,7 @@ print(parameter_table)
 # %%
 # Evolution of maximum power with series resistance
 # -------------------------------------------------
-# This plot shows the complete valid fitting history and the selected value of
+# This plot shows the fitting history and the selected value of
 # ``R_s``.
 
 best_idx = history["abs_power_error"].idxmin()

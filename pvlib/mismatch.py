@@ -126,8 +126,8 @@ def _insert_mpp(vol, cur, vmp, imp):
 
 
 def _singlediode_mismatch(photocurrent, saturation_current, resistance_series,
-                        resistance_shunt, nNsVth, neg_v_limit=0.,
-                        npts=100):
+                         resistance_shunt, nNsVth, neg_v_limit=0.,
+                         npts=100):
     r'''Solve the IV curve for series-connected devices where each device
     is described by the single diode equation.
 
@@ -195,11 +195,13 @@ def _singlediode_mismatch(photocurrent, saturation_current, resistance_series,
     # Remove idx and use preserve_shape once available in find_root
     # https://github.com/scipy/scipy/issues/24869
     idx = np.arange(ntimes)
+
     def isc_optfn(current, idx):
         # current is ntimes only since it is common for all devices.
         # other parameters are ntimes x ndevices
         # broadcast current to ntimes x ndevices
-        cur2 = np.broadcast_to(current[np.newaxis, :], (ndevices, len(current)))
+        cur2 = np.broadcast_to(current[np.newaxis, :],
+                               (ndevices, len(current)))
         v = _iv_series_lambert_v_from_i(
             cur2, IL, I0, Rs,
             Rsh, a, neg_v_limit, ndevices, idx)
@@ -239,6 +241,7 @@ def _singlediode_mismatch(photocurrent, saturation_current, resistance_series,
 
     # objective function for MPP
     idx = np.arange(ntimes)
+
     def mpp_optfn(current, idx):
         # solve power at each current for each device
         # current is ntimes only since it is common for all devices.
@@ -276,7 +279,7 @@ def _singlediode_mismatch(photocurrent, saturation_current, resistance_series,
         voltages, currents, string_vmp, string_imp)
 
     return string_isc, string_voc, string_imp, string_vmp
-    
+
 
 def _v_from_i_mismatch(currents, photocurrent, saturation_current,
                        resistance_series,

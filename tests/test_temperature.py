@@ -2,12 +2,15 @@ import pandas as pd
 import numpy as np
 
 import pytest
-from .conftest import TESTS_DATA_DIR, assert_series_equal
+from .conftest import (TESTS_DATA_DIR, assert_series_equal,
+                       fail_on_pvlib_version)
 from numpy.testing import assert_allclose
 
 from pvlib import temperature, tools
+from pvlib._deprecation import pvlibDeprecationWarning
 
 import re
+import warnings
 
 
 @pytest.fixture
@@ -307,13 +310,14 @@ def test_noct_sam():
 
 
 def test_noct_sam_against_sam():
-    # test is constructed to reproduce output from SAM v2020.11.29.
-    # SAM calculation is the default Detailed PV System model (CEC diode model,
-    # NOCT cell temperature model), with the only change being the soiling
-    # loss is set to 0. Weather input is TMY3 for Phoenix AZ.
-    # Values are taken from the Jan 1 12:00:00 timestamp.
-    poa_total, temp_air, wind_speed, noct, module_efficiency = (
-        860.673, 25, 3, 46.4, 0.20551)
+    # inputs are from SAM v2020.11.29: the default Detailed PV System model
+    # (CEC diode model, NOCT cell temperature model), with the only change
+    # being the soiling loss is set to 0. Weather input is TMY3 for Phoenix
+    # AZ. Values are taken from the Jan 1 12:00:00 timestamp.
+    # SAM v2020.11.29 returned 43.0655 C. SAM later corrected the model to
+    # use effective irradiance (NREL/ssc#1233), and the expected value is
+    # the corrected model evaluated with the same inputs.
+    temp_air, wind_speed, noct, module_efficiency = (25, 3, 46.4, 0.20551)
     poa_total_after_refl = 851.458  # from SAM output
     # compute effective irradiance
     # spectral loss coefficients fixed in lib_cec6par.cpp
@@ -328,28 +332,85 @@ def test_noct_sam_against_sam():
     transmittance_absorptance = 0.9
     array_height = 1
     mount_standoff = 4.0
-    result = temperature.noct_sam(poa_total, temp_air, wind_speed, noct,
-                                  module_efficiency, effective_irradiance,
-                                  transmittance_absorptance, array_height,
-                                  mount_standoff)
-    expected = 43.0655
+    result = temperature.noct_sam(
+        effective_irradiance, temp_air, wind_speed, noct, module_efficiency,
+        transmittance_absorptance=transmittance_absorptance,
+        array_height=array_height, mount_standoff=mount_standoff)
+    expected = 43.0246
     # rtol from limited SAM output precision
     assert_allclose(result, expected, rtol=1e-5)
 
 
 def test_noct_sam_options():
-    poa_global, temp_air, wind_speed, noct, module_efficiency = (
-        1000., 25., 1., 45., 0.2)
-    effective_irradiance = 1100.
-    transmittance_absorptance = 0.8
-    array_height = 2
-    mount_standoff = 2.0
-    result = temperature.noct_sam(poa_global, temp_air, wind_speed, noct,
-                                  module_efficiency, effective_irradiance,
-                                  transmittance_absorptance, array_height,
-                                  mount_standoff)
-    expected = 60.477703576
+    effective_irradiance, temp_air, wind_speed, noct, module_efficiency = (
+        1100., 25., 1., 45., 0.2)
+    result = temperature.noct_sam(effective_irradiance, temp_air, wind_speed,
+                                  noct, module_efficiency,
+                                  transmittance_absorptance=0.8,
+                                  array_height=2, mount_standoff=2.0)
+    expected = 62.877665877
     assert_allclose(result, expected)
+
+
+def test_noct_sam_effective_irradiance():
+    # GH 1462: only irradiance reaching the cells heats the module, so the
+    # temperature drops with effective irradiance, also at open circuit, and
+    # stays above ambient. Inputs give NOCT conditions: 800 W/m2, 20 C air,
+    # 1 m/s wind at module height.
+    wind_speed = 1. / 0.51
+    effective_irradiance = np.array([800., 600., 160.])
+    open_circuit = temperature.noct_sam(effective_irradiance, 20., wind_speed,
+                                        41.6, 0.)
+    assert_allclose(open_circuit, [41.6, 36.2, 24.32])
+    power = temperature.noct_sam(effective_irradiance, 20., wind_speed,
+                                 41.6, 0.2)
+    assert_allclose(power, 20. + 21.6 * effective_irradiance / 800.
+                    * (1 - 0.2 / 0.9))
+    assert np.all(power > 20.)
+
+
+def test_noct_sam_new_signature_no_warning():
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        temperature.noct_sam(800., 20., 1., 45., 0.2)
+        temperature.noct_sam(800., 20., 1., 45., 0.2,
+                             transmittance_absorptance=0.8)
+        temperature.noct_sam(effective_irradiance=800., temp_air=20.,
+                             wind_speed=1., noct=45., module_efficiency=0.2)
+
+
+@fail_on_pvlib_version('0.18.0')
+@pytest.mark.parametrize('args, kwargs', [
+    # poa_global, effective_irradiance and options all positional
+    ((1000., 25., 1., 45., 0.2, 1100., 0.8, 2, 2.0), {}),
+    # poa_global positional, effective_irradiance by keyword
+    ((1000., 25., 1., 45., 0.2),
+     dict(effective_irradiance=1100., transmittance_absorptance=0.8,
+          array_height=2, mount_standoff=2.0)),
+    # poa_global by keyword
+    ((), dict(poa_global=1000., temp_air=25., wind_speed=1., noct=45.,
+              module_efficiency=0.2, effective_irradiance=1100.,
+              transmittance_absorptance=0.8, array_height=2,
+              mount_standoff=2.0)),
+])
+def test_noct_sam_legacy_signature(args, kwargs):
+    with pytest.warns(pvlibDeprecationWarning, match='effective_irradiance'):
+        result = temperature.noct_sam(*args, **kwargs)
+    assert_allclose(result, 62.877665877)
+
+
+@fail_on_pvlib_version('0.18.0')
+def test_noct_sam_legacy_signature_no_effective_irradiance():
+    # old calls that did not give effective_irradiance used poa_global, and
+    # still do, including an explicit None given positionally
+    expected = 55.230790492
+    for args, kwargs in [((1000., 25., 1., 45., 0.2, None), {}),
+                         ((1000., 25., 1., 45., 0.2, None, 0.9), {}),
+                         ((1000., 25., 1., 45., 0.2),
+                          dict(effective_irradiance=None))]:
+        with pytest.warns(pvlibDeprecationWarning):
+            result = temperature.noct_sam(*args, **kwargs)
+        assert_allclose(result, expected)
 
 
 def test_noct_sam_errors():

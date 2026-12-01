@@ -3,10 +3,13 @@ The ``temperature`` module contains functions for modeling temperature of
 PV modules and cells.
 """
 
+import functools
+import inspect
 import numpy as np
 import pandas as pd
 from pvlib.tools import sind
 from pvlib.tools import _get_sample_intervals
+from pvlib._deprecation import warn_deprecated
 import scipy
 import scipy.constants
 import warnings
@@ -937,18 +940,76 @@ def _adj_for_mounting_standoff(x):
                         [0., 18., 11., 6., 2., 0.])
 
 
-def noct_sam(poa_global, temp_air, wind_speed, noct, module_efficiency,
-             effective_irradiance=None, transmittance_absorptance=0.9,
+def _noct_sam_legacy_signature(func):
+    """
+    Accept calls written for the noct_sam signature before v0.16.2.
+
+    The old signature was ``noct_sam(poa_global, temp_air, wind_speed, noct,
+    module_efficiency, effective_irradiance=None, ...)``. A call is treated
+    as old-style if it passes ``poa_global`` by keyword, passes more than
+    five positional arguments, or passes ``effective_irradiance`` by keyword
+    together with positional arguments. Old-style calls warn and are
+    translated to the new signature, using ``effective_irradiance`` if it
+    was given and ``poa_global`` otherwise, which reproduces the corrected
+    result for the inputs the caller provided.
+
+    Remove in v0.18.0.
+    """
+    def _old_noct_sam(poa_global, temp_air, wind_speed, noct,
+                      module_efficiency, effective_irradiance=None,
+                      transmittance_absorptance=0.9, array_height=1,
+                      mount_standoff=4):
+        pass  # used only for its signature
+
+    old_signature = inspect.signature(_old_noct_sam)
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        is_old_style = ('poa_global' in kwargs or len(args) > 5
+                        or (args and 'effective_irradiance' in kwargs))
+        if not is_old_style:
+            return func(*args, **kwargs)
+
+        warn_deprecated(
+            since='0.16.2', removal='0.18.0', name='noct_sam',
+            obj_type='call signature of',
+            addendum=(' The first argument is now effective_irradiance and '
+                      'poa_global is no longer used. Optional arguments '
+                      'must be given by keyword.'))
+        old = old_signature.bind(*args, **kwargs)
+        old.apply_defaults()
+        p = old.arguments
+        irradiance = p['effective_irradiance']
+        if irradiance is None:
+            irradiance = p['poa_global']
+        return func(irradiance, p['temp_air'], p['wind_speed'], p['noct'],
+                    p['module_efficiency'],
+                    transmittance_absorptance=p['transmittance_absorptance'],
+                    array_height=p['array_height'],
+                    mount_standoff=p['mount_standoff'])
+
+    return wrapper
+
+
+@_noct_sam_legacy_signature
+def noct_sam(effective_irradiance, temp_air, wind_speed, noct,
+             module_efficiency, *, transmittance_absorptance=0.9,
              array_height=1, mount_standoff=4):
     r'''
     Cell temperature model from the System Advisor Model (SAM).
 
-    The model is described in [1]_, Section 10.6.
+    The model is described in [1]_, Section 10.6, with the correction
+    described in the Notes.
+
+    .. versionchanged:: 0.16.2
+        The first argument is ``effective_irradiance`` instead of
+        ``poa_global``, and the optional arguments are keyword-only.
 
     Parameters
     ----------
-    poa_global : numeric
-        Total incident irradiance. [W/m^2]
+    effective_irradiance : numeric
+        Irradiance that reaches the cells, i.e. plane-of-array irradiance
+        after reflection and other optical losses. [W/m^2]
 
     temp_air : numeric
         Ambient dry bulb temperature. [C]
@@ -967,10 +1028,6 @@ def noct_sam(poa_global, temp_air, wind_speed, noct, module_efficiency,
         1000 W/m^2 and 20C. Denoted as :math:`eta_{m}` in [1]_. Calculate as
         :math:`\eta_{m} = \frac{V_{mp} I_{mp}}{A \times 1000 W/m^2}`
         where A is module area [m^2].
-
-    effective_irradiance : numeric, optional
-        The irradiance that is converted to photocurrent. If not specified,
-        assumed equal to poa_global. [W/m^2]
 
     transmittance_absorptance : numeric, default 0.9
         Coefficient for combined transmittance and absorptance effects.
@@ -995,25 +1052,30 @@ def noct_sam(poa_global, temp_air, wind_speed, noct, module_efficiency,
     ValueError
         If array_height is an invalid value (must be 1 or 2).
 
+    Notes
+    -----
+    This function deviates from [1]_. In [1]_ and in SAM before 2024, the
+    temperature rise is computed from plane-of-array irradiance before
+    reflection, and reflection losses are applied by scaling
+    ``transmittance_absorptance`` by the ratio of effective to
+    plane-of-array irradiance. Because ``transmittance_absorptance`` only
+    appears in the term for energy removed as electricity, that approach
+    gives no change in temperature at open circuit, and can give cell
+    temperatures below ambient when the ratio is small. Here, as in SAM
+    since [2]_, the temperature rise is computed from
+    ``effective_irradiance`` and ``transmittance_absorptance`` is not
+    scaled.
+
     References
     ----------
     .. [1] Gilman, P., Dobos, A., DiOrio, N., Freeman, J., Janzou, S.,
            Ryberg, D., 2018, "SAM Photovoltaic Model Technical Reference
            Update", National Renewable Energy Laboratory Report
            NREL/TP-6A20-67399.
+    .. [2] NREL SAM Simulation Core (SSC), pull request 1233, "Noct
+           taualpha", merged November 2024.
+           https://github.com/NREL/ssc/pull/1233
     '''
-    # in [1] the denominator for irr_ratio isn't precisely clear. From
-    # reproducing output of the SAM function noct_celltemp_t, we determined
-    # that:
-    #  - G_total (SAM) is broadband plane-of-array irradiance before
-    #    reflections. Equivalent to pvlib variable poa_global
-    #  - Geff_total (SAM) is POA irradiance after reflections and
-    #    adjustment for spectrum. Equivalent to effective_irradiance
-    if effective_irradiance is None:
-        irr_ratio = 1.
-    else:
-        irr_ratio = effective_irradiance / poa_global
-
     if array_height == 1:
         wind_adj = 0.51 * wind_speed
     elif array_height == 2:
@@ -1023,12 +1085,14 @@ def noct_sam(poa_global, temp_air, wind_speed, noct, module_efficiency,
             f'array_height must be 1 or 2, {array_height} was given')
 
     noct_adj = noct + _adj_for_mounting_standoff(mount_standoff)
-    tau_alpha = transmittance_absorptance * irr_ratio
 
-    # [1] Eq. 10.37 isn't clear on exactly what "G" is. SAM SSC code uses
-    # poa_global where G appears
-    cell_temp_init = poa_global / 800. * (noct_adj - 20.)
-    heat_loss = 1 - module_efficiency / tau_alpha
+    # [1] Eq. 10.37 uses plane-of-array irradiance before reflection for G
+    # and scales transmittance_absorptance by Geff/G. Following SAM [2],
+    # we deviate from [1]: reflected light does not heat the module, so G
+    # is the effective irradiance and transmittance_absorptance is not
+    # scaled. See Notes.
+    cell_temp_init = effective_irradiance / 800. * (noct_adj - 20.)
+    heat_loss = 1 - module_efficiency / transmittance_absorptance
     wind_loss = 9.5 / (5.7 + 3.8 * wind_adj)
     return temp_air + cell_temp_init * heat_loss * wind_loss
 

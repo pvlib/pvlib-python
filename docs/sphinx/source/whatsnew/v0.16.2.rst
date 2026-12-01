@@ -10,10 +10,21 @@ Breaking Changes
 
 Deprecations
 ~~~~~~~~~~~~
+* The first argument of :py:func:`pvlib.temperature.noct_sam` is now
+  ``effective_irradiance``, replacing ``poa_global``, and the optional
+  arguments are keyword-only. Calls using the previous signature emit a
+  warning and will stop working in v0.18.0. (:issue:`1462`)
 
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.temperature.noct_sam` now computes the temperature rise
+  from ``effective_irradiance``, as SAM does since NREL/ssc#1233. Previously
+  reflection losses were applied by scaling ``transmittance_absorptance``,
+  which had no effect at open circuit and could give cell temperatures below
+  ambient. This changes results when ``effective_irradiance`` differs from
+  ``poa_global``, including :py:class:`~pvlib.modelchain.ModelChain` with
+  ``temperature_model='noct_sam'``. (:issue:`1462`)
 * Correct the Series name in ``ModelChain.results.dc_ohmic_losses`` from
   ``i_mp`` to ``p_dc_ohmic_loss`` when using ``dc_ohms_from_percent``.
   (:issue:`1959`, :pull:`2912`)
@@ -91,3 +102,4 @@ Contributors
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

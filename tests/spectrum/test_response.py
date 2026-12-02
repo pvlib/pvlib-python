@@ -159,6 +159,17 @@ def test_conversion_dataframe_wavelength_along_rows(
     assert_allclose(result.max(), [1.0, 1.0])
 
 
+@pytest.mark.parametrize("func", [spectrum.qe_to_sr, spectrum.sr_to_qe])
+def test_conversion_dataframe_series_wavelength_is_positional(func):
+    # the labels of a Series wavelength are ignored, not aligned to the rows
+    df = pd.DataFrame({"A": [0.8, 0.8], "B": [0.4, 0.4]}, index=[500, 750])
+    expected = func(df, np.array([500, 750]))
+    for labels in ([0, 1], [750, 500], [10, 20]):
+        wl = pd.Series([500, 750], index=labels)
+        pd.testing.assert_frame_equal(func(df, wl), expected)
+    assert not expected.isna().any().any()
+
+
 def test_qe_to_sr_dataframe_issue_2970_example():
     qe = pd.DataFrame({"A": [0.8, 0.8], "B": [0.8, 0.8]}, index=[500, 750])
     expected = pd.DataFrame(

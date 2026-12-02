@@ -17,17 +17,24 @@ _PLANCK_BY_LIGHT_SPEED_OVER_ELEMENTAL_CHARGE_BY_BILLION = (
 )
 
 
+def _positional(wavelength):
+    # Drop any labels so that pandas does not align on the index.
+    return wavelength if np.ndim(wavelength) == 0 else np.asarray(wavelength)
+
+
 def _multiply_along_wavelength(values, wavelength):
     # A DataFrame holds one spectrum per column, so wavelength runs along the
     # rows. Plain ``*`` would align a 1-D operand with the columns instead.
+    # Wavelengths are used by position: a labeled Series is not aligned to
+    # the index of the DataFrame.
     if isinstance(values, pd.DataFrame):
-        return values.mul(wavelength, axis=0)
+        return values.mul(_positional(wavelength), axis=0)
     return values * wavelength
 
 
 def _divide_along_wavelength(values, wavelength):
     if isinstance(values, pd.DataFrame):
-        return values.div(wavelength, axis=0)
+        return values.div(_positional(wavelength), axis=0)
     return values / wavelength
 
 
@@ -121,7 +128,8 @@ def sr_to_qe(sr, wavelength=None, normalize=False):
         Points where spectral response is measured, in nanometers, [nm].
         Must be a scalar or have one value per wavelength of ``sr``: the
         length of the last axis for a ``numpy.ndarray`` or of the rows for a
-        ``DataFrame``.
+        ``DataFrame``. Values are matched to ``DataFrame`` rows by position,
+        not by index label, even if ``wavelength`` is a ``pandas.Series``.
 
     normalize : bool, default False
         If True, the quantum efficiency is normalized so that the maximum value
@@ -226,7 +234,8 @@ def qe_to_sr(qe, wavelength=None, normalize=False):
         Points where quantum efficiency is measured, in nanometers, [nm].
         Must be a scalar or have one value per wavelength of ``qe``: the
         length of the last axis for a ``numpy.ndarray`` or of the rows for a
-        ``DataFrame``.
+        ``DataFrame``. Values are matched to ``DataFrame`` rows by position,
+        not by index label, even if ``wavelength`` is a ``pandas.Series``.
 
     normalize : bool, default False
         If True, the spectral response is normalized so that the maximum value

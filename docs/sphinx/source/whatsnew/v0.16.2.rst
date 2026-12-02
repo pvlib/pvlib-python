@@ -34,6 +34,8 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
+* Add capability to use numba with :py:func:`pvlib.ivtools.utils._schumaker_qspline`.
+  Note that this function now has 5 outputs (was 4). (:issue:`2966`, :pull:`2968`)
 
 Documentation
 ~~~~~~~~~~~~~

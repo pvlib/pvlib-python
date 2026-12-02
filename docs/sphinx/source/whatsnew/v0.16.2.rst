@@ -27,6 +27,10 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.spectrum.qe_to_sr` and :py:func:`pvlib.spectrum.sr_to_qe`
+  now apply wavelength along the rows of a DataFrame input, instead of
+  across its columns. The docstrings now state the accepted input shapes.
+  (:issue:`2970`, :ghuser:`Beehtrix`)
 
 Enhancements
 ~~~~~~~~~~~~

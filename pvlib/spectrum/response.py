@@ -17,6 +17,20 @@ _PLANCK_BY_LIGHT_SPEED_OVER_ELEMENTAL_CHARGE_BY_BILLION = (
 )
 
 
+def _multiply_along_wavelength(values, wavelength):
+    # A DataFrame holds one spectrum per column, so wavelength runs along the
+    # rows. Plain ``*`` would align a 1-D operand with the columns instead.
+    if isinstance(values, pd.DataFrame):
+        return values.mul(wavelength, axis=0)
+    return values * wavelength
+
+
+def _divide_along_wavelength(values, wavelength):
+    if isinstance(values, pd.DataFrame):
+        return values.div(wavelength, axis=0)
+    return values / wavelength
+
+
 def get_example_spectral_response(wavelength=None):
     '''
     Generate a generic smooth spectral response (SR) for tests and experiments.
@@ -95,12 +109,19 @@ def sr_to_qe(sr, wavelength=None, normalize=False):
 
     Parameters
     ----------
-    sr : numeric, pandas.Series or pandas.DataFrame
+    sr : scalar, numpy.ndarray, pandas.Series or pandas.DataFrame
         Spectral response, [A/W].
-        Index must be the wavelength in nanometers, [nm].
+        If pandas subtype and ``wavelength`` is not provided, index must be
+        the wavelength in nanometers, [nm].
+        A ``DataFrame`` holds one spectrum per column, with wavelengths along
+        the rows. A 2D ``numpy.ndarray`` holds one spectrum per row, with
+        wavelengths along the last axis.
 
-    wavelength : numeric, optional
+    wavelength : scalar, 1D array-like, optional
         Points where spectral response is measured, in nanometers, [nm].
+        Must be a scalar or have one value per wavelength of ``sr``: the
+        length of the last axis for a ``numpy.ndarray`` or of the rows for a
+        ``DataFrame``.
 
     normalize : bool, default False
         If True, the quantum efficiency is normalized so that the maximum value
@@ -110,7 +131,7 @@ def sr_to_qe(sr, wavelength=None, normalize=False):
 
     Returns
     -------
-    quantum_efficiency : numeric, same type as ``sr``
+    quantum_efficiency : same type as ``sr``
         Quantum efficiency, in the interval [0, 1].
 
     Notes
@@ -168,8 +189,7 @@ def sr_to_qe(sr, wavelength=None, normalize=False):
                 + " or 'wavelength' must be provided"
             )
     quantum_efficiency = (
-        sr
-        / wavelength
+        _divide_along_wavelength(sr, wavelength)
         * _PLANCK_BY_LIGHT_SPEED_OVER_ELEMENTAL_CHARGE_BY_BILLION
     )
 
@@ -194,12 +214,19 @@ def qe_to_sr(qe, wavelength=None, normalize=False):
 
     Parameters
     ----------
-    qe : numeric, pandas.Series or pandas.DataFrame
+    qe : scalar, numpy.ndarray, pandas.Series or pandas.DataFrame
         Quantum efficiency.
-        If pandas subtype, index must be the wavelength in nanometers, [nm].
+        If pandas subtype and ``wavelength`` is not provided, index must be
+        the wavelength in nanometers, [nm].
+        A ``DataFrame`` holds one spectrum per column, with wavelengths along
+        the rows. A 2D ``numpy.ndarray`` holds one spectrum per row, with
+        wavelengths along the last axis.
 
-    wavelength : numeric, optional
+    wavelength : scalar, 1D array-like, optional
         Points where quantum efficiency is measured, in nanometers, [nm].
+        Must be a scalar or have one value per wavelength of ``qe``: the
+        length of the last axis for a ``numpy.ndarray`` or of the rows for a
+        ``DataFrame``.
 
     normalize : bool, default False
         If True, the spectral response is normalized so that the maximum value
@@ -209,7 +236,7 @@ def qe_to_sr(qe, wavelength=None, normalize=False):
 
     Returns
     -------
-    spectral_response : numeric, same type as ``qe``
+    spectral_response : same type as ``qe``
         Spectral response, [A/W].
 
     Notes
@@ -267,8 +294,7 @@ def qe_to_sr(qe, wavelength=None, normalize=False):
                 + " or 'wavelength' must be provided"
             )
     spectral_responsivity = (
-        qe
-        * wavelength
+        _multiply_along_wavelength(qe, wavelength)
         / _PLANCK_BY_LIGHT_SPEED_OVER_ELEMENTAL_CHARGE_BY_BILLION
     )
 

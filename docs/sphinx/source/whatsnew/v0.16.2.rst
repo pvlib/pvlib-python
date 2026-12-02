@@ -27,6 +27,11 @@ Bug fixes
 
 Enhancements
 ~~~~~~~~~~~~
+* Add ``dni_extra`` parameter to :py:func:`~pvlib.irradiance.erbs`, accepting
+  either numeric extraterrestrial irradiance or a method name string
+  (defaulting to ``'asce'`` instead of ``'spencer'``), and make
+  ``datetime_or_doy`` optional when numeric ``dni_extra`` is provided.
+  (:issue:`2655`)
 * Add ``pandas==3.1.0`` support. (:pull:`2924`)
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
@@ -87,3 +92,4 @@ Contributors
 * :ghuser:`xiajiahang`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* :ghuser:`dhrubchatterjee16-lang`

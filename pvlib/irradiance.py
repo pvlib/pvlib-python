@@ -2735,7 +2735,8 @@ def _gti_dirint_gte_90_kt_prime(aoi, solar_zenith, solar_azimuth, times,
     return kt_prime_gte_90
 
 
-def erbs(ghi, zenith, datetime_or_doy, min_cos_zenith=0.065, max_zenith=87):
+def erbs(ghi, zenith, datetime_or_doy=None, min_cos_zenith=0.065,
+         max_zenith=87, dni_extra='asce'):
     r"""
     Estimate DNI and DHI from GHI using the Erbs model.
 
@@ -2763,15 +2764,21 @@ def erbs(ghi, zenith, datetime_or_doy, min_cos_zenith=0.065, max_zenith=87):
     zenith: numeric
         True (not refraction-corrected) zenith angles. See
         :term:`solar_zenith`. [°]
-    datetime_or_doy : int, float, array, pd.DatetimeIndex
+    datetime_or_doy : int, float, array, pd.DatetimeIndex, optional
         Day of year or array of days of year e.g.
         pd.DatetimeIndex.day_of_year, or pd.DatetimeIndex.
+        Required unless ``dni_extra`` is provided as a numeric value.
     min_cos_zenith : numeric, default 0.065
         Minimum value of cos(zenith) to allow when calculating global
         clearness index `kt`. Equivalent to zenith = 86.273°.
     max_zenith : numeric, default 87
         Maximum value of zenith to allow in DNI calculation. DNI will be
         set to 0 for times with zenith values greater than ``max_zenith``. [°]
+    dni_extra : numeric or str, default 'asce'
+        Extraterrestrial normal irradiance, or the method name passed to
+        :py:func:`~pvlib.irradiance.get_extra_radiation` to calculate it from
+        ``datetime_or_doy``. If a numeric value is provided, ``datetime_or_doy``
+        is not required. See :term:`dni_extra`. [Wm⁻²]
 
     Returns
     -------
@@ -2782,6 +2789,12 @@ def erbs(ghi, zenith, datetime_or_doy, min_cos_zenith=0.065, max_zenith=87):
         * ``dhi``: the modeled diffuse horizontal irradiance [Wm⁻²].
         * ``kt``: Ratio of global to extraterrestrial irradiance
           on a horizontal plane. [unitless]
+
+    Raises
+    ------
+    ValueError
+        If ``datetime_or_doy`` is not provided when ``dni_extra`` is a string
+        or ``None``.
 
     References
     ----------
@@ -2797,7 +2810,18 @@ def erbs(ghi, zenith, datetime_or_doy, min_cos_zenith=0.065, max_zenith=87):
     boland
     """
 
-    dni_extra = get_extra_radiation(datetime_or_doy)
+    if isinstance(dni_extra, str):
+        if datetime_or_doy is None:
+            raise ValueError(
+                'datetime_or_doy must be provided when dni_extra is a string.'
+            )
+        dni_extra = get_extra_radiation(datetime_or_doy, method=dni_extra)
+    elif dni_extra is None:
+        if datetime_or_doy is None:
+            raise ValueError(
+                'Either datetime_or_doy or dni_extra must be provided.'
+            )
+        dni_extra = get_extra_radiation(datetime_or_doy, method='asce')
 
     kt = clearness_index(ghi, zenith, dni_extra, min_cos_zenith=min_cos_zenith,
                          max_clearness_index=1)
@@ -2829,6 +2853,8 @@ def erbs(ghi, zenith, datetime_or_doy, min_cos_zenith=0.065, max_zenith=87):
 
     if isinstance(datetime_or_doy, pd.DatetimeIndex):
         data = pd.DataFrame(data, index=datetime_or_doy)
+    elif isinstance(ghi, pd.Series):
+        data = pd.DataFrame(data, index=ghi.index)
 
     return data
 

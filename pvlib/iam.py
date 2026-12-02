@@ -875,9 +875,8 @@ def _schlick_diffuse_sky(surface_tilt):
             - (5/3)*np.pi*cosB*sinB**2 + (20/7)*cosB*sinB**3
             - (5/16)*np.pi*cosB*sinB**4 + (16/105)*cosB*sinB**5
         )
-    # As surface_tilt approaches 180 degrees, the sum in parentheses above and
-    # (1 + cosB) both approach zero, so float64 rounding errors in the sum are
-    # magnified by the division. Within 0.3 degrees of 180, return the first
+    # As surface_tilt approaches 180 degrees, cuk approaches 0 / 0. 
+    # Within 0.3 degrees of 180, return the first
     # three terms of the Taylor series of Eq 4 about 180 degrees instead. At
     # 0.3 degrees from 180, both are accurate to about 1e-8 (relative).
     h = np.radians(180 - surface_tilt)

@@ -401,11 +401,11 @@ def pvsyst_cell(poa_global, temp_air, wind_speed=1.0, u_c=29.0, u_v=0.0,
     | semi_integrated   | 20.0          | 0.0           |
     +-------------------+---------------+---------------+
 
-    The ``freestanding_wind`` parameters are the PVUSA correlation described
-    in [3]_ for open-rack systems with wind speed data. Standard meteorological
-    wind speed is measured at 10 m above ground. The wind loss coefficient
-    must be appropriate for the measurement height; these coefficients are
-    not universal. Use coefficients fitted to the installation when available.
+    The ``freestanding_wind`` parameter set uses the PVUSA coefficients
+    reported by PVsyst [1]_ for open-rack systems with meteorological wind
+    data, typically measured at 10 m above ground. If wind speed is measured
+    at another height, use :py:func:`~pvlib.atmosphere.windspeed_powerlaw`
+    to estimate the wind speed at 10 m before passing it to this function.
 
     Mounting cases can be described in terms of air flow across and around the
     rear-facing surface of the module:
@@ -419,17 +419,13 @@ def pvsyst_cell(poa_global, temp_air, wind_speed=1.0, u_c=29.0, u_v=0.0,
 
     References
     ----------
-    .. [1] "PVsyst 7 Help", [Online]. Available:
-       https://www.pvsyst.com/help/index.html?thermal_loss.htm.
-       [Accessed: 30-Jan-2024].
+    .. [1] PVsyst SA, "Heat transfer coefficients (U-values)," PVsyst
+       documentation. [Online]. Available:
+       https://www.pvsyst.com/help/project-design/array-and-system-losses/array-thermal-losses/u-value-measurement.html.
+       [Accessed: 2-Dec-2026].
 
     .. [2] Faiman, D. (2008). "Assessing the outdoor operating temperature of
        photovoltaic modules." Progress in Photovoltaics 16(4): 307-315.
-
-    .. [3] PVsyst SA, "Heat transfer coefficients (U-values)," PVsyst
-       documentation. [Online]. Available:
-       https://www.pvsyst.com/help/project-design/array-and-system-losses/array-thermal-losses/u-value-measurement.html.
-       [Accessed: 8-Nov-2026].
 
     Examples
     --------

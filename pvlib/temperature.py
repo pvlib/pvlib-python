@@ -343,8 +343,7 @@ def pvsyst_cell(poa_global, temp_air, wind_speed=1.0, u_c=29.0, u_v=0.0,
 
     wind_speed : numeric, default 1.0
         Wind speed in m/s measured at the same height for which the wind loss
-        factor was determined. See Notes for the ``freestanding_wind``
-        parameter set. [m/s]
+        factor was determined.
 
     u_c : float, default 29.0
         Combined heat loss factor coefficient. The default value is
@@ -383,11 +382,19 @@ def pvsyst_cell(poa_global, temp_air, wind_speed=1.0, u_c=29.0, u_v=0.0,
     air temperature :math:`T_{a}` (C) and wind speed :math:`WS` (m/s). Model
     output is cell temperature :math:`T_{C}`. Model parameters depend both on
     the module construction and its mounting. Parameters are provided in
-    [1]_ for open (freestanding), close (insulated), and intermediate
-    (semi_integrated) mounting configurations, and are coded for convenience in
-    :data:`~pvlib.temperature.TEMPERATURE_MODEL_PARAMETERS`. The heat loss
-    factors provided represent the combined effect of convection, radiation and
-    conduction, and their values are experimentally determined.
+    [1]_ for open (freestanding and freestanding_wind), close (insulated), and
+    intermediate (semi_integrated) mounting configurations, and are coded for
+    convenience in :data:`~pvlib.temperature.TEMPERATURE_MODEL_PARAMETERS`.
+    Use ``freestanding`` when wind data are not available, and
+    ``freestanding_wind`` with wind data. The heat loss factors provided
+    represent the combined effect of convection, radiation and conduction,
+    and their values are experimentally determined.
+
+    The ``freestanding_wind`` parameter set uses the PVUSA coefficients
+    reported by PVsyst [1]_ for open-rack systems with meteorological wind
+    data, typically measured at 10 m above ground. If wind speed is measured
+    at another height, use :py:func:`~pvlib.atmosphere.windspeed_powerlaw`
+    to estimate the wind speed at 10 m before passing it to this function.
 
     +-------------------+---------------+---------------+
     | Parameter set     | :math:`U_{c}` | :math:`U_{v}` |
@@ -400,12 +407,6 @@ def pvsyst_cell(poa_global, temp_air, wind_speed=1.0, u_c=29.0, u_v=0.0,
     +-------------------+---------------+---------------+
     | semi_integrated   | 20.0          | 0.0           |
     +-------------------+---------------+---------------+
-
-    The ``freestanding_wind`` parameter set uses the PVUSA coefficients
-    reported by PVsyst [1]_ for open-rack systems with meteorological wind
-    data, typically measured at 10 m above ground. If wind speed is measured
-    at another height, use :py:func:`~pvlib.atmosphere.windspeed_powerlaw`
-    to estimate the wind speed at 10 m before passing it to this function.
 
     Mounting cases can be described in terms of air flow across and around the
     rear-facing surface of the module:

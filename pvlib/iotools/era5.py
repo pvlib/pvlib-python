@@ -129,12 +129,22 @@ def get_era5(latitude, longitude, start, end, variables, api_key,
     the returned ``meta['latitude']`` and ``meta['longitude']``, and
     consider adjusting the requested coordinates slightly inland.
 
+    When ``map_variables=True``, the ERA5 parameter
+    ``total_sky_direct_solar_radiation_at_surface`` (``fdir``) is returned
+    as ``bhi``. Its hourly accumulation in J/m² is converted to hourly
+    mean irradiance in W/m². This is beam (direct) irradiance on a
+    horizontal surface [5]_. Direct normal irradiance (DNI) is defined on
+    a surface perpendicular to the Sun's rays. Deriving DNI from ``bhi``
+    requires solar geometry and consideration of the hourly averaging
+    interval and timestamp convention.
+
     References
     ----------
     .. [1] https://cds.climate.copernicus.eu/
     .. [2] https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries?tab=overview
     .. [3] https://confluence.ecmwf.int/pages/viewpage.action?pageId=505390919
     .. [4] https://confluence.ecmwf.int/display/CKB/The+family+of+ERA5+datasets
+    .. [5] https://codes.ecmwf.int/grib/param-db/228021
     """  # noqa: E501
 
     def _to_utc_dt_notz(dt):

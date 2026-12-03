@@ -37,6 +37,9 @@ Enhancements
 
 Documentation
 ~~~~~~~~~~~~~
+* Clarify the meaning and converted units of ERA5 beam horizontal
+  irradiance in :py:func:`~pvlib.iotools.get_era5`.
+  (:issue:`2880`) (:ghuser:`adrianocortezz`)
 * Fix :py:func:`pvlib.bifacial.power_mismatch_deline` incorrect derivation
   of total RMAD from rear RMAD. (:issue:`2929`, :pull:`2930`)
 * Add :py:func:`pvlib.spa.transit_sunrise_sunset` to the API reference.

@@ -1073,9 +1073,7 @@ def noct_sam(effective_irradiance, temp_air, wind_speed, noct,
            Ryberg, D., 2018, "SAM Photovoltaic Model Technical Reference
            Update", National Renewable Energy Laboratory Report
            NREL/TP-6A20-67399.
-    .. [2] NREL SAM Simulation Core (SSC), pull request 1233, "Noct
-           taualpha", merged November 2024.
-           https://github.com/NREL/ssc/pull/1233
+    .. [2] NREL SAM 2024.12.12 Rev. 0
     '''
     if array_height == 1:
         wind_adj = 0.51 * wind_speed

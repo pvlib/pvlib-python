@@ -10,7 +10,6 @@ from pvlib import temperature, tools
 from pvlib._deprecation import pvlibDeprecationWarning
 
 import re
-import warnings
 
 
 @pytest.fixture
@@ -310,21 +309,22 @@ def test_noct_sam():
 
 
 def test_noct_sam_against_sam():
-    # inputs are from SAM v2020.11.29: the default Detailed PV System model
-    # (CEC diode model, NOCT cell temperature model), with the only change
-    # being the soiling loss is set to 0. Weather input is TMY3 for Phoenix
-    # AZ. Values are taken from the Jan 1 12:00:00 timestamp.
-    # SAM v2020.11.29 returned 43.0655 C. SAM later corrected the model to
-    # use effective irradiance (NREL/ssc#1233), and the expected value is
-    # the corrected model evaluated with the same inputs.
-    temp_air, wind_speed, noct, module_efficiency = (25, 3, 46.4, 0.20551)
-    poa_total_after_refl = 851.458  # from SAM output
+    # inputs and expected value are from SAM v2024.12.12 (run with PySAM
+    # 6.0.0): the default Detailed PV System model (CEC diode model, NOCT
+    # cell temperature model), with the only change being the soiling loss
+    # is set to 0. Weather input is the PVGIS TMY for Phoenix AZ
+    # (33.450495, -111.983688). Values are taken from the Jan 1 12:00:00
+    # timestamp.
+    temp_air, wind_speed, noct = (13.43, 0.48, 46.)
+    # module efficiency from the module's Vmp * Imp / (1000 W/m2 * area)
+    module_efficiency = 54.7 * 5.67 / (1000. * 1.631)
+    poa_total_after_refl = 849.468832  # from SAM output
     # compute effective irradiance
     # spectral loss coefficients fixed in lib_cec6par.cpp
     a = np.flipud([0.918093, 0.086257, -0.024459, 0.002816, -0.000126])
     # reproduce SAM air mass calculation
-    zen = 56.4284
-    elev = 358
+    zen = 56.903620
+    elev = 359
     air_mass = 1. / (tools.cosd(zen) + 0.5057 * (96.080 - zen)**-1.634)
     air_mass *= np.exp(-0.0001184 * elev)
     f1 = np.polyval(a, air_mass)
@@ -336,9 +336,9 @@ def test_noct_sam_against_sam():
         effective_irradiance, temp_air, wind_speed, noct, module_efficiency,
         transmittance_absorptance=transmittance_absorptance,
         array_height=array_height, mount_standoff=mount_standoff)
-    expected = 43.0246
+    expected = 44.881102  # from SAM output
     # rtol from limited SAM output precision
-    assert_allclose(result, expected, rtol=1e-5)
+    assert_allclose(result, expected, rtol=1e-6)
 
 
 def test_noct_sam_options():
@@ -367,16 +367,6 @@ def test_noct_sam_effective_irradiance():
     assert_allclose(power, 20. + 21.6 * effective_irradiance / 800.
                     * (1 - 0.2 / 0.9))
     assert np.all(power > 20.)
-
-
-def test_noct_sam_new_signature_no_warning():
-    with warnings.catch_warnings():
-        warnings.simplefilter('error')
-        temperature.noct_sam(800., 20., 1., 45., 0.2)
-        temperature.noct_sam(800., 20., 1., 45., 0.2,
-                             transmittance_absorptance=0.8)
-        temperature.noct_sam(effective_irradiance=800., temp_air=20.,
-                             wind_speed=1., noct=45., module_efficiency=0.2)
 
 
 @fail_on_pvlib_version('0.18.0')

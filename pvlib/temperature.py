@@ -940,6 +940,7 @@ def _adj_for_mounting_standoff(x):
                         [0., 18., 11., 6., 2., 0.])
 
 
+# wrapper to handle deprecated signature from old noct_sam, remove in v0.18.0
 def _noct_sam_legacy_signature(func):
     """
     Accept calls written for the noct_sam signature before v0.16.2.

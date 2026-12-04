@@ -10,6 +10,10 @@ Breaking Changes
 
 Deprecations
 ~~~~~~~~~~~~
+* The first argument of :py:func:`pvlib.temperature.noct_sam` is now
+  ``effective_irradiance``, replacing ``poa_global``, and the optional
+  arguments are keyword-only. Calls using the previous signature emit a
+  warning and will stop working in v0.18.0. (:issue:`1462`, :pull:`2974`)
 
 
 Bug fixes
@@ -91,3 +95,4 @@ Contributors
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

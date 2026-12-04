@@ -1432,8 +1432,10 @@ class Array:
             if self.mount.module_height is not None:
                 optional['module_height'] = self.mount.module_height
         elif model == 'noct_sam':
-            func = functools.partial(temperature.noct_sam,
-                                     effective_irradiance=effective_irradiance)
+            func = temperature.noct_sam
+            # noct_sam is driven by the irradiance that reaches the cells
+            if effective_irradiance is not None:
+                poa_global = effective_irradiance
             required = _build_tcell_args(['noct', 'module_efficiency'])
             optional = _build_kwargs(['transmittance_absorptance',
                                       'array_height', 'mount_standoff'],

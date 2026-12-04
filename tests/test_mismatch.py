@@ -146,8 +146,8 @@ def test__v_from_i_mismatch_identical_curves_in_series():
 
 
 def test__iv_series():
-    # the series IV curve runs from (0, Isc) to (Voc, 0), contains the MPP
-    # found by _singlediode_mismatch, and is monotonic
+    # The series IV curve runs from (0, Isc) to (Voc, 0), is monotonic, and
+    # contains the MPP found by _singlediode_mismatch.
     IL = np.array([[6., 6.], [4., 6.]])  # 2 devices, 2 times
     Io, Rs, Rsh, nNsVth = 1e-9, 0.5, 2000., 2.5
     isc, voc, imp, vmp = _singlediode_mismatch(IL, Io, Rs, Rsh, nNsVth,
@@ -168,21 +168,10 @@ def test__iv_series():
                       & np.isclose(currents[k], imp[k]))
 
 
-def _singlediode_iv_curve(photocurrent, saturation_current=1e-9,
-                          resistance_series=0.5, resistance_shunt=1000.,
-                          nNsVth=2.5, npts=200):
-    # IV curve for one device, shape (1, npts), voltage from 0 to Voc
-    params = (photocurrent, saturation_current, resistance_series,
-              resistance_shunt, nNsVth)
-    _, voc, imp, vmp, *_ = _singlediode._lambertw(*params)
-    voltages = np.linspace(0., voc, npts)[np.newaxis, :]
-    currents = _singlediode._lambertw_i_from_v(voltages, *params)
-    return voltages, currents, vmp, imp, params
-
-
 def test__interpolate_curve_repeated_voltage():
-    # a repeated voltage point (e.g. MPP inserted on an existing point) must
-    # not break the spline
+    # A repeated voltage point (e.g. the MPP inserted on an existing point)
+    # must not break the spline. The interpolated curve passes through the
+    # input points and is zero above the largest input voltage.
     voltages = np.array([[0., 1., 2., 2., 3.]])
     currents = np.array([[5., 4.9, 4.5, 4.5, 0.]])
     vx = np.array([[0., 0.5, 2., 2.5, 3., 4.]])
@@ -193,22 +182,36 @@ def test__interpolate_curve_repeated_voltage():
 
 
 def test__iv_parallel_identical_strings():
-    voltage, current, vmp_expected, imp_expected, params = \
-        _singlediode_iv_curve(6.)
+    # Two identical IV curves in parallel give twice the current at each
+    # voltage. The MPP is at the same voltage as for one curve, with twice
+    # the current.
+    params = (6., 1e-9, 0.5, 1000., 2.5)  # IL, Io, Rs, Rsh, nNsVth
+    _, voc, imp, vmp, *_ = _singlediode._lambertw(*params)
+    voltage = np.linspace(0., voc, 200)[np.newaxis, :]
+    current = _singlediode._lambertw_i_from_v(voltage, *params)
 
-    voltage_parallel, current_parallel, vmp, imp = _iv_parallel(
-        [(voltage, current), (voltage, current)], npts=current.shape[1])
+    voltage_parallel, current_parallel, vmp_parallel, imp_parallel = \
+        _iv_parallel([(voltage, current), (voltage, current)], npts=200)
 
     expected_current = 2 * _singlediode._lambertw_i_from_v(
         voltage_parallel, *params)
     np.testing.assert_allclose(current_parallel, expected_current, atol=1e-4)
-    np.testing.assert_allclose(vmp, vmp_expected, atol=1e-3)
-    np.testing.assert_allclose(imp, 2 * imp_expected, atol=2e-4)
+    np.testing.assert_allclose(vmp_parallel, vmp, atol=1e-3)
+    np.testing.assert_allclose(imp_parallel, 2 * imp, atol=2e-4)
 
 
 def test__iv_parallel_sums_different_strings():
-    voltage0, current0, _, _, params0 = _singlediode_iv_curve(6.)
-    voltage1, current1, _, _, params1 = _singlediode_iv_curve(4.)
+    # Two different IV curves in parallel: at each voltage the current is
+    # the sum of the currents of the two curves, where a curve gives no
+    # current above its Voc.
+    params0 = (6., 1e-9, 0.5, 1000., 2.5)  # IL, Io, Rs, Rsh, nNsVth
+    params1 = (4., 1e-9, 0.5, 1000., 2.5)
+    voc0 = _singlediode._lambertw(*params0)[1]
+    voc1 = _singlediode._lambertw(*params1)[1]
+    voltage0 = np.linspace(0., voc0, 200)[np.newaxis, :]
+    voltage1 = np.linspace(0., voc1, 200)[np.newaxis, :]
+    current0 = _singlediode._lambertw_i_from_v(voltage0, *params0)
+    current1 = _singlediode._lambertw_i_from_v(voltage1, *params1)
 
     voltage_parallel, current_parallel, _, _ = _iv_parallel(
         [(voltage0, current0), (voltage1, current1)], npts=100)
@@ -217,34 +220,42 @@ def test__iv_parallel_sums_different_strings():
         voltage_parallel, *params0)
     current1_expected = _singlediode._lambertw_i_from_v(
         voltage_parallel, *params1)
-    current0_expected[voltage_parallel > voltage0.max()] = 0.
-    current1_expected[voltage_parallel > voltage1.max()] = 0.
+    current0_expected[voltage_parallel > voc0] = 0.
+    current1_expected[voltage_parallel > voc1] = 0.
 
     np.testing.assert_allclose(
         current_parallel, current0_expected + current1_expected, atol=1e-3)
 
 
 def test__iv_parallel_current_zero_above_voc():
-    voltage0, current0, _, _, params0 = _singlediode_iv_curve(4.)
-    voltage1, current1, _, _, params1 = _singlediode_iv_curve(6.)
+    # Two IV curves in parallel with different Voc: above the lower Voc,
+    # only the curve with the higher Voc contributes current.
+    params0 = (4., 1e-9, 0.5, 1000., 2.5)  # IL, Io, Rs, Rsh, nNsVth
+    params1 = (6., 1e-9, 0.5, 1000., 2.5)
+    voc0 = _singlediode._lambertw(*params0)[1]
+    voc1 = _singlediode._lambertw(*params1)[1]
+    voltage0 = np.linspace(0., voc0, 200)[np.newaxis, :]
+    voltage1 = np.linspace(0., voc1, 200)[np.newaxis, :]
+    current0 = _singlediode._lambertw_i_from_v(voltage0, *params0)
+    current1 = _singlediode._lambertw_i_from_v(voltage1, *params1)
 
     voltage_parallel, current_parallel, _, _ = _iv_parallel(
         [(voltage0, current0), (voltage1, current1)], npts=100)
 
-    above_voc0 = voltage_parallel > voltage0.max()
+    above_voc0 = voltage_parallel > voc0
     assert above_voc0.any()
 
-    # Above the first curve's Voc, only the second curve contributes current.
     expected_current = _singlediode._lambertw_i_from_v(
         voltage_parallel, *params1)
-    expected_current[voltage_parallel > voltage1.max()] = 0.
+    expected_current[voltage_parallel > voc1] = 0.
     np.testing.assert_allclose(
         current_parallel[above_voc0], expected_current[above_voc0],
         atol=1e-3)
 
 
 def test__iv_parallel_strings_one_string():
-    # one string in parallel is the series result. The parallel MPP comes
+    # One string in parallel gives the series result: the same Voc, and the
+    # same maximum power as _singlediode_mismatch. The parallel MPP comes
     # from a spline through the series curve, so it differs slightly from
     # the series MPP.
     IL = np.array([[6.], [4.]])
@@ -257,27 +268,27 @@ def test__iv_parallel_strings_one_string():
         np.testing.assert_allclose(vmp2 * imp2, vmp * imp, rtol=rtol)
 
 
-def _jinko_string(nmodules):
-    # JKM270PP-60 at 800 W/m2 and 50 C (calcparams_cec, CEC database, with
-    # 2 x 0.013 ohm connector resistance added to R_s), plus 1.4 ohm homerun
-    # resistance on the last module, as in Smith et al. (2021)
+def test__iv_parallel_strings_unequal_string_lengths():
+    # Two strings in parallel, one string shorter by 0, 3 or 6 modules. The
+    # MPP matches cwhanse/parallel_mismatch, run_cases_v2.py, where the case
+    # is set up to compare with Smith et al. (2021), and the parallel power
+    # does not exceed the sum of the string powers.
+    # Module is JKM270PP-60 at 800 W/m2 and 50 C (calcparams_cec, CEC
+    # database, with 2 x 0.013 ohm connector resistance added to R_s), plus
+    # 1.4 ohm homerun resistance on the last module of each string.
     il, io, rs, rsh, nNsVth = (7.379186605214, 8.358628940463879e-09,
                                0.30800900000000003, 332.1429825,
                                1.7040523768237466)
-    rs = np.full((nmodules, 1), rs)
-    rs[-1] += 1.4
-    return np.full((nmodules, 1), il), io, rs, rsh, nNsVth
-
-
-def test__iv_parallel_strings_unequal_string_lengths():
-    # two strings in parallel, one string shorter by 0, 3 or 6 modules.
-    # Expected values are from cwhanse/parallel_mismatch, run_cases_v2.py,
-    # where the case is set up to compare with Smith et al. (2021).
     expected = {0: (330.02534731203605, 13.640902664361585),
                 3: (258.9959009423125, 13.574715774643785),
                 6: (170.81455383713114, 13.529743582203029)}
     for missing, (vmp_exp, imp_exp) in expected.items():
-        strings = [_jinko_string(12), _jinko_string(12 - missing)]
+        strings = []
+        for nmodules in (12, 12 - missing):
+            rs_string = np.full((nmodules, 1), rs)
+            rs_string[-1] += 1.4  # homerun resistance
+            strings.append((np.full((nmodules, 1), il), io, rs_string, rsh,
+                            nNsVth))
         voltages, currents, vmp, imp = _iv_parallel_strings(
             strings, neg_v_limit=-1., npts=5000)
         assert voltages.shape == currents.shape == (1, 5000)

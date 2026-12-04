@@ -70,6 +70,17 @@ def test_sandia_float(cec_inverter_parameters):
     assert_allclose(pacs, -1. * cec_inverter_parameters['Pnt'], 1e-5)
 
 
+@pytest.mark.parametrize('pdc', [137.5, 0.])  # above and below Pso
+@pytest.mark.parametrize('vdcs', [pd.Series([25., 40.]), np.array([25., 40.])])
+def test_sandia_scalar_p_dc(cec_inverter_parameters, vdcs, pdc):
+    # scalar p_dc with array or Series v_dc
+    expected = [inverter.sandia(v, pdc, cec_inverter_parameters)
+                for v in vdcs]
+    pacs = inverter.sandia(vdcs, pdc, cec_inverter_parameters)
+    assert type(pacs) is type(vdcs)
+    assert_allclose(pacs, expected)
+
+
 def test_sandia_Pnt_micro():
     """
     Test for issue #140, where some microinverters were giving a positive AC

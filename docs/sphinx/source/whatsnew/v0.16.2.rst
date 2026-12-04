@@ -27,6 +27,8 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.inverter.sandia` no longer raises an error when
+  ``p_dc`` is a scalar and ``v_dc`` is a Series.
 
 Enhancements
 ~~~~~~~~~~~~
@@ -91,3 +93,4 @@ Contributors
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

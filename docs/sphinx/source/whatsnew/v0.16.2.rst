@@ -55,10 +55,14 @@ Documentation
 * Note deprecation of ``king`` model in :py:func:`~pvlib.irradiance.get_total_irradiance`
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
+* Use ``array-like`` for the parameter types in
+  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 
 
 Testing
 ~~~~~~~
+* Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
+  (:issue:`1392`)
 
 
 Benchmarking
@@ -91,3 +95,4 @@ Contributors
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

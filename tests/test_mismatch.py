@@ -246,7 +246,7 @@ def test__iv_parallel_current_zero_above_voc():
 def test__iv_parallel_strings_one_string():
     # one string in parallel is the series result. The parallel MPP comes
     # from a spline through the series curve, so it differs slightly from
-    # the series MPP, and the difference shrinks with more points.
+    # the series MPP.
     IL = np.array([[6.], [4.]])
     params = (IL, 1e-9, 0.5, 2000., 2.5)
     _, voc, imp, vmp = _singlediode_mismatch(*params, neg_v_limit=-5.)

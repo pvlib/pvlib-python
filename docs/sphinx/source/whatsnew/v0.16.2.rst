@@ -27,6 +27,8 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
+  for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 
 Enhancements
 ~~~~~~~~~~~~

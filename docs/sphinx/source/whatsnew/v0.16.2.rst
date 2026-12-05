@@ -27,6 +27,8 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
+  for NaN ``surface_tilt``. (:pull:`2977`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -91,3 +93,4 @@ Contributors
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* :ghuser:`prathameshfuke`

@@ -30,6 +30,7 @@ VARIABLE_MAP = {
     'G(h)': 'ghi',
     'Gb(n)': 'dni',
     'Gd(h)': 'dhi',
+    'Gb(h)': 'bhi',
     'G(i)': 'poa_global',
     'Gb(i)': 'poa_direct',
     'Gd(i)': 'poa_sky_diffuse',
@@ -41,6 +42,150 @@ VARIABLE_MAP = {
     'WS10m': 'wind_speed',
     'WD10m': 'wind_direction',
 }
+
+
+def get_pvgis_hourly_irradiance(
+    latitude,
+    longitude,
+    start=None,
+    end=None,
+    *,
+    raddatabase=None,
+    usehorizon=False,
+    userhorizon=None,
+    outputformat='json',
+    url=URL,
+    map_variables=True,
+    timeout=30):
+    """Get hourly solar irradiance data from PVGIS.
+
+    This function returns the standard irradiance components, including
+    global horizontal irradiance (GHI), direct normal irradiance (DNI),
+    and diffuse horizontal irradiance (DHI).
+
+    PVGIS data is freely available at [1]_.
+
+    .. versionadded:: 0.16.2
+
+    Parameters
+    ----------
+    latitude: float
+        In decimal degrees, between -90 and 90, north is positive (ISO 19115)
+    longitude: float
+        In decimal degrees, between -180 and 180, east is positive (ISO 19115)
+    start : int or datetime like, optional
+        First year of the radiation time series. Defaults to first year
+        available.
+    end : int or datetime like, optional
+        Last year of the radiation time series. Defaults to last year
+        available.
+    raddatabase : str, optional
+        Name of radiation database. Options depend on location, see [3]_.
+    usehorizon: bool, default: False
+        Whether to include effects of horizon.
+    userhorizon : list of float, optional
+        Optional user specified elevation of horizon in degrees, at equally
+        spaced azimuth clockwise from north, only valid if ``usehorizon`` is
+        true, if ``usehorizon`` is true but ``userhorizon`` is not specified then
+        PVGIS will calculate the horizon [4]_
+    outputformat: str, default: 'json'
+        Must be in ``['json', 'csv']``. See PVGIS hourly data
+        documentation [2]_ for more info.
+    url: str, default: :const:`pvlib.iotools.pvgis.URL`
+        Base url of PVGIS API. ``seriescalc`` is appended to get hourly data
+        endpoint. Note, a specific PVGIS version can be specified, e.g.,
+        https://re.jrc.ec.europa.eu/api/v5_2/
+    map_variables: bool, default: True
+        When true, renames columns of the Dataframe to pvlib variable names
+        where applicable. See variable :const:`VARIABLE_MAP`.
+    timeout: int, default: 30
+        Time in seconds to wait for server response before timeout
+
+    Returns
+    -------
+    data : pandas.DataFrame
+        Time-series of hourly data, see Notes for fields
+    metadata : dict
+        Dictionary containing metadata
+
+    Raises
+    ------
+    requests.HTTPError
+        If the request response status is ``HTTP/1.1 400 BAD REQUEST``, then
+        the error message in the response will be raised as an exception,
+        otherwise raise whatever ``HTTP/1.1`` error occurred
+
+    Hint
+    ----
+    PVGIS provides access to a number of different solar radiation datasets,
+    including satellite-based (SARAH, SARAH2, and NSRDB PSM3) and re-analysis
+    products (ERA5). Each data source has a different geographical coverage and
+    time stamp convention, e.g., SARAH and SARAH2 provide instantaneous values,
+    whereas values from ERA5 are averages for the hour.
+
+    Notes
+    -----
+    data includes the following fields:
+
+    ===========================  ======  ======================================
+    raw, mapped                  Format  Description
+    ===========================  ======  ======================================
+    *Mapped field names are returned when the map_variables argument is True*
+    ---------------------------------------------------------------------------
+    G(h), ghi                    float   Global horizontal irradiance (W/m^2)
+    Gb(h), bhi                   float   Beam (direct) horizontal irradiance (W/m^2)
+    Gb(n), dni                   float   Beam (direct) normal irradiance  (W/m^2)
+    Gd(h), dhi                   float   Diffuse horizontal irradiance (W/m^2)
+    H_sun, solar_elevation       float   Sun height/elevation (degrees)
+    T2m, temp_air                float   Air temperature at 2 m (degrees Celsius)
+    WS10m, wind_speed            float   Wind speed at 10 m (m/s)
+    Int                          int     Solar radiation reconstructed (1/0)
+    ===========================  ======  ======================================
+
+    See Also
+    --------
+    pvlib.iotools.read_pvgis_hourly, pvlib.iotools.get_pvgis_tmy
+
+    Examples
+    --------
+    >>> # Retrieve two years of irradiance data from PVGIS:
+    ... data, meta = pvlib.iotools.get_pvgis_hourly_irradiance(  # doctest: +SKIP
+    ...    latitude=45, longitude=8, start=2015, end=2016)  # doctest: +SKIP
+
+    References
+    ----------
+    .. [1] `PVGIS <https://ec.europa.eu/jrc/en/pvgis>`_
+    .. [2] `PVGIS Hourly Radiation
+       <https://ec.europa.eu/jrc/en/PVGIS/tools/hourly-radiation>`_
+    .. [3] `PVGIS Non-interactive service
+       <https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/getting-started-pvgis/api-non-interactive-service_en>`_
+    .. [4] `PVGIS horizon profile tool
+       <https://ec.europa.eu/jrc/en/PVGIS/tools/horizon>`_
+    """  # noqa: E501
+    data, meta = get_pvgis_hourly(
+        latitude=latitude, longitude=longitude,
+        start=start, end=end,
+        raddatabase=raddatabase, components=True,
+        surface_tilt=0, surface_azimuth=180,
+        outputformat=outputformat,
+        usehorizon=usehorizon, userhorizon=userhorizon,
+        pvcalculation=False,
+        peakpower=None, pvtechchoice='crystSi',
+        mountingplace='free', loss=0, trackingtype=0,
+        optimal_surface_tilt=False, optimalangles=False,
+        url=url, map_variables=False, timeout=timeout)
+
+    # Map to PVGIS standard irradiance component names
+    data = data.rename(columns={'Gb(i)': 'Gb(h)', 'Gd(i)': 'Gd(h)'})
+    data = data.drop(columns=['Gr(i)'], errors='ignore')
+    # Calculate standard components using PVGIS names
+    data['G(h)'] = data['Gb(h)'] + data['Gd(h)']
+    data['Gb(n)'] = (data['Gb(h)'] / np.cos(np.deg2rad(90-data["H_sun"]))).clip(lower=0).round(2)  # noqa: E501
+    data.loc[data['H_sun'] < 0, 'Gb(n)'] = 0
+
+    if map_variables:
+        data = data.rename(columns=VARIABLE_MAP)
+    return data, meta
 
 
 def get_pvgis_hourly(latitude, longitude, start=None, end=None,

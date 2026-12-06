@@ -14,6 +14,9 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
+  when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
+  for NaN ``apparent_zenith``. (:pull:`2978`)
 * Correct the Series name in ``ModelChain.results.dc_ohmic_losses`` from
   ``i_mp`` to ``p_dc_ohmic_loss`` when using ``dc_ohms_from_percent``.
   (:issue:`1959`, :pull:`2912`)
@@ -21,9 +24,14 @@ Bug fixes
   is scalar (:issue:`2881`, :pull:`2882`)
 * :py:func:`pvlib.scaling.wvm` no longer returns all NaNs when ``positions``
   contains a single site (:issue:`2895`, :pull:`2896`)
+* :py:func:`pvlib.iam.schlick_diffuse` no longer returns ``inf`` and ``nan``
+  for ``surface_tilt=180``, and is now accurate close to 0 and 180 degrees.
+  (:issue:`2939`, :pull:`2942`)
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
+  for NaN ``surface_tilt``. (:pull:`2977`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -88,5 +96,7 @@ Contributors
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * :ghuser:`kunaalxoxo`
+* :ghuser:`prathameshfuke`

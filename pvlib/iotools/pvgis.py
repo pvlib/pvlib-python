@@ -56,12 +56,15 @@ def get_pvgis_hourly_irradiance(
     outputformat='json',
     url=URL,
     map_variables=True,
-    timeout=30):
-    """Get hourly solar irradiance data from PVGIS.
+    timeout=30,
+):
+    """Get hourly standard solar irradiance data from PVGIS.
 
     This function returns the standard irradiance components, including
     global horizontal irradiance (GHI), direct normal irradiance (DNI),
-    and diffuse horizontal irradiance (DHI).
+    and diffuse horizontal irradiance (DHI). The function is a wrapper
+    around :py:func:`pvlib.iotools.get_pvgis_hourly`, which returns
+    POA irradiance components and PV power.
 
     PVGIS data is freely available at [1]_.
 

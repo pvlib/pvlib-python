@@ -41,13 +41,11 @@ def _sandia_limits(power_ac, p_dc, Paco, Pnt, Pso):
     '''
     power_ac = np.minimum(Paco, power_ac)
     min_ac_power = -1.0 * abs(Pnt)
-    # p_dc can be a scalar while power_ac is an array or Series (e.g. when
-    # v_dc is a Series), so broadcast the condition to the shape of power_ac
-    below_limit = np.broadcast_to(p_dc < Pso, np.shape(power_ac))
-    if np.ndim(power_ac) == 0:  # power_ac is a float
-        return min_ac_power if below_limit else power_ac
-    power_ac[below_limit] = min_ac_power
-    return power_ac
+    # [()] returns a float, not a 0-d array, when the inputs are floats
+    limited = np.where(p_dc < Pso, min_ac_power, power_ac)[()]
+    if isinstance(power_ac, pd.Series):
+        limited = pd.Series(limited, index=power_ac.index)
+    return limited
 
 
 def sandia(v_dc, p_dc, inverter):

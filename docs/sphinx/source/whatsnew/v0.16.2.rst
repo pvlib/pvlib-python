@@ -65,7 +65,7 @@ Documentation
 * Document how :py:class:`pvlib.pvsystem.Array` and
   :py:class:`pvlib.pvsystem.PVSystem` infer ``temperature_model_parameters``
   from ``racking_model`` and ``module_type`` when they are not given.
-  (:issue:`1859`, :pull:`xxxx`)
+  (:issue:`1859`, :pull:`2985`)
 
 
 Testing

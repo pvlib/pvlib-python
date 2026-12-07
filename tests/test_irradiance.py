@@ -504,6 +504,19 @@ def test_perez_scalar_dhi_zero():
     assert_allclose(out, expected[0])
 
 
+@pytest.mark.parametrize('airmass', [1.5, np.nan])
+def test_perez_series_with_scalar_airmass(airmass):
+    index = pd.date_range('2020-02-01 06:00', periods=1, tz='UTC')
+    dhi = pd.Series([118.0], index=index)
+    dni = pd.Series([900.0], index=index)
+    args = (90, 90, dhi, dni, 1413.0, 40.0, 227.0)
+
+    result = irradiance.perez(*args, airmass=airmass)
+    expected = irradiance.perez(*args, airmass=pd.Series(airmass, index=index))
+
+    assert_series_equal(result, expected)
+
+
 def test_perez_driesse_scalar():
     # copied values from fixtures
     out = irradiance.perez_driesse(40, 180, 118.458, 939.954,

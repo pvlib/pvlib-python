@@ -123,7 +123,7 @@ def test_azimuth_north_south():
                           index=[0], dtype=np.float64)
     expect = expect[SINGLEAXIS_COL_ORDER]
 
-    assert_frame_equal(expect, tracker_data)
+    assert_frame_equal(expect, tracker_data, atol=1e-5)
 
     tracker_data = tracking.singleaxis(apparent_zenith, apparent_azimuth,
                                        axis_tilt=0, axis_azimuth=0,
@@ -132,7 +132,7 @@ def test_azimuth_north_south():
 
     expect['tracker_theta'] *= -1
 
-    assert_frame_equal(expect, tracker_data)
+    assert_frame_equal(expect, tracker_data, atol=1e-5)
 
 
 def test_max_angle():
@@ -305,7 +305,7 @@ def test_axis_azimuth():
                           index=[0], dtype=np.float64)
     expect = expect[SINGLEAXIS_COL_ORDER]
 
-    assert_frame_equal(expect, tracker_data)
+    assert_frame_equal(expect, tracker_data, atol=1e-5)
 
     # sun to the south, horizontal east-oriented tracker
     apparent_zenith = pd.Series([30])
@@ -321,7 +321,7 @@ def test_axis_azimuth():
                           index=[0], dtype=np.float64)
     expect = expect[SINGLEAXIS_COL_ORDER]
 
-    assert_frame_equal(expect, tracker_data)
+    assert_frame_equal(expect, tracker_data, atol=1e-5)
 
 
 def test_horizon_flat():

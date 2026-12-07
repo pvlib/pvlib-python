@@ -37,7 +37,8 @@ Bug fixes
   :py:func:`~pvlib.irradiance.dirint` and
   :py:func:`~pvlib.irradiance.gti_dirint`, NaN values of ``temp_dew`` use
   the coefficients for no dew point, instead of returning NaN.
-  (:issue:`2900`)
+  :py:func:`~pvlib.irradiance.dirindex` returns 0, instead of NaN, when
+  both DIRINT estimates are 0, e.g. at night. (:issue:`2900`)
 
 Enhancements
 ~~~~~~~~~~~~

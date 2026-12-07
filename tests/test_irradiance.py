@@ -1313,16 +1313,15 @@ def test_dirindex(times):
                                             pressure=pressure,
                                             use_delta_kt_prime=True,
                                             temp_dew=tdew).values
-    expected_out = np.array([np.nan, 0., 748.31562800, 630.73752100])
+    expected_out = np.array([0., 0., 748.31562800, 630.73752100])
 
     tolerance = 1e-8
     assert np.allclose(out, expected_out, rtol=tolerance, atol=0,
                        equal_nan=True)
     tol_dirint = 0.2
-    # skip the night value: dirindex is NaN (0/0) while dirint is 0
     assert np.allclose(
-        out.values[1:],
-        dirint_close_values[1:],
+        out.values,
+        dirint_close_values,
         rtol=tol_dirint,
         atol=0,
         equal_nan=True)
@@ -1340,22 +1339,37 @@ def test_dirindex_min_cos_zenith_max_zenith():
 
     out = irradiance.dirindex(ghi, ghi_clearsky, dni_clear, solar_zenith,
                               times)
-    expected = pd.Series([nan, nan], index=times)
+    expected = pd.Series([0., 0.], index=times)
     assert_series_equal(out, expected)
 
     out = irradiance.dirindex(ghi, ghi_clearsky, dni_clear, solar_zenith,
                               times, min_cos_zenith=0)
-    expected = pd.Series([nan, nan], index=times)
+    expected = pd.Series([0., 0.], index=times)
     assert_series_equal(out, expected)
 
     out = irradiance.dirindex(ghi, ghi_clearsky, dni_clear, solar_zenith,
                               times, max_zenith=90)
-    expected = pd.Series([nan, nan], index=times)
+    expected = pd.Series([0., 0.], index=times)
     assert_series_equal(out, expected)
 
     out = irradiance.dirindex(ghi, ghi_clearsky, dni_clear, solar_zenith,
                               times, min_cos_zenith=0, max_zenith=100)
-    expected = pd.Series([nan, 5.], index=times)
+    expected = pd.Series([0., 5.], index=times)
+    assert_series_equal(out, expected)
+
+
+def test_dirindex_nan():
+    # GH2900: 0/0 at night is 0, but a missing input gives NaN
+    times = pd.date_range('2024-06-21T22:00Z', periods=3, freq='h')
+    zenith = pd.Series([95., 95., 95.], index=times)
+    zeros = pd.Series([0., 0., 0.], index=times)
+    missing = pd.Series([0., np.nan, 0.], index=times)
+    expected = pd.Series([0., np.nan, 0.], index=times)
+    out = irradiance.dirindex(missing, zeros, zeros, zenith, times)
+    assert_series_equal(out, expected)
+    out = irradiance.dirindex(zeros, missing, zeros, zenith, times)
+    assert_series_equal(out, expected)
+    out = irradiance.dirindex(zeros, zeros, missing, zenith, times)
     assert_series_equal(out, expected)
 
 

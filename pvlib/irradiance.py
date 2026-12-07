@@ -2400,7 +2400,10 @@ def dirindex(ghi, ghi_clear, dni_clear, zenith, times, pressure=101325.,
                                  min_cos_zenith=min_cos_zenith,
                                  max_zenith=max_zenith)
 
-    dni_dirindex = dni_clear * dni_dirint / dni_dirint_clearsky
+    ratio = dni_dirint / dni_dirint_clearsky
+    # dni_dirint <= dni_dirint_clearsky, so 0/0 is 0 (e.g. at night)
+    ratio[(dni_dirint == 0) & (dni_dirint_clearsky == 0)] = 0.
+    dni_dirindex = dni_clear * ratio
 
     dni_dirindex[dni_dirindex < 0] = 0.
 

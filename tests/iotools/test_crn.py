@@ -3,11 +3,8 @@ import numpy as np
 from numpy import dtype, nan
 import pytest
 from pvlib.iotools import crn
-from tests.conftest import (
-    TESTS_DATA_DIR,
-    assert_frame_equal,
-    assert_index_equal,
-)
+from tests.conftest import TESTS_DATA_DIR
+from pandas.testing import assert_frame_equal, assert_index_equal
 
 
 @pytest.fixture

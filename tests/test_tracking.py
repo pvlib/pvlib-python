@@ -7,7 +7,8 @@ from numpy.testing import assert_allclose
 
 import pvlib
 from pvlib import tracking
-from .conftest import TESTS_DATA_DIR, assert_frame_equal, assert_series_equal
+from .conftest import TESTS_DATA_DIR
+from pandas.testing import assert_frame_equal, assert_series_equal
 
 SINGLEAXIS_COL_ORDER = ['tracker_theta', 'aoi',
                         'surface_azimuth', 'surface_tilt']
@@ -180,7 +181,7 @@ def test_backtrack():
                           index=[0], dtype=np.float64)
     expect = expect[SINGLEAXIS_COL_ORDER]
 
-    assert_frame_equal(expect, tracker_data)
+    assert_frame_equal(expect, tracker_data, atol=1e-5)
 
     tracker_data = tracking.singleaxis(apparent_zenith, apparent_azimuth,
                                        axis_tilt=0, axis_azimuth=0,
@@ -445,14 +446,14 @@ def test_slope_aware_backtracking():
         cross_axis_tilt=cross_axis_tilt)
     assert_series_equal(sat['tracker_theta'],
                         expected_data['Backtracking'].rename('tracker_theta'),
-                        check_less_precise=True)
+                        rtol=1e-3, atol=1e-3)
     truetracking = tracking.singleaxis(
         90.0-expected_data['ApparentElevation'], expected_data['SolarAzimuth'],
         axis_tilt, axis_azimuth, max_angle=90.0, backtrack=False, gcr=0.5,
         cross_axis_tilt=cross_axis_tilt)
     assert_series_equal(truetracking['tracker_theta'],
                         expected_data['TrueTracking'].rename('tracker_theta'),
-                        check_less_precise=True)
+                        rtol=1e-3, atol=1e-3)
 
 
 def test_singleaxis_neg_axis_tilt():

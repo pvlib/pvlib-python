@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 from numpy.testing import assert_allclose
 
 from .conftest import TESTS_DATA_DIR

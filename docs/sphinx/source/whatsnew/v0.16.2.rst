@@ -66,6 +66,10 @@ Documentation
 
 Testing
 ~~~~~~~
+* Remove the ``assert_index_equal``, ``assert_series_equal`` and
+  ``assert_frame_equal`` wrappers from ``tests/conftest.py``; tests now use
+  :py:mod:`pandas.testing` directly and set tolerances explicitly.
+  (:issue:`2263`, :issue:`1491`)
 
 
 Benchmarking
@@ -100,3 +104,4 @@ Contributors
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

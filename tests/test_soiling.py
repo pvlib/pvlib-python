@@ -3,7 +3,7 @@
 import datetime
 import numpy as np
 import pandas as pd
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 from pvlib.soiling import hsu, kimber
 from pvlib.iotools import read_tmy3
 from .conftest import TESTS_DATA_DIR, PVLIB_DATA_DIR

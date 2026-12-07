@@ -3,13 +3,8 @@ import pandas as pd
 import pytest
 
 from pvlib.iotools import srml
-from tests.conftest import (
-    TESTS_DATA_DIR,
-    RERUNS,
-    RERUNS_DELAY,
-    assert_index_equal,
-    assert_frame_equal,
-)
+from tests.conftest import TESTS_DATA_DIR, RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal, assert_index_equal
 
 srml_testfile = TESTS_DATA_DIR / 'SRML-day-EUPO1801.txt'
 

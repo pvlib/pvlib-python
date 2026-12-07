@@ -5,8 +5,12 @@ import zoneinfo
 import numpy as np
 from numpy import nan
 import pandas as pd
-from .conftest import (assert_frame_equal, assert_index_equal,
-                       assert_series_equal, fail_on_pvlib_version)
+from .conftest import fail_on_pvlib_version
+from pandas.testing import (
+    assert_frame_equal,
+    assert_index_equal,
+    assert_series_equal,
+)
 from pvlib._deprecation import pvlibDeprecationWarning
 
 import pytest
@@ -178,7 +182,7 @@ def test_get_clearsky_simplified_solis(times):
                             columns=['dhi', 'dni', 'ghi'],
                             index=times)
     expected = expected[['ghi', 'dni', 'dhi']]
-    assert_frame_equal(expected, clearsky, check_less_precise=2)
+    assert_frame_equal(expected, clearsky, rtol=1e-3, atol=1e-3)
 
 
 def test_get_clearsky_simplified_solis_apparent_elevation(times):
@@ -196,7 +200,7 @@ def test_get_clearsky_simplified_solis_apparent_elevation(times):
                             columns=['dhi', 'dni', 'ghi'],
                             index=times)
     expected = expected[['ghi', 'dni', 'dhi']]
-    assert_frame_equal(expected, clearsky, check_less_precise=2)
+    assert_frame_equal(expected, clearsky, rtol=1e-3, atol=1e-3)
 
 
 def test_get_clearsky_simplified_solis_dni_extra(times):
@@ -228,7 +232,7 @@ def test_get_clearsky_simplified_solis_pressure(times):
                             columns=['dhi', 'dni', 'ghi'],
                             index=times)
     expected = expected[['ghi', 'dni', 'dhi']]
-    assert_frame_equal(expected, clearsky, check_less_precise=2)
+    assert_frame_equal(expected, clearsky, rtol=1e-3, atol=1e-3)
 
 
 def test_get_clearsky_simplified_solis_aod_pw(times):
@@ -244,7 +248,7 @@ def test_get_clearsky_simplified_solis_aod_pw(times):
                             columns=['dhi', 'dni', 'ghi'],
                             index=times)
     expected = expected[['ghi', 'dni', 'dhi']]
-    assert_frame_equal(expected, clearsky, check_less_precise=2)
+    assert_frame_equal(expected, clearsky, rtol=1e-3, atol=1e-3)
 
 
 def test_get_clearsky_valueerror(times):

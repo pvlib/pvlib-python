@@ -18,6 +18,9 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
+  when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
+  for NaN ``apparent_zenith``. (:pull:`2978`)
 * Correct the Series name in ``ModelChain.results.dc_ohmic_losses`` from
   ``i_mp`` to ``p_dc_ohmic_loss`` when using ``dc_ohms_from_percent``.
   (:issue:`1959`, :pull:`2912`)
@@ -31,6 +34,8 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
+  for NaN ``surface_tilt``. (:pull:`2977`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -59,6 +64,8 @@ Documentation
 * Note deprecation of ``king`` model in :py:func:`~pvlib.irradiance.get_total_irradiance`
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
+* Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
+  comply with the style guide. (:issue:`2519`)
 
 
 Testing
@@ -96,3 +103,5 @@ Contributors
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
+* :ghuser:`kunaalxoxo`
+* :ghuser:`prathameshfuke`

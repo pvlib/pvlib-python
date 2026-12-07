@@ -32,6 +32,12 @@ Bug fixes
   (:pull:`2950`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.irradiance.dirint` returns 0, instead of NaN, for
+  ``solar_zenith`` greater than ``max_zenith``, as documented. In
+  :py:func:`~pvlib.irradiance.dirint` and
+  :py:func:`~pvlib.irradiance.gti_dirint`, NaN values of ``temp_dew`` use
+  the coefficients for no dew point, instead of returning NaN.
+  (:issue:`2900`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -100,3 +106,4 @@ Contributors
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

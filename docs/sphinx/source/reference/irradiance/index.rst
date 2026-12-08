@@ -8,10 +8,10 @@ Irradiance
 .. toctree::
    :maxdepth: 2
 
+   extraterrestrial-radiation
+   angle-of-incidence
+   clearness-index
    decomposition
    transposition
    reverse-transposition
-   angle-of-incidence
-   clearness-index
-   extraterrestrial-radiation
    other

@@ -709,7 +709,24 @@ class ModelChain:
                          'system.inverter_parameters or explicitly '
                          'set the model with the ac_model kwarg.')
 
+    def _check_dc_voltage(self, ac_model):
+        """Raise a ValueError if the DC results have no ``v_mp`` column.
+
+        The sandia and adr inverter models need DC voltage, which some DC
+        models (e.g. pvwatts) do not calculate.
+        """
+        dcs = self.results.dc
+        if not isinstance(dcs, tuple):
+            dcs = (dcs,)
+        if not all(isinstance(dc, pd.DataFrame) and 'v_mp' in dc.columns
+                   for dc in dcs):
+            raise ValueError(
+                f"The {ac_model} inverter model requires DC voltage (v_mp), "
+                "which the DC model results do not include. Use a DC model "
+                "that calculates v_mp, or ac_model='pvwatts'.")
+
     def sandia_inverter(self):
+        self._check_dc_voltage('sandia')
         self.results.ac = self.system.get_ac(
             'sandia',
             _tuple_from_dfs(self.results.dc, 'p_mp'),
@@ -718,6 +735,7 @@ class ModelChain:
         return self
 
     def adr_inverter(self):
+        self._check_dc_voltage('adr')
         self.results.ac = self.system.get_ac(
             'adr',
             self.results.dc['p_mp'],

@@ -62,6 +62,10 @@ Documentation
   (:issue:`2897`, :pull:`2904`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* Document which temperature model parameters each combination of
+  ``racking_model`` and ``module_type`` gives in
+  :py:class:`~pvlib.pvsystem.Array` and :py:class:`~pvlib.pvsystem.PVSystem`.
+  (:issue:`1942`)
 
 
 Testing
@@ -100,3 +104,4 @@ Contributors
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Hunter Sandoval (:ghuser:`HunterSandoval`)

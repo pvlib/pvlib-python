@@ -115,6 +115,7 @@ class PVSystem:
         - ``temperature_model_parameters``
         - ``modules_per_string``
         - ``strings_per_inverter``
+        - ``racking_model``
 
     surface_tilt: float or array-like, default 0
         Surface tilt angles in decimal degrees.
@@ -139,8 +140,11 @@ class PVSystem:
         The model name of the modules.
 
     module_type : string, optional
-         Describes the module's construction. Valid strings are 'glass_polymer'
-         and 'glass_glass'. Used for cell and module temperature calculations.
+        Describes the module's construction. Valid strings are
+        ``'glass_polymer'`` and ``'glass_glass'``. Used with
+        ``racking_model`` to choose temperature model parameters when
+        ``temperature_model_parameters`` is not provided. See Notes in
+        :py:class:`~pvlib.pvsystem.Array`.
 
     module_parameters : dict or Series, optional
         Module parameters as defined by the SAPM, CEC, or other.
@@ -164,9 +168,10 @@ class PVSystem:
 
     racking_model : string, optional
         Valid strings are ``'open_rack'``, ``'close_mount'``,
-        ``'insulated_back'``, ``'freestanding'`` and ``'insulated'``.
+        ``'insulated_back'``, ``'freestanding'``, ``'insulated'``, and
+        ``'semi_integrated'``.
         Used to identify a parameter set for the SAPM or PVsyst cell
-        temperature model.
+        temperature model. See Notes in :py:class:`~pvlib.pvsystem.Array`.
         See :py:func:`~pvlib.temperature.sapm_module` and
         :py:func:`~pvlib.temperature.pvsyst_cell` for definitions.
 
@@ -985,8 +990,10 @@ class Array:
         via some other method.
 
     module_type : string, optional
-         Describes the module's construction. Valid strings are 'glass_polymer'
-         and 'glass_glass'. Used for cell and module temperature calculations.
+        Describes the module's construction. Valid strings are
+        ``'glass_polymer'`` and ``'glass_glass'``. Used with
+        ``mount.racking_model`` to choose temperature model parameters when
+        ``temperature_model_parameters`` is not provided. See Notes.
 
     module_parameters : dict or Series, optional
         Parameters for the module model, e.g., SAPM, CEC, or other.
@@ -1006,6 +1013,34 @@ class Array:
 
     name : str, optional
         Name of Array instance.
+
+    Notes
+    -----
+    If ``temperature_model_parameters`` is not provided, parameters are
+    taken from :py:const:`pvlib.temperature.TEMPERATURE_MODEL_PARAMETERS`
+    based on ``mount.racking_model`` and ``module_type``:
+
+    =====================  =================  ===================  ============
+    ``racking_model``      ``'glass_glass'``  ``'glass_polymer'``  not provided
+    =====================  =================  ===================  ============
+    ``'open_rack'``        SAPM               SAPM                 none
+    ``'close_mount'``      SAPM               none                 none
+    ``'insulated_back'``   PVsyst             SAPM                 PVsyst
+    ``'freestanding'``     PVsyst             PVsyst               PVsyst
+    ``'insulated'``        PVsyst             PVsyst               PVsyst
+    ``'semi_integrated'``  PVsyst             PVsyst               PVsyst
+    not provided           none               none                 none
+    =====================  =================  ===================  ============
+
+    - SAPM: the ``'sapm'`` parameter set named
+      ``f'{racking_model}_{module_type}'``, e.g. ``'open_rack_glass_glass'``.
+    - PVsyst: the ``'pvsyst'`` parameter set named by ``racking_model``,
+      except ``'insulated_back'``, which uses ``'insulated'``.
+    - none: ``temperature_model_parameters`` is an empty dict, and
+      :py:class:`~pvlib.modelchain.ModelChain` cannot infer a temperature
+      model.
+
+    The strings are case sensitive.
     """
 
     def __init__(self, mount,

@@ -31,7 +31,7 @@ Bug fixes
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
 * :py:func:`pvlib.inverter.sandia` no longer raises an error when
-  ``p_dc`` is a scalar and ``v_dc`` is a Series.
+  ``p_dc`` is a scalar and ``v_dc`` is a Series. (:pull:`2976`)
 * :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
   ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
   DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of

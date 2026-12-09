@@ -30,6 +30,10 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
+  ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
+  DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
+  an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
 
@@ -99,6 +103,7 @@ Contributors
 * :ghuser:`mmporong`
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
+* :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)

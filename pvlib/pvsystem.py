@@ -152,7 +152,9 @@ class PVSystem:
     temperature_model_parameters : dict or Series, optional
         Temperature model parameters as required by one of the models in
         :py:mod:`pvlib.temperature` (excluding ``poa_global``, ``temp_air`` and
-        ``wind_speed``).
+        ``wind_speed``). If not provided, parameters are inferred from
+        ``racking_model`` and ``module_type``. See Notes in
+        :py:class:`~pvlib.pvsystem.Array`.
 
     modules_per_string: int or float, default 1
         See system topology discussion above.
@@ -1000,7 +1002,8 @@ class Array:
 
     temperature_model_parameters : dict or Series, optional
         Parameters for the module temperature model, e.g., SAPM, Pvsyst, or
-        other.
+        other. If not provided, parameters are inferred from
+        ``mount.racking_model`` and ``module_type``. See Notes.
 
     modules_per_string: int, default 1
         Number of modules per string in the array.

@@ -68,10 +68,10 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
-* Document which temperature model parameters each combination of
-  ``racking_model`` and ``module_type`` gives in
-  :py:class:`~pvlib.pvsystem.Array` and :py:class:`~pvlib.pvsystem.PVSystem`.
-  (:issue:`1942`)
+* Document that :py:class:`~pvlib.pvsystem.Array` and
+  :py:class:`~pvlib.pvsystem.PVSystem` infer ``temperature_model_parameters``
+  when they are not provided, and which parameters each combination of
+  ``racking_model`` and ``module_type`` gives. (:issue:`1942`, :issue:`1859`)
 
 
 Testing

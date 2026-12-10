@@ -74,6 +74,9 @@ Testing
 ~~~~~~~
 * Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
   (:issue:`1392`)
+* Update the expected values in the test of
+  :py:func:`pvlib.ivtools.sdm.fit_cec_sam` for nrel-pysam 8.0.0.
+  (:issue:`2992`)
 
 
 Benchmarking

@@ -30,6 +30,10 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
+  ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
+  DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
+  an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
 
@@ -60,6 +64,8 @@ Documentation
 * Note deprecation of ``king`` model in :py:func:`~pvlib.irradiance.get_total_irradiance`
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
+* Use ``array-like`` for the parameter types in
+  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
 * Describe how to check code style with flake8 locally in the
@@ -68,6 +74,8 @@ Documentation
 
 Testing
 ~~~~~~~
+* Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
+  (:issue:`1392`)
 
 
 Benchmarking
@@ -97,9 +105,11 @@ Contributors
 * :ghuser:`mmporong`
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
+* :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
 * Hunter Sandoval (:ghuser:`HunterSandoval`)

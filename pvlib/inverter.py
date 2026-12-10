@@ -56,10 +56,12 @@ def sandia(v_dc, p_dc, inverter):
     Parameters
     ----------
     v_dc : numeric
-        DC voltage input to the inverter. [V]
+        DC voltage input to the inverter. Must be the same dimension as
+        `p_dc`. [V]
 
     p_dc : numeric
-        DC power input to the inverter. [W]
+        DC power input to the inverter. Must be the same dimension as
+        `v_dc`. [W]
 
     inverter : dict-like
         Defines parameters for the inverter model in [1]_.
@@ -131,6 +133,9 @@ def sandia(v_dc, p_dc, inverter):
 
     if isinstance(p_dc, pd.Series):
         power_ac = pd.Series(power_ac, index=p_dc.index)
+    elif isinstance(p_dc, np.ndarray):
+        # numpy returns a float for 0-d arrays; keep the array type
+        power_ac = np.asarray(power_ac)
 
     return power_ac
 

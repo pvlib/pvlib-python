@@ -30,8 +30,9 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
-* :py:func:`pvlib.inverter.sandia` no longer raises an error when
-  ``p_dc`` is a scalar and ``v_dc`` is a Series. (:pull:`2976`)
+* :py:func:`pvlib.inverter.sandia` now returns a 0-d array when ``v_dc``
+  and ``p_dc`` are 0-d arrays. Previously it returned a float.
+  (:pull:`2976`)
 * :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
   ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
   DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of

@@ -314,6 +314,7 @@ def bishop88_i_from_v(voltage, photocurrent, saturation_current,
         return bishop88(x, *a)[1] - v
 
     if method == 'brentq':
+        full_output = method_kwargs.get('full_output', False)
         # first bound the search using voc
         voc_est = estimate_voc(photocurrent, saturation_current, nNsVth)
         # start iteration slightly less than NsVbi when voc_est > NsVbi, to
@@ -325,6 +326,11 @@ def bishop88_i_from_v(voltage, photocurrent, saturation_current,
         # arguments for possible array input
         def vd_from_brent(voc, v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                           breakdown_factor, breakdown_voltage, breakdown_exp):
+            if not full_output and np.isnan(
+                    [voc, v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
+                     breakdown_factor, breakdown_voltage,
+                     breakdown_exp]).any():
+                return np.nan  # nan in, nan out
             return brentq(fv, 0.0, voc,
                           args=(v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                                 breakdown_factor, breakdown_voltage,
@@ -491,11 +497,18 @@ def bishop88_v_from_i(current, photocurrent, saturation_current,
         return bishop88(x, *a)[0] - i
 
     if method == 'brentq':
+        full_output = method_kwargs.get('full_output', False)
+
         # brentq only works with scalar inputs, so we need a set up function
         # and np.vectorize to repeatedly call the optimizer with the right
         # arguments for possible array input
         def vd_from_brent(voc, i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                           breakdown_factor, breakdown_voltage, breakdown_exp):
+            if not full_output and np.isnan(
+                    [voc, i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
+                     breakdown_factor, breakdown_voltage,
+                     breakdown_exp]).any():
+                return np.nan  # nan in, nan out
             return brentq(fi, 0.0, voc,
                           args=(i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                                 breakdown_factor, breakdown_voltage,
@@ -658,14 +671,20 @@ def bishop88_mpp(photocurrent, saturation_current, resistance_series,
         return bishop88(x, *a, gradients=True)[6]
 
     if method == 'brentq':
+        full_output = method_kwargs.get('full_output', False)
         # break out arguments for numpy.vectorize to handle broadcasting
-        vec_fun = np.vectorize(
-            lambda voc, iph, isat, rs, rsh, gamma, d2mutau, NsVbi, vbr_a, vbr,
-            vbr_exp: brentq(fmpp, 0.0, voc,
-                            args=(iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
-                                  vbr_a, vbr, vbr_exp),
-                            **method_kwargs)
-        )
+        def vd_from_brent(voc, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
+                          vbr_a, vbr, vbr_exp):
+            if not full_output and np.isnan(
+                    [voc, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
+                     vbr_a, vbr, vbr_exp]).any():
+                return np.nan  # nan in, nan out
+            return brentq(fmpp, 0.0, voc,
+                          args=(iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
+                                vbr_a, vbr, vbr_exp),
+                          **method_kwargs)
+
+        vec_fun = np.vectorize(vd_from_brent)
         vd = vec_fun(xp, *args)
     elif method == 'newton':
         # make sure all args are numpy arrays if max size > 1

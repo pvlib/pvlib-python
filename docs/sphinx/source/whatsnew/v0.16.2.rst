@@ -36,6 +36,9 @@ Bug fixes
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* The ``method='brentq'`` option of the single diode functions, including
+  the default of :py:func:`pvlib.pvsystem.max_power_point`, returns NaN
+  for NaN inputs instead of raising ``ValueError``. (:issue:`2997`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -113,3 +116,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Joshua Herbert Japheth (:ghuser:`stredevirad`)

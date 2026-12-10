@@ -576,6 +576,79 @@ def test_bishop88_pdSeries_len_one(method, bishop88_arguments):
     bishop88_mpp(**bishop88_arguments, method=method)
 
 
+def test_bishop88_brentq_nan_in_nan_out():
+    # a NaN input gives NaN for that element, as with the other methods,
+    # instead of raising an error from scipy.optimize.brentq
+    args = dict(saturation_current=1e-9, resistance_series=0.3,
+                resistance_shunt=300.0, nNsVth=1.5)
+    iph = np.array([6.0, np.nan])
+    expected_v = bishop88_v_from_i(0.0, 6.0, **args, method='brentq')
+    expected_i = bishop88_i_from_v(10.0, 6.0, **args, method='brentq')
+    expected_mpp = bishop88_mpp(6.0, **args, method='brentq')
+
+    v = bishop88_v_from_i(0.0, iph, **args, method='brentq')
+    assert np.isnan(v[1])
+    assert np.isclose(v[0], expected_v)
+    i = bishop88_i_from_v(10.0, iph, **args, method='brentq')
+    assert np.isnan(i[1])
+    assert np.isclose(i[0], expected_i)
+    i_mp, v_mp, p_mp = bishop88_mpp(iph, **args, method='brentq')
+    assert np.isnan([i_mp[1], v_mp[1], p_mp[1]]).all()
+    assert np.allclose([i_mp[0], v_mp[0], p_mp[0]], expected_mpp)
+
+    # scalar NaN, and NaN in the voltage or current input
+    assert np.isnan(bishop88_v_from_i(0.0, np.nan, **args, method='brentq'))
+    assert np.isnan(bishop88_i_from_v(np.nan, 6.0, **args, method='brentq'))
+    assert np.isnan(bishop88_v_from_i(np.nan, 6.0, **args, method='brentq'))
+    assert np.isnan(bishop88_mpp(np.nan, **args, method='brentq')).all()
+
+    # max_power_point uses brentq by default
+    out = pvsystem.max_power_point(iph, **args)
+    assert np.isnan(out['p_mp'][1])
+    assert np.isclose(out['p_mp'][0], expected_mpp[2])
+
+    # the pvsystem functions named in the issue
+    out = pvsystem.singlediode(iph, **args, method='brentq')
+    assert np.isnan(out['p_mp'][1])
+    assert np.isclose(out['p_mp'][0], expected_mpp[2])
+    assert np.isnan(pvsystem.i_from_v(10.0, iph, **args, method='brentq')[1])
+    assert np.isnan(pvsystem.v_from_i(0.0, iph, **args, method='brentq')[1])
+
+
+def test_bishop88_brentq_non_nan_unchanged():
+    # a NaN element must not change the results for the other elements
+    args = dict(saturation_current=1e-9, resistance_series=0.3,
+                resistance_shunt=300.0, nNsVth=1.5)
+    iph = np.array([2.0, 4.0, 6.0])
+    iph_nan = np.append(iph, np.nan)
+    v = bishop88_v_from_i(1.0, iph, **args, method='brentq')
+    i = bishop88_i_from_v(10.0, iph, **args, method='brentq')
+    mpp = bishop88_mpp(iph, **args, method='brentq')
+    assert_array_equal(
+        bishop88_v_from_i(1.0, iph_nan, **args, method='brentq')[:3], v)
+    assert_array_equal(
+        bishop88_i_from_v(10.0, iph_nan, **args, method='brentq')[:3], i)
+    for got, want in zip(bishop88_mpp(iph_nan, **args, method='brentq'), mpp):
+        assert_array_equal(got[:3], want)
+
+    # and they still agree with the lambertw method
+    np.testing.assert_allclose(
+        v, pvsystem.v_from_i(1.0, iph, **args, method='lambertw'), rtol=1e-8)
+    np.testing.assert_allclose(
+        i, pvsystem.i_from_v(10.0, iph, **args, method='lambertw'), rtol=1e-8)
+    out = pvsystem.singlediode(iph, **args, method='lambertw')
+    np.testing.assert_allclose(mpp[2], out['p_mp'], rtol=1e-8)
+
+
+def test_bishop88_brentq_no_root_still_raises():
+    # only NaN inputs are skipped: a current above short circuit has no
+    # root in the search interval, so brentq must still raise
+    args = dict(saturation_current=1e-9, resistance_series=0.3,
+                resistance_shunt=300.0, nNsVth=1.5)
+    with pytest.raises(ValueError, match='different signs'):
+        bishop88_v_from_i(6.5, 6.0, **args, method='brentq')
+
+
 def _sde_check_solution(i, v, il, io, rs, rsh, a, d2mutau=0., NsVbi=np.inf):
     vd = v + rs * i
     return il - io*np.expm1(vd/a) - vd/rsh - il*d2mutau/(NsVbi - vd) - i

@@ -41,13 +41,11 @@ def _sandia_limits(power_ac, p_dc, Paco, Pnt, Pso):
     '''
     power_ac = np.minimum(Paco, power_ac)
     min_ac_power = -1.0 * abs(Pnt)
-    below_limit = p_dc < Pso
-    try:
-        power_ac[below_limit] = min_ac_power
-    except TypeError:  # power_ac is a float
-        if below_limit:
-            power_ac = min_ac_power
-    return power_ac
+    # [()] returns a float, not a 0-d array, when the inputs are floats
+    limited = np.where(p_dc < Pso, min_ac_power, power_ac)[()]
+    if isinstance(power_ac, pd.Series):
+        limited = pd.Series(limited, index=power_ac.index)
+    return limited
 
 
 def sandia(v_dc, p_dc, inverter):
@@ -58,10 +56,12 @@ def sandia(v_dc, p_dc, inverter):
     Parameters
     ----------
     v_dc : numeric
-        DC voltage input to the inverter. [V]
+        DC voltage input to the inverter. Must be the same dimension as
+        `p_dc`. [V]
 
     p_dc : numeric
-        DC power input to the inverter. [W]
+        DC power input to the inverter. Must be the same dimension as
+        `v_dc`. [W]
 
     inverter : dict-like
         Defines parameters for the inverter model in [1]_.
@@ -133,6 +133,9 @@ def sandia(v_dc, p_dc, inverter):
 
     if isinstance(p_dc, pd.Series):
         power_ac = pd.Series(power_ac, index=p_dc.index)
+    elif isinstance(p_dc, np.ndarray):
+        # numpy returns a float for 0-d arrays; keep the array type
+        power_ac = np.asarray(power_ac)
 
     return power_ac
 

@@ -1431,6 +1431,30 @@ def test_ac_model_not_a_model(pvwatts_dc_pvwatts_ac_system, location, weather):
                    spectral_model='no_loss')
 
 
+@pytest.mark.parametrize('ac_model,num_arrays', [
+    ('sandia', 1), ('sandia', 2), ('adr', 1)])
+def test_ac_model_requires_dc_voltage(sapm_temperature_cs5p_220m,
+                                      cec_inverter_parameters,
+                                      adr_inverter_parameters,
+                                      location, weather, ac_model,
+                                      num_arrays):
+    # GH 1761: pvwatts DC results have no v_mp, so the sandia and adr
+    # inverter models should raise a clear error instead of KeyError
+    inverter = {'sandia': cec_inverter_parameters,
+                'adr': adr_inverter_parameters}[ac_model]
+    arrays = [pvsystem.Array(
+        pvsystem.FixedMount(32.2, 180),
+        module_parameters={'pdc0': 220, 'gamma_pdc': -0.003},
+        temperature_model_parameters=sapm_temperature_cs5p_220m)
+        for _ in range(num_arrays)]
+    system = pvsystem.PVSystem(arrays=arrays, inverter_parameters=inverter)
+    mc = ModelChain(system, location, ac_model=ac_model,
+                    aoi_model='no_loss', spectral_model='no_loss')
+    assert mc.dc_model == mc.pvwatts_dc
+    with pytest.raises(ValueError, match='requires DC voltage'):
+        mc.run_model(weather)
+
+
 def test_infer_ac_model_invalid_params(location):
     # only the keys are relevant here, using arbitrary values
     module_parameters = {'pdc0': 1, 'gamma_pdc': 1}

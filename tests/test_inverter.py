@@ -202,12 +202,15 @@ INVERTER_TEST_SIM = TESTS_DATA_DIR / 'inverter_fit_snl_sim.csv'
                           'Pso': 10., 'C0': 1e-6, 'C1': 1e-4, 'C2': 1e-2,
                           'C3': 1e-3, 'Pnt': 1.}),
 ])
-def test_fit_sandia(infilen, expected):
+@pytest.mark.parametrize('to_array', [False, True])
+def test_fit_sandia(infilen, expected, to_array):
     curves = pd.read_csv(infilen)
     dc_power = curves['ac_power'] / curves['efficiency']
-    result = inverter.fit_sandia(ac_power=curves['ac_power'],
-                                 dc_power=dc_power,
-                                 dc_voltage=curves['dc_voltage'],
-                                 dc_voltage_level=curves['dc_voltage_level'],
-                                 p_ac_0=expected['Paco'], p_nt=expected['Pnt'])
+    inputs = {'ac_power': curves['ac_power'], 'dc_power': dc_power,
+              'dc_voltage': curves['dc_voltage'],
+              'dc_voltage_level': curves['dc_voltage_level']}
+    if to_array:
+        inputs = {k: v.to_numpy() for k, v in inputs.items()}
+    result = inverter.fit_sandia(**inputs, p_ac_0=expected['Paco'],
+                                 p_nt=expected['Pnt'])
     assert expected == pytest.approx(result, rel=1e-3)

@@ -104,7 +104,10 @@ def get_cams(latitude, longitude, start, end, email, identifier='mcclear',
     Returns
     -------
     data: pandas.DataFrame
-        Timeseries data, see Notes for columns
+        Timeseries data, see Notes for columns. The index labels the start of each
+        observation interval by default, except for monthly data, which use
+        the last calendar day of the month. Set ``label`` to choose the
+        interval edge.
     metadata: dict
         Metadata of the requested time-series
 
@@ -268,7 +271,10 @@ def read_cams(filename, integrated=False, label=None, map_variables=True):
     Returns
     -------
     data: pandas.DataFrame
-        Timeseries data from CAMS Radiation or McClear
+        Timeseries data from CAMS Radiation or McClear. The index labels the start of each
+        observation interval by default, except for monthly data, which use
+        the last calendar day of the month. Set ``label`` to choose the
+        interval edge.
     metadata: dict
         Metadata available in the file.
 

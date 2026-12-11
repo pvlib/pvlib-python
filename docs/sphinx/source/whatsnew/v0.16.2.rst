@@ -46,6 +46,8 @@ Enhancements
 
 Documentation
 ~~~~~~~~~~~~~
+* Clarify how :py:func:`pvlib.iotools.get_cams` and
+  :py:func:`pvlib.iotools.read_cams` label observation intervals. (:issue:`2963`)
 * Fix :py:func:`pvlib.bifacial.power_mismatch_deline` incorrect derivation
   of total RMAD from rear RMAD. (:issue:`2929`, :pull:`2930`)
 * Add :py:func:`pvlib.spa.transit_sunrise_sunset` to the API reference.
@@ -113,3 +115,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* :ghuser:`TalhaSoomroCodes`

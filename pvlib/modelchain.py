@@ -310,6 +310,15 @@ class ModelChain:
         The ModelChain instance will be passed as the first argument to
         a user-defined function. If not specified, ``'no_loss'`` is assumed.
 
+        ``'first_solar'`` uses the coefficients in
+        ``module_parameters['first_solar_spectral_coefficients']`` if that
+        key is present. Otherwise, the coefficients are selected by cell
+        type, which is inferred from the ``'Technology'`` (CEC) or
+        ``'Material'`` (Sandia) key in ``module_parameters``. ``weather``
+        must include ``'precipitable_water'``. See
+        :py:meth:`~pvlib.pvsystem.PVSystem.first_solar_spectral_loss` and
+        :py:func:`~pvlib.spectrum.spectral_factor_firstsolar`.
+
     temperature_model : str or function, optional
         Valid strings are: 'sapm', 'pvsyst', 'faiman', 'fuentes', 'noct_sam'.
         The ModelChain instance will be passed as the first argument to a

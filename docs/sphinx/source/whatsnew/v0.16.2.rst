@@ -68,6 +68,9 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* :py:class:`~pvlib.modelchain.ModelChain` now documents how
+  ``spectral_model='first_solar'`` chooses its coefficients, and that
+  ``weather`` must include ``'precipitable_water'``. (:issue:`2259`)
 
 
 Testing

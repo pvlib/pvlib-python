@@ -1438,9 +1438,13 @@ def _local_times_from_hours_since_midnight(times, hours):
     if not times.tz:
         raise ValueError('times must be localized')
 
-    # normalize local times to previous local midnight and add the hours until
-    # sunrise, sunset, and transit
-    return times.normalize() + pd.to_timedelta(hours, unit='h')
+    # ``hours`` are wall-clock hours on the local date at the UTC offset of
+    # each timestamp. Convert them to UTC before localizing, so the result does
+    # not depend on DST changes during the day, including at midnight.
+    tzs = np.array([ts.utcoffset().total_seconds() for ts in times]) / 3600
+    local_dates = times.tz_localize(None).normalize()
+    utc_times = local_dates + pd.to_timedelta(hours - tzs, unit='h')
+    return utc_times.tz_localize('UTC').tz_convert(times.tz)
 
 
 def _times_to_hours_after_local_midnight(times):
@@ -1450,17 +1454,12 @@ def _times_to_hours_after_local_midnight(times):
     if not times.tz:
         raise ValueError('times must be localized')
 
-    # Some timezones have a DST shift at midnight:
-    #   11:59pm -> 1:00am - results in a nonexistent midnight
-    #   12:59am -> 12:00am - results in an ambiguous midnight
-    # We remove the timezone before normalizing for this reason.
-    naive_normalized_times = times.tz_localize(None).normalize()
-
-    # Use Pandas functionality for shifting nonexistent times forward
-    normalized_times = naive_normalized_times.tz_localize(
-        times.tz, nonexistent='shift_forward', ambiguous='raise')
-
-    hrs = (times - normalized_times) / pd.Timedelta('1h')
+    # Use the wall-clock time rather than the time elapsed since local
+    # midnight: on days with a DST change the two differ, and callers subtract
+    # the UTC offset in effect at each timestamp. Working on naive times also
+    # avoids nonexistent or ambiguous midnights in some timezones.
+    naive_times = times.tz_localize(None)
+    hrs = (naive_times - naive_times.normalize()) / pd.Timedelta('1h')
 
     # ensure array return instead of a version-dependent pandas <T>Index
     return np.array(hrs)

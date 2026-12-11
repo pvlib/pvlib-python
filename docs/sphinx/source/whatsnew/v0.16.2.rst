@@ -68,6 +68,9 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* Document how ``method='pyephem'`` selects events relative to each input
+  timestamp in :py:meth:`pvlib.location.Location.get_sun_rise_set_transit`.
+  (:issue:`1631`)
 
 
 Testing
@@ -113,3 +116,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* :ghuser:`yash-vks-chauhan`

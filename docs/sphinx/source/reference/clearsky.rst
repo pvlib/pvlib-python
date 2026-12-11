@@ -13,3 +13,4 @@ Clear sky
    clearsky.haurwitz
    clearsky.detect_clearsky
    clearsky.bird
+   clearsky.rest2

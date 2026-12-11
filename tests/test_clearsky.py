@@ -906,3 +906,119 @@ def test_bird():
         testdata2[['Direct Beam', 'Direct Hz',
                    'Global Hz', 'Dif Hz']].iloc[11],
         rtol=1e-3)
+
+
+def test_rest2_optical_mass_rayleigh():
+    # the Rayleigh optical mass matches get_relative_airmass('gueymard2003')
+    zenith = np.array([0., 30., 60., 80., 89.])
+    expected = atmosphere.get_relative_airmass(zenith, model='gueymard2003')
+    actual = clearsky._rest2_optical_mass(zenith, 0.48353, 0.095846, 96.741,
+                                          1.754)
+    assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_rest2_array():
+    zenith = np.array([0., 30., 60., 80., 89.])
+    out = clearsky.rest2(zenith, angstrom_alpha1=1.2, angstrom_alpha2=1.4,
+                         angstrom_beta=0.08, precipitable_water=1.5,
+                         ozone=0.32, nitrogen_dioxide=0.0005,
+                         pressure=90000., albedo=0.25, dni_extra=1400.)
+    assert_allclose(out['ghi'], [1120.5437292802, 949.3289304072,
+                                 492.860820357, 124.5523418013,
+                                 6.9247449256], rtol=1e-8)
+    assert_allclose(out['dni'], [947.6294081079, 909.0205609496,
+                                 740.3795349568, 373.306683052,
+                                 27.3079407662], rtol=1e-8)
+    assert_allclose(out['dhi'], [172.9143211723, 162.0940320624,
+                                 122.6710528786, 59.7283165784,
+                                 6.4481556444], rtol=1e-8)
+    assert_allclose(out['ghi'],
+                    out['dni'] * np.cos(np.radians(zenith)) + out['dhi'])
+
+
+def test_rest2_scalar():
+    out = clearsky.rest2(30., 1.3, 1.3, 0.1, 1.5)
+    expected = {'ghi': 912.0602846197, 'dni': 850.1146160562,
+                'dhi': 175.8394309866}
+    for key, value in expected.items():
+        assert np.isscalar(out[key])
+        assert_allclose(out[key], value, rtol=1e-8)
+
+
+def test_rest2_series():
+    index = pd.date_range('2020-06-01 10:00', periods=4, freq='h')
+    zenith = pd.Series([30., 95., np.nan, 60.], index=index)
+    out = clearsky.rest2(zenith, 1.3, 1.3, 0.1, 1.5)
+    assert isinstance(out, pd.DataFrame)
+    assert list(out.columns) == ['ghi', 'dni', 'dhi']
+    expected = clearsky.rest2(np.array([30., 60.]), 1.3, 1.3, 0.1, 1.5)
+    for key in ['ghi', 'dni', 'dhi']:
+        assert_allclose(out[key].iloc[[0, 3]], expected[key])
+        # zero at night, NaN for NaN zenith
+        assert out[key].iloc[1] == 0
+        assert np.isnan(out[key].iloc[2])
+
+
+def test_rest2_series_inputs_integer_zenith():
+    # integer zenith is not truncated, Series inputs keep the index
+    index = pd.date_range('2020-06-01 10:00', periods=3, freq='h')
+    zenith = pd.Series([0, 45, 120], index=index)
+    out = clearsky.rest2(zenith, pd.Series(1.3, index), 1.3,
+                         pd.Series(0.1, index), pd.Series(1.5, index),
+                         albedo=pd.Series(0.2, index))
+    assert out.index.equals(index)
+    expected = clearsky.rest2(np.array([0., 45., 120.]), 1.3, 1.3, 0.1, 1.5)
+    for key in ['ghi', 'dni', 'dhi']:
+        assert_allclose(out[key].to_numpy(), expected[key])
+
+
+def test_rest2_clean_dry_atmosphere():
+    # without aerosols, water vapor, ozone and NO2, DNI depends only on
+    # Rayleigh scattering and uniformly mixed gases
+    zenith = np.array([0., 45., 75.])
+    out = clearsky.rest2(zenith, 1.3, 1.3, angstrom_beta=0.,
+                         precipitable_water=0., ozone=0.,
+                         nitrogen_dioxide=0., albedo=0.)
+    m = atmosphere.get_relative_airmass(zenith, model='gueymard2003')
+    t_r1 = (1 + 1.8169*m - 0.033454*m**2) / (1 + 2.063*m + 0.31978*m**2)
+    t_g1 = ((1 + 0.95885*m + 0.012871*m**2)
+            / (1 + 0.96321*m + 0.015455*m**2))
+    t_r2 = (1 - 0.010394*m) / (1 - 0.00011042*m**2)
+    t_g2 = (1 + 0.27284*m - 0.00063699*m**2) / (1 + 0.30306*m)
+    expected_dni = 635.4 * t_r1 * t_g1 + 709.7 * t_r2 * t_g2
+    assert_allclose(out['dni'], expected_dni, rtol=1e-10)
+    # diffuse is then only from Rayleigh scattering
+    b_r1 = 0.5 * (0.89013 - 0.0049558*m + 0.000045721*m**2)
+    cosz = np.cos(np.radians(zenith))
+    expected_dhi = cosz * (635.4 * t_g1 * b_r1 * (1 - t_r1)
+                           + 709.7 * t_g2 * 0.5 * (1 - t_r2))
+    assert_allclose(out['dhi'], expected_dhi, rtol=1e-10)
+
+
+def test_rest2_input_sensitivity():
+    base = clearsky.rest2(30., 1.3, 1.3, 0.1, 1.5)
+    # more aerosol, water vapor, ozone or NO2 decreases DNI
+    for kwargs in [{'angstrom_beta': 0.2}, {'precipitable_water': 3.},
+                   {'ozone': 0.45}, {'nitrogen_dioxide': 0.01}]:
+        args = {'angstrom_beta': 0.1, 'precipitable_water': 1.5}
+        args.update(kwargs)
+        out = clearsky.rest2(30., 1.3, 1.3, **args)
+        assert out['dni'] < base['dni']
+    # albedo increases diffuse only
+    out = clearsky.rest2(30., 1.3, 1.3, 0.1, 1.5, albedo=0.6)
+    assert out['dni'] == base['dni']
+    assert out['dhi'] > base['dhi']
+    # lower pressure (higher altitude) increases DNI
+    out = clearsky.rest2(30., 1.3, 1.3, 0.1, 1.5, pressure=80000.)
+    assert out['dni'] > base['dni']
+    # irradiance is proportional to dni_extra
+    out = clearsky.rest2(30., 1.3, 1.3, 0.1, 1.5, dni_extra=1366.1 * 1.03)
+    for key in ['ghi', 'dni', 'dhi']:
+        assert_allclose(out[key], base[key] * 1.03)
+
+
+def test_rest2_no_aerosol():
+    # with beta = 0, DNI does not depend on the Angstrom exponents
+    a = clearsky.rest2(30., 0.5, 2.0, 0., 1.5)
+    b = clearsky.rest2(30., 2.0, 0.5, 0., 1.5)
+    assert_allclose(a['dni'], b['dni'])

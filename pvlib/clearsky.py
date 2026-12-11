@@ -1049,3 +1049,287 @@ def bird(zenith, airmass_relative, aod380, aod500, precipitable_water,
     if isinstance(irrads['dni'], pd.Series):
         irrads = pd.DataFrame.from_dict(irrads)
     return irrads
+
+
+def _rest2_optical_mass(zenith, a1, a2, a3, a4):
+    """
+    Relative optical mass of an atmospheric constituent, using the
+    functional form and coefficients of Gueymard (2003) [1]_.
+
+    References
+    ----------
+    .. [1] C. A. Gueymard, "Direct solar transmittance and irradiance
+       predictions with broadband models. Part I: detailed theoretical
+       performance assessment," Solar Energy, 74(5), 355-379, 2003.
+       :doi:`10.1016/S0038-092X(03)00195-6`
+    """
+    return 1. / (tools.cosd(zenith) + a1 * zenith**a2 / (a3 - zenith)**a4)
+
+
+def rest2(apparent_zenith, angstrom_alpha1, angstrom_alpha2, angstrom_beta,
+          precipitable_water, ozone=0.3, nitrogen_dioxide=0.0002,
+          pressure=101325., albedo=0.2, dni_extra=1366.1):
+    r"""
+    Calculate clear-sky GHI, DNI, and DHI using the REST2 model.
+
+    REST2 (Reference Evaluation of Solar Transmittance, 2 bands) [1]_ is a
+    two-band clear-sky model that uses parameterized transmittances for
+    Rayleigh scattering, uniformly mixed gases, ozone, nitrogen dioxide,
+    water vapor, and aerosols. Band 1 spans 0.29--0.70 µm (UV and visible)
+    and band 2 spans 0.70--4 µm (near infrared). REST2 has been found to be
+    among the most accurate clear-sky models when good aerosol and water
+    vapor inputs are available [2]_.
+
+    This function implements version 5 of the model, as described in [1]_.
+
+    Parameters
+    ----------
+    apparent_zenith : numeric
+        Refraction-corrected solar zenith angle, see
+        :term:`apparent_zenith`. [°]
+    angstrom_alpha1 : numeric
+        Ångström wavelength exponent for band 1 (0.29--0.70 µm). Valid
+        range is 0--2.5. [unitless]
+    angstrom_alpha2 : numeric
+        Ångström wavelength exponent for band 2 (0.70--4 µm). Valid range is
+        0--2.5. Use the same value as ``angstrom_alpha1`` if only a single
+        Ångström exponent is available. [unitless]
+    angstrom_beta : numeric
+        Ångström turbidity coefficient, i.e., the aerosol optical depth at
+        1 µm. Valid range is 0--1.1. See notes. [unitless]
+    precipitable_water : numeric
+        Total precipitable water, see :term:`precipitable_water`. Valid
+        range is 0--10 cm. [cm]
+    ozone : numeric, default 0.3
+        Reduced vertical pathlength of ozone. Valid range is 0--0.6 atm-cm.
+        [atm-cm]
+    nitrogen_dioxide : numeric, default 0.0002
+        Reduced vertical pathlength of nitrogen dioxide. The default value is
+        typical of unpolluted conditions. Valid range is 0--0.03 atm-cm.
+        [atm-cm]
+    pressure : numeric, default 101325.0
+        Surface atmospheric pressure, see :term:`pressure`. [Pa]
+    albedo : numeric, default 0.2
+        Ground albedo, see :term:`albedo`. [unitless]
+    dni_extra : numeric, default 1366.1
+        Extraterrestrial normal irradiance, see :term:`dni_extra`. The
+        default is the solar constant used in [1]_. [Wm⁻²]
+
+    Returns
+    -------
+    clearsky : DataFrame (if Series input) or dict of arrays
+        DataFrame/dict contains the columns/keys ``'ghi', 'dni', 'dhi'``.
+        [Wm⁻²]
+
+    See Also
+    --------
+    pvlib.clearsky.bird
+    pvlib.atmosphere.angstrom_aod_at_lambda
+    pvlib.iotools.get_merra2
+
+    Notes
+    -----
+    The aerosol optical depth at wavelength :math:`\lambda` (µm) follows
+    Ångström's law with a different exponent in each band:
+    :math:`\tau_a(\lambda) = \beta_i \lambda^{-\alpha_i}`, where
+    :math:`\beta_2` is ``angstrom_beta`` and
+    :math:`\beta_1 = \beta_2 \cdot 0.7^{\alpha_1 - \alpha_2}` so that the
+    two laws agree at 0.7 µm [1]_. ``angstrom_beta`` can be calculated from
+    the aerosol optical depth at another wavelength with
+    :py:func:`pvlib.atmosphere.angstrom_aod_at_lambda` and
+    ``lambda1=1000``, as in the example below.
+
+    The relative optical masses of each atmospheric constituent are
+    calculated with the functions of [3]_, which use the apparent solar
+    zenith angle. Irradiance is zero for apparent zenith angles of 90° or
+    more.
+
+    Band 1 and band 2 receive fixed fractions of ``dni_extra``,
+    635.4/1366.1 and 709.7/1366.1 respectively [1]_. The aerosol
+    single-scattering albedo is fixed at the values recommended in [1]_:
+    0.92 in band 1 and 0.84 in band 2.
+
+    Inputs outside the valid ranges given above may produce unphysical
+    results; they are not clipped.
+
+    References
+    ----------
+    .. [1] C. A. Gueymard, "REST2: High-performance solar radiation model for
+       cloudless-sky irradiance, illuminance, and photosynthetically active
+       radiation -- Validation with a benchmark dataset," Solar Energy,
+       82(3), 272-285, 2008. :doi:`10.1016/j.solener.2007.04.008`
+    .. [2] X. Sun, J. M. Bright, C. A. Gueymard, B. Acord, P. Wang, and
+       N. A. Engerer, "Worldwide performance assessment of 75 global
+       clear-sky irradiance models using Principal Component Analysis,"
+       Renewable and Sustainable Energy Reviews, 111, 550-570, 2019.
+       :doi:`10.1016/j.rser.2019.04.006`
+    .. [3] C. A. Gueymard, "Direct solar transmittance and irradiance
+       predictions with broadband models. Part I: detailed theoretical
+       performance assessment," Solar Energy, 74(5), 355-379, 2003.
+       :doi:`10.1016/S0038-092X(03)00195-6`
+
+    Examples
+    --------
+    >>> from pvlib import atmosphere, clearsky
+    >>> beta = atmosphere.angstrom_aod_at_lambda(0.15, 550, alpha=1.3,
+    ...                                          lambda1=1000)
+    >>> out = clearsky.rest2(30, 1.3, 1.3, beta, precipitable_water=1.5)
+    >>> round(float(out['ghi']), 1)
+    921.7
+    """
+    # night (zenith >= 90) is set to zero at the end; limit the zenith here
+    # so the optical masses stay finite. NaN passes through.
+    z = np.minimum(apparent_zenith, 90.)
+    cos_zenith = tools.cosd(z)
+
+    alpha1 = angstrom_alpha1
+    alpha2 = angstrom_alpha2
+    w = precipitable_water
+    uo = ozone
+    un = nitrogen_dioxide
+
+    # relative optical masses [3], Table A.1
+    m_r = _rest2_optical_mass(z, 0.48353, 0.095846, 96.741, 1.754)
+    m_o = _rest2_optical_mass(z, 1.0651, 0.6379, 101.8, 2.2694)
+    m_w = _rest2_optical_mass(z, 0.10648, 0.11423, 93.781, 1.9203)
+    m_a = _rest2_optical_mass(z, 0.16851, 0.18198, 95.318, 1.9542)
+    # pressure-corrected Rayleigh optical mass
+    m_rp = m_r * pressure / 101325.
+    # diffuse transmittances use a fixed optical mass of 1.66
+    m_d = 1.66
+
+    # Rayleigh scattering
+    t_r1 = ((1 + 1.8169 * m_rp - 0.033454 * m_rp**2)
+            / (1 + 2.063 * m_rp + 0.31978 * m_rp**2))
+    t_r2 = (1 - 0.010394 * m_rp) / (1 - 0.00011042 * m_rp**2)
+
+    # uniformly mixed gases
+    t_g1 = ((1 + 0.95885 * m_rp + 0.012871 * m_rp**2)
+            / (1 + 0.96321 * m_rp + 0.015455 * m_rp**2))
+    t_g2 = ((1 + 0.27284 * m_rp - 0.00063699 * m_rp**2)
+            / (1 + 0.30306 * m_rp))
+
+    # ozone (band 1 only)
+    f1 = uo * (10.979 - 8.5421 * uo) / (1 + 2.0115 * uo + 40.189 * uo**2)
+    f2 = uo * (-0.027589 - 0.005138 * uo) / (1 - 2.4857 * uo + 13.942 * uo**2)
+    f3 = uo * (10.995 - 5.5001 * uo) / (1 + 1.6784 * uo + 42.406 * uo**2)
+    t_o1 = (1 + f1 * m_o + f2 * m_o**2) / (1 + f3 * m_o)
+
+    # nitrogen dioxide (band 1 only), using the water vapor optical mass
+    g1 = (0.17499 + 41.654 * un - 2146.4 * un**2) / (1 + 22295. * un**2)
+    g2 = un * (-1.2134 + 59.324 * un) / (1 + 8847.8 * un**2)
+    g3 = (0.17499 + 61.658 * un + 9196.4 * un**2) / (1 + 74109. * un**2)
+
+    def _t_n1(m):
+        return np.minimum(1, (1 + g1 * m + g2 * m**2) / (1 + g3 * m))
+
+    # water vapor
+    h1 = w * (0.065445 + 0.00029901 * w) / (1 + 1.2728 * w)
+    h2 = w * (0.065687 + 0.0013218 * w) / (1 + 1.2008 * w)
+    c1 = (w * (19.566 - 1.6506 * w + 1.0672 * w**2)
+          / (1 + 5.4248 * w + 1.6005 * w**2))
+    c2 = (w * (0.50158 - 0.14732 * w + 0.047584 * w**2)
+          / (1 + 1.1811 * w + 1.0699 * w**2))
+    c3 = (w * (21.286 - 0.39232 * w + 1.2692 * w**2)
+          / (1 + 4.8318 * w + 1.412 * w**2))
+    c4 = (w * (0.70992 - 0.23155 * w + 0.096514 * w**2)
+          / (1 + 0.44907 * w + 0.75425 * w**2))
+
+    def _t_w1(m):
+        return (1 + h1 * m) / (1 + h2 * m)
+
+    def _t_w2(m):
+        return (1 + c1 * m + c2 * m**2) / (1 + c3 * m + c4 * m**2)
+
+    # aerosols: Angstrom turbidity per band, continuous at 0.7 um
+    beta2 = angstrom_beta
+    beta1 = beta2 * 0.7**(alpha1 - alpha2)
+    # effective aerosol wavelengths [um]
+    ua1 = np.log(1 + m_a * beta1)
+    d0 = 0.57664 - 0.024743 * alpha1
+    d1 = (0.093942 - 0.2269 * alpha1 + 0.12848 * alpha1**2) / (
+        1 + 0.6418 * alpha1)
+    d2 = (-0.093819 + 0.36668 * alpha1 - 0.12775 * alpha1**2) / (
+        1 - 0.11651 * alpha1)
+    d3 = alpha1 * (0.15232 - 0.087214 * alpha1 + 0.012664 * alpha1**2) / (
+        1 - 0.90454 * alpha1 + 0.26167 * alpha1**2)
+    lambda1 = (d0 + d1 * ua1 + d2 * ua1**2) / (1 + d3 * ua1**2)
+
+    ua2 = np.log(1 + m_a * beta2)
+    e0 = (1.183 - 0.022989 * alpha2 + 0.020829 * alpha2**2) / (
+        1 + 0.11133 * alpha2)
+    e1 = (-0.50003 - 0.18329 * alpha2 + 0.23835 * alpha2**2) / (
+        1 + 1.6756 * alpha2)
+    e2 = (-0.50001 + 1.1414 * alpha2 + 0.0083589 * alpha2**2) / (
+        1 + 11.168 * alpha2)
+    e3 = (-0.70003 - 0.73587 * alpha2 + 0.51509 * alpha2**2) / (
+        1 + 4.7665 * alpha2)
+    lambda2 = (e0 + e1 * ua2 + e2 * ua2**2) / (1 + e3 * ua2)
+
+    # aerosol optical depths and transmittances. Single-scattering albedo
+    # is 0.92 in band 1 and 0.84 in band 2 [1]
+    tau_a1 = beta1 * lambda1**(-alpha1)
+    tau_a2 = beta2 * lambda2**(-alpha2)
+    t_a1 = np.exp(-m_a * tau_a1)
+    t_a2 = np.exp(-m_a * tau_a2)
+    t_as1 = np.exp(-m_a * 0.92 * tau_a1)
+    t_as2 = np.exp(-m_a * 0.84 * tau_a2)
+
+    # extraterrestrial irradiance in each band
+    e0n1 = dni_extra * 635.4 / 1366.1
+    e0n2 = dni_extra * 709.7 / 1366.1
+
+    # direct normal irradiance
+    dni1 = e0n1 * t_r1 * t_g1 * t_o1 * _t_n1(m_w) * _t_w1(m_w) * t_a1
+    dni2 = e0n2 * t_r2 * t_g2 * _t_w2(m_w) * t_a2
+
+    # forward scattering fractions for Rayleigh and aerosols
+    b_r1 = 0.5 * (0.89013 - 0.0049558 * m_r + 0.000045721 * m_r**2)
+    b_r2 = 0.5
+    b_a = 1 - np.exp(-0.6931 - 1.8326 * cos_zenith)
+
+    # aerosol scattering correction factors
+    k0 = (3.715 + 0.368 * m_a + 0.036294 * m_a**2) / (1 + 0.0009391 * m_a**2)
+    k1 = (-0.164 - 0.72567 * m_a + 0.20701 * m_a**2) / (
+        1 + 0.0019012 * m_a**2)
+    k2 = (-0.052288 + 0.31902 * m_a + 0.17871 * m_a**2) / (
+        1 + 0.0069592 * m_a**2)
+    f_1 = (k0 + k1 * tau_a1) / (1 + k2 * tau_a1)
+    j0 = (3.4352 + 0.65267 * m_a + 0.00034328 * m_a**2) / (
+        1 + 0.034388 * m_a**1.5)
+    j1 = (1.231 - 1.63853 * m_a + 0.20667 * m_a**2) / (
+        1 + 0.1451 * m_a**1.5)
+    j2 = (0.8889 - 0.55063 * m_a + 0.50152 * m_a**2) / (
+        1 + 0.14865 * m_a**1.5)
+    f_2 = (j0 + j1 * tau_a2) / (1 + j2 * tau_a2)
+
+    # diffuse irradiance on a perfectly absorbing ground
+    dhi1 = e0n1 * cos_zenith * t_o1 * t_g1 * _t_n1(m_d) * _t_w1(m_d) * (
+        b_r1 * (1 - t_r1) * t_a1**0.25
+        + b_a * f_1 * t_r1 * (1 - t_as1**0.25))
+    dhi2 = e0n2 * cos_zenith * t_g2 * _t_w2(m_d) * (
+        b_r2 * (1 - t_r2) * t_a2**0.25
+        + b_a * f_2 * t_r2 * (1 - t_as2**0.25))
+
+    # sky albedo, for multiple reflections between ground and atmosphere
+    rho_s1 = (0.13363 + 0.00077358 * alpha1 + beta1 * (
+        0.37567 + 0.22946 * alpha1) / (1 - 0.10832 * alpha1)) / (
+        1 + beta1 * (0.84057 + 0.68683 * alpha1) / (1 - 0.08158 * alpha1))
+    rho_s2 = (0.010191 + 0.00085547 * alpha2 + beta2 * (
+        0.14618 + 0.062758 * alpha2) / (1 - 0.19402 * alpha2)) / (
+        1 + beta2 * (0.58101 + 0.17426 * alpha2) / (1 - 0.17586 * alpha2))
+    dhi1 = dhi1 + albedo * rho_s1 * (dni1 * cos_zenith + dhi1) / (
+        1 - albedo * rho_s1)
+    dhi2 = dhi2 + albedo * rho_s2 * (dni2 * cos_zenith + dhi2) / (
+        1 - albedo * rho_s2)
+
+    # zero at night, NaN where apparent_zenith is NaN
+    day = 1. - np.greater_equal(apparent_zenith, 90)
+    dni = (dni1 + dni2) * day
+    dhi = (dhi1 + dhi2) * day
+    ghi = dni * cos_zenith + dhi
+
+    irrads = {'ghi': ghi, 'dni': dni, 'dhi': dhi}
+    if isinstance(dni, pd.Series):
+        irrads = pd.DataFrame.from_dict(irrads)
+    return irrads

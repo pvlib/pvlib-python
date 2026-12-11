@@ -400,6 +400,15 @@ class Location:
         -------
         result : DataFrame
             Column names are: ``sunrise, sunset, transit``.
+
+        Notes
+        -----
+        With ``method='pyephem'``, the default ``next_or_previous='next'``
+        returns the next occurrence of each event after its input timestamp.
+        Pass ``next_or_previous='previous'`` to get the preceding occurrence
+        of each event. The returned events can fall on a different local date
+        from the input timestamp. The default method, ``'spa'``, calculates
+        events for the local calendar date of each input timestamp.
         """
 
         if method == 'pyephem':

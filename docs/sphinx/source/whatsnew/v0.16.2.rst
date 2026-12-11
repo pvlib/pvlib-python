@@ -36,7 +36,7 @@ Bug fixes
 Enhancements
 ~~~~~~~~~~~~
 * Add the REST2 clear-sky model, :py:func:`pvlib.clearsky.rest2`.
-  (:issue:`2453`)
+  (:issue:`2453`, :pull:`2986`)
 * Add ``pandas==3.1.0`` support. (:pull:`2924`)
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.

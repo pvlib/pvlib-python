@@ -621,8 +621,7 @@ def test_PVSystem_noct_celltemp(mocker):
     out = system.get_cell_temperature(poa_global, temp_air, wind_speed,
                                       model='noct_sam')
     temperature.noct_sam.assert_called_once_with(
-        poa_global, temp_air, wind_speed, noct, module_efficiency,
-        effective_irradiance=None)
+        poa_global, temp_air, wind_speed, noct, module_efficiency)
     assert_allclose(out, expected)
     # different types
     out = system.get_cell_temperature(np.array(poa_global), np.array(temp_air),
@@ -639,7 +638,8 @@ def test_PVSystem_noct_celltemp(mocker):
     temp_model_params.update({'transmittance_absorptance': 0.8,
                               'array_height': 2,
                               'mount_standoff': 2.0})
-    expected = 60.477703576
+    # effective_irradiance, when given, is used instead of poa_global
+    expected = 62.877665877
     system = pvsystem.PVSystem(temperature_model_parameters=temp_model_params)
     out = system.get_cell_temperature(poa_global, temp_air, wind_speed,
                                       effective_irradiance=1100.,

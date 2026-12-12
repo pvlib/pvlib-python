@@ -70,7 +70,7 @@ def read_surfrad(filename, map_variables=True):
     ===============  ======  ===============
     station          String  site name
     latitude         Float   site latitude
-    longitude        Float   site longitude
+    longitude        Float   site longitude (positive east of Greenwich)
     elevation        Int     site elevation
     surfrad_version  Int     surfrad version
     tz               String  Timezone (UTC)
@@ -144,7 +144,9 @@ def read_surfrad(filename, map_variables=True):
     metadata = {}
     metadata['name'] = station.strip()
     metadata['latitude'] = float(metadata_list[0])
-    metadata['longitude'] = float(metadata_list[1])
+    # SURFRAD files list longitude in degrees west of Greenwich as a positive
+    # number; pvlib uses positive east.
+    metadata['longitude'] = -float(metadata_list[1])
     metadata['elevation'] = float(metadata_list[2])
     metadata['surfrad_version'] = int(metadata_list[-1])
     metadata['tz'] = 'UTC'

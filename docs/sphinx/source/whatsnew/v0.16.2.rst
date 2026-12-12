@@ -68,6 +68,8 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* The :ref:`code-style` section of the contributing guide now describes
+  how to run the same flake8 check as CI locally. (:issue:`2637`)
 
 
 Testing

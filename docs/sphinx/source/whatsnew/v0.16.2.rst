@@ -36,6 +36,8 @@ Bug fixes
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
+  for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 
 Enhancements
 ~~~~~~~~~~~~

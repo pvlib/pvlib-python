@@ -9,7 +9,8 @@ from pvlib.iotools import (
     get_acis_prism, get_acis_nrcc, get_acis_mpe,
     get_acis_station_data, get_acis_available_stations
 )
-from tests.conftest import RERUNS, RERUNS_DELAY, assert_frame_equal
+from tests.conftest import RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal
 from requests import HTTPError
 
 

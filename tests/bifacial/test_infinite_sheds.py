@@ -5,7 +5,7 @@ test infinite sheds
 import numpy as np
 import pandas as pd
 from pvlib.bifacial import infinite_sheds
-from tests.conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 
 import pytest
 

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from pvlib import albedo
 
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 from numpy.testing import assert_allclose
 
 

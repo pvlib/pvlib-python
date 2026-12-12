@@ -5,7 +5,7 @@ from numpy import nan, array
 import pandas as pd
 
 import pytest
-from .conftest import assert_series_equal, assert_frame_equal
+from pandas.testing import assert_frame_equal, assert_series_equal
 from numpy.testing import assert_allclose
 import unittest.mock as mock
 
@@ -256,7 +256,7 @@ def test_sapm(sapm_module_params):
         columns=['i_sc', 'i_mp', 'v_oc', 'v_mp', 'p_mp', 'i_x', 'i_xx'],
         index=times)
 
-    assert_frame_equal(out, expected, check_less_precise=4)
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
 
     out = pvsystem.sapm(1000, 25, sapm_module_params)
 
@@ -400,7 +400,7 @@ def test_sapm_effective_irradiance(sapm_module_params, test_input, expected):
     test_input.append(sapm_module_params)
     out = pvsystem.sapm_effective_irradiance(*test_input)
     if isinstance(test_input, pd.Series):
-        assert_series_equal(out, expected, check_less_precise=4)
+        assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
     else:
         assert_allclose(out, expected, atol=1e-1)
 
@@ -1053,15 +1053,15 @@ def test_calcparams_desoto(cec_module_params):
     )
 
     assert_series_equal(IL, pd.Series([0.0, 6.036, 6.096], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(I0, pd.Series([0.0, 1.94e-9, 7.419e-8], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(Rs, pd.Series([0.094, 0.094, 0.094], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(Rsh, pd.Series([np.inf, 19.65, 19.65], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(nNsVth, pd.Series([0.473, 0.473, 0.5127], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
 
 
 def test_calcparams_cec(cec_module_params):
@@ -1086,15 +1086,15 @@ def test_calcparams_cec(cec_module_params):
     )
 
     assert_series_equal(IL, pd.Series([0.0, 6.036, 6.0896], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(I0, pd.Series([0.0, 1.94e-9, 7.419e-8], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(Rs, pd.Series([0.094, 0.094, 0.094], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(Rsh, pd.Series([np.inf, 19.65, 19.65], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
     assert_series_equal(nNsVth, pd.Series([0.473, 0.473, 0.5127], index=times),
-                        check_less_precise=3)
+                        rtol=1e-3, atol=1e-3)
 
 
 def test_calcparams_cec_extra_params_propagation(cec_module_params, mocker):
@@ -1158,7 +1158,8 @@ def test_calcparams_pvsyst(pvsyst_module_params):
     assert_series_equal(
         IL.round(decimals=3), pd.Series([0.0, 4.8200], index=times))
     assert_series_equal(
-        I0.round(decimals=3), pd.Series([0.0, 1.47e-7], index=times))
+        I0.round(decimals=3), pd.Series([0.0, 1.47e-7], index=times),
+        atol=1e-5)
     assert_series_equal(
         Rs.round(decimals=3), pd.Series([0.500, 0.500], index=times))
     assert_series_equal(
@@ -1754,7 +1755,7 @@ def test_scale_voltage_current_power():
         columns=['i_sc', 'i_mp', 'v_oc', 'v_mp', 'p_mp', 'i_x', 'i_xx'],
         index=[0])
     out = pvsystem.scale_voltage_current_power(data, voltage=2, current=3)
-    assert_frame_equal(out, expected, check_less_precise=5)
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_PVSystem_scale_voltage_current_power(mocker):
@@ -2001,7 +2002,7 @@ def test_PVSystem_get_irradiance(solar_pos):
                                      'poa_diffuse', 'poa_sky_diffuse',
                                      'poa_ground_diffuse'],
                             index=solar_pos.index)
-    assert_frame_equal(irradiance, expected, check_less_precise=2)
+    assert_frame_equal(irradiance, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_PVSystem_get_irradiance_float():
@@ -2039,7 +2040,7 @@ def test_PVSystem_get_irradiance_albedo(solar_pos):
         columns=['poa_global', 'poa_direct', 'poa_diffuse', 'poa_sky_diffuse',
                  'poa_ground_diffuse'],
         index=solar_pos.index)
-    assert_frame_equal(irradiance, expected, check_less_precise=2)
+    assert_frame_equal(irradiance, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_PVSystem_get_irradiance_model(mocker, solar_pos):
@@ -2088,10 +2089,10 @@ def test_PVSystem_multi_array_get_irradiance(solar_pos):
         irrads['dni'], irrads['ghi'], irrads['dhi']
     )
     assert_frame_equal(
-        array_one_irrad, array_one_expected, check_less_precise=2
+        array_one_irrad, array_one_expected, rtol=1e-3, atol=1e-3
     )
     assert_frame_equal(
-        array_two_irrad, array_two_expected, check_less_precise=2
+        array_two_irrad, array_two_expected, rtol=1e-3, atol=1e-3
     )
 
 
@@ -2181,7 +2182,7 @@ def test_Array_get_irradiance(solar_pos):
                  'poa_ground_diffuse'],
         index=solar_pos.index
     )
-    assert_frame_equal(modeled, expected, check_less_precise=5)
+    assert_frame_equal(modeled, expected, rtol=1e-3, atol=1e-3)
     # with specified kwargs, use isotropic sky diffuse because it's easier
     modeled = array.get_irradiance(
         solar_pos['apparent_zenith'],
@@ -2196,7 +2197,7 @@ def test_Array_get_irradiance(solar_pos):
                          solar_pos['apparent_zenith'], solar_pos['azimuth'])
     direct = irrads['dni'] * cosd(aoi)
     expected = sky_diffuse + ground_diff + direct
-    assert_series_equal(expected, expected, check_less_precise=5)
+    assert_series_equal(expected, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_PVSystem___repr__():

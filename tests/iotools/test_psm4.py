@@ -3,9 +3,8 @@ test iotools for PSM4
 """
 
 from pvlib.iotools import psm4
-from ..conftest import (
-    TESTS_DATA_DIR, RERUNS, RERUNS_DELAY, assert_index_equal, nlr_api_key
-)
+from ..conftest import TESTS_DATA_DIR, RERUNS, RERUNS_DELAY, nlr_api_key
+from pandas.testing import assert_index_equal
 import numpy as np
 import pandas as pd
 import pytest

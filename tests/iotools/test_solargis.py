@@ -2,12 +2,8 @@ import pandas as pd
 import pytest
 import pvlib
 import requests
-from tests.conftest import (
-    RERUNS,
-    RERUNS_DELAY,
-    assert_frame_equal,
-    assert_index_equal,
-)
+from tests.conftest import RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal, assert_index_equal
 
 
 @pytest.fixture

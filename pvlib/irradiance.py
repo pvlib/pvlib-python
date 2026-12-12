@@ -2147,6 +2147,11 @@ def dirint(ghi, solar_zenith, times, pressure=101325., use_delta_kt_prime=True,
     # Perez eqn 5
     dni = disc_out['dni'] * dirint_coeffs
 
+    # dirint_coeffs is NaN where kt_prime is undefined (e.g. at night), so
+    # reapply the max_zenith cutoff from disc. Missing ghi stays NaN.
+    night = np.asarray(solar_zenith) > max_zenith
+    dni[night & np.asarray(pd.notna(ghi))] = 0
+
     return dni
 
 
@@ -2196,6 +2201,8 @@ def _temp_dew_dirint(temp_dew, times):
     if temp_dew is not None:
         # Perez eqn 4
         w = pd.Series(np.exp(0.07 * temp_dew - 0.075), index=times)
+        # missing temp_dew values use the dew point unavailable bin
+        w = w.fillna(-1)
     else:
         # do not change unless also modifying _dirint_bins
         w = pd.Series(-1, index=times)
@@ -2393,7 +2400,10 @@ def dirindex(ghi, ghi_clear, dni_clear, zenith, times, pressure=101325.,
                                  min_cos_zenith=min_cos_zenith,
                                  max_zenith=max_zenith)
 
-    dni_dirindex = dni_clear * dni_dirint / dni_dirint_clearsky
+    ratio = dni_dirint / dni_dirint_clearsky
+    # dni_dirint <= dni_dirint_clearsky, so 0/0 is 0 (e.g. at night)
+    ratio[(dni_dirint == 0) & (dni_dirint_clearsky == 0)] = 0.
+    dni_dirindex = dni_clear * ratio
 
     dni_dirindex[dni_dirindex < 0] = 0.
 

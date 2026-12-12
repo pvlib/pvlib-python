@@ -36,6 +36,12 @@ Bug fixes
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* Where ``temp_dew`` is NaN, :py:func:`pvlib.irradiance.dirint` and
+  :py:func:`pvlib.irradiance.gti_dirint` now use the coefficients for no
+  dew point. Previously they returned NaN. (:issue:`2900`, :pull:`2987`)
+* :py:func:`pvlib.irradiance.dirindex` now returns 0 when GHI and clear-sky GHI
+  are 0, e.g. at night.
+  Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
 
 Enhancements
 ~~~~~~~~~~~~

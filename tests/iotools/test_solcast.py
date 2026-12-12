@@ -355,7 +355,7 @@ def test_get_solcast_forecast(
 def test_get_solcast_format_version_3(requests_mock, endpoint, function, key):
     # response format version 3: ISO 8601 UTC offset and float air_temp
     requests_mock.get(
-        f"https://api.solcast.com.au/data/{endpoint}",
+        f"{pvlib.iotools.solcast.BASE_URL}/{endpoint}",
         json={key: [
             {'air_temp': 20.1, 'period_end': '2025-04-16T14:00:00+01:30',
              'period': 'PT30M'},

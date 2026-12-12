@@ -1330,10 +1330,16 @@ def perez(surface_tilt, surface_azimuth, dhi, dni, dni_extra,
     poa_sky_diffuse = np.maximum(dhi * (term1 + term2 + term3), 0)
 
     # we've preserved the input type until now, so don't ruin it!
+    invalid_airmass = np.isnan(airmass)
     if isinstance(poa_sky_diffuse, pd.Series):
-        poa_sky_diffuse[np.isnan(airmass)] = 0
+        # A scalar bool is interpreted as an index label by pandas.
+        if np.ndim(invalid_airmass) == 0:
+            invalid_airmass = np.broadcast_to(
+                invalid_airmass, poa_sky_diffuse.shape
+            )
+        poa_sky_diffuse[invalid_airmass] = 0
     else:
-        poa_sky_diffuse = np.where(np.isnan(airmass), 0, poa_sky_diffuse)
+        poa_sky_diffuse = np.where(invalid_airmass, 0, poa_sky_diffuse)
 
     if return_components:
         diffuse_components = {

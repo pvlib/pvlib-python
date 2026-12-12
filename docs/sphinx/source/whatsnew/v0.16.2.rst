@@ -14,6 +14,8 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.irradiance.perez` preserves the index of a pandas Series
+  when a scalar airmass is supplied. (:issue:`1646`)
 * :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
   when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
   for NaN ``apparent_zenith``. (:pull:`2978`)
@@ -118,3 +120,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* :ghuser:`harshitdeora`

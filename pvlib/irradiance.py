@@ -796,9 +796,9 @@ def klucher(surface_tilt, surface_azimuth, dhi, ghi, solar_zenith,
                             solar_zenith, solar_azimuth)
     cos_tt = np.maximum(cos_tt, 0)  # GH 526
 
-    # silence warning from 0 / 0
+    # np.divide: a Python-scalar 0 / 0 would raise ZeroDivisionError
     with np.errstate(invalid='ignore'):
-        F = 1 - ((dhi / ghi) ** 2)
+        F = 1 - (np.divide(dhi, ghi) ** 2)
 
     try:
         # fails with single point input

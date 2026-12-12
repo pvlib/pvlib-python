@@ -38,6 +38,10 @@ Bug fixes
   for NaN ``surface_tilt``. (:pull:`2977`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
+* :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
+  argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
+  column names were always renamed, so ``map_variables=False`` had no effect.
+  (:pull:`3005`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -118,3 +122,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* :ghuser:`Mohith-Kumar28`

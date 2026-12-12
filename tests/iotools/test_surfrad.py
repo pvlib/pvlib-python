@@ -80,6 +80,23 @@ def test_read_surfrad_metadata():
     assert metadata == expected
 
 
+def test_get_surfrad_map_variables_false(monkeypatch):
+    # get_surfrad documents that map_variables is passed through to
+    # read_surfrad, so asking for the raw column names must not rename them
+    read_surfrad = surfrad.read_surfrad
+
+    def read_local(filename, map_variables=True):
+        return read_surfrad(testfile, map_variables=map_variables)
+
+    monkeypatch.setattr(surfrad, "read_surfrad", read_local)
+    data, _ = surfrad.get_surfrad('slv', '2016-01-01', '2016-01-01',
+                                  map_variables=False)
+    assert 'zen' in data.columns
+    assert 'temp' in data.columns
+    assert 'solar_zenith' not in data.columns
+    assert 'temp_air' not in data.columns
+
+
 @pytest.mark.remote_data
 @pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
 def test_get_surfrad():

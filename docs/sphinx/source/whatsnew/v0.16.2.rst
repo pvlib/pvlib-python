@@ -36,6 +36,15 @@ Bug fixes
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.singlediode.bishop88_i_from_v`,
+  :py:func:`~pvlib.singlediode.bishop88_v_from_i` and
+  :py:func:`~pvlib.singlediode.bishop88_mpp` with ``method='brentq'`` return
+  NaN for NaN inputs, including with ``method_kwargs={'full_output': True}``.
+  The same applies to :py:func:`pvlib.pvsystem.max_power_point`, which uses
+  ``method='brentq'`` by default, and to
+  :py:func:`pvlib.pvsystem.singlediode`, :py:func:`~pvlib.pvsystem.i_from_v`
+  and :py:func:`~pvlib.pvsystem.v_from_i` with ``method='brentq'``.
+  (:issue:`2997`, :pull:`2999`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 
@@ -118,3 +127,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Joshua Herbert Japheth (:ghuser:`stredevirad`)

@@ -36,6 +36,11 @@ Bug fixes
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.iotools.read_surfrad` and
+  :py:func:`pvlib.iotools.get_surfrad` now return a negative ``longitude`` in
+  the metadata for SURFRAD stations west of Greenwich, following pvlib's
+  convention of positive longitude east. Previously the positive value from the
+  file header was returned unchanged. (:issue:`3004`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -113,3 +118,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Utkarsh Srivastava (:ghuser:`codes-by-utkarsh`)

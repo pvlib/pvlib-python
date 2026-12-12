@@ -209,17 +209,14 @@ def read_epw(filename, coerce_year=None):
     +-------------------------------+-----------------------------------------+
 
 
-    .. warning:: In hourly EPW files, radiation totals and illuminance
-        averages cover the hour *ending* at the file time; temperature,
-        humidity and pressure are values *at* that time [1]_.
-        ``read_epw`` labels all fields with the *start* of the hour (EPW
-        hour 1 becomes 00:00), while :py:func:`~pvlib.iotools.read_tmy3`
-        uses the *end*.
+    .. warning:: In EPW files, radiation and illuminance are averages
+       over the hour; temperature, humidity, and pressure are
+       instantaneous values [1]_. However, the ``read_epw`` function
+       shifts the index one hour back, corresponding to the start of
+       the hour (the first hour becomes 00:00).
 
-        To use end-of-hour labels, add one hour to the index:
-        ``data.index = data.index + pd.Timedelta('1h')``. The record for
-        31 December's final hour then has the label 1 January 00:00 of
-        the following year. No records are added or removed.
+        To convert to end-of-hour timestamps, add one hour to the index:
+        ``data.index = data.index + pd.Timedelta('1h')``.
 
 
     References
@@ -314,6 +311,7 @@ def _parse_epw(csvdata, coerce_year=None):
 
     # create index that supplies correct date and time zone information
     dts = data[['month', 'day']].astype(str).apply(lambda x: x.str.zfill(2))
+    # index is converted from end hour to start of hour
     hrs = (data['hour'] - 1).astype(str).str.zfill(2)
     dtscat = data['year'].astype(str) + dts['month'] + dts['day'] + hrs
     idx = pd.to_datetime(dtscat, format='%Y%m%d%H')

@@ -3,6 +3,7 @@ channels:
     # - defaults  # not supported by mamba
     - conda-forge
 dependencies:
+    - python=3.13
     - coveralls
     - cython
     - ephem
@@ -18,11 +19,10 @@ dependencies:
     - pytest-timeout
     - pytest-rerunfailures
     - conda-forge::pytest-remotedata  # version in default channel is old
-    - python=3.13
     - pytz
     - requests
     - scipy >= 1.7.2
     - statsmodels
     - pip:
-        - nrel-pysam>=2.0
+        - nlr-pysam
         - solarfactors

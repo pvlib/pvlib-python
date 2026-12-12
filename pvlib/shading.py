@@ -182,8 +182,9 @@ def masking_angle_passias(surface_tilt, gcr):
         term4 = X * np.log(X) * sin_b
 
     psi_avg = term1 + term2 + term3 + term4
-    # when beta=0, divide by zero makes psi_avg NaN.  replace with 0:
-    psi_avg = np.where(np.isfinite(psi_avg), psi_avg, 0)
+    # when beta=0, divide by zero makes psi_avg NaN.  replace with 0,
+    # but keep NaN where the input tilt is itself NaN:
+    psi_avg = np.where(np.isfinite(psi_avg) | np.isnan(beta), psi_avg, 0)
 
     if isinstance(surface_tilt, pd.Series):
         psi_avg = pd.Series(psi_avg, index=surface_tilt.index)

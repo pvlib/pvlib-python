@@ -97,6 +97,13 @@ def test_masking_angle_passias_scalar(surface_tilt, average_masking_angle):
         assert np.isclose(masking_angle_actual, angle)
 
 
+def test_masking_angle_passias_nan():
+    # NaN tilt gives NaN, zero tilt still gives zero
+    result = shading.masking_angle_passias(np.array([np.nan, 0.]), 0.5)
+    assert np.isnan(result[0])
+    assert result[1] == 0
+
+
 def test_sky_diffuse_passias_series(average_masking_angle, shading_loss):
     # pandas series inputs and outputs
     actual_loss = shading.sky_diffuse_passias(average_masking_angle)

@@ -145,6 +145,35 @@ def read_epw(filename, coerce_year=None):
     | zenith_luminance              | Avg. luminance at the sky's zenith      |
     |                               | during the 60 minutes prior to          |
     |                               | timestamp, cd/m^2                       |
+    | etr                           | Extraterrestrial horizontal radiation   |
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | etrn                          | Extraterrestrial normal radiation recv'd|
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | ghi_infrared                  | Horizontal infrared radiation recv'd    |
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | ghi                           | Direct and diffuse horizontal radiation |
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | dni                           | Amount of direct normal radiation       |
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | dhi                           | Amount of diffuse horizontal radiation  |
+    |                               | Wh/m^2                                  |
+    +-------------------------------+-----------------------------------------+
+    | global_hor_illum              | Avg. total horizontal illuminance |
+    |                               | lx                           |
+    +-------------------------------+-----------------------------------------+
+    | direct_normal_illum           | Avg. direct normal illuminance   |
+    |                               | lx                           |
+    +-------------------------------+-----------------------------------------+
+    | diffuse_horizontal_illum      | Avg. horizontal diffuse illuminance     |
+    |                               |  lx                           |
+    +-------------------------------+-----------------------------------------+
+    | zenith_luminance              | Avg. luminance at the sky's zenith      |
+    |                               | cd/m^2                       |
     +-------------------------------+-----------------------------------------+
     | wind_direction                | Wind direction at time indicated,       |
     |                               | degrees from north (360 = north; 0 =    |
@@ -215,8 +244,14 @@ def read_epw(filename, coerce_year=None):
        shifts the index one hour back, corresponding to the start of
        the hour (the first hour becomes 00:00).
 
-        To convert to end-of-hour timestamps, add one hour to the index:
-        ``data.index = data.index + pd.Timedelta('1h')``.
+    .. warning:: In EPW files, radiation and illuminance are averages
+       over the hour; temperature, humidity, and pressure are
+       instantaneous values [1]_. However, the ``read_epw`` function
+       shifts the index one hour back, corresponding to the start of
+       the hour (the first hour becomes 00:00).
+
+       To convert to end-of-hour timestamps, add one hour to the index:
+       ``data.index = data.index + pd.Timedelta('1h')``.
 
 
     References
@@ -311,7 +346,7 @@ def _parse_epw(csvdata, coerce_year=None):
 
     # create index that supplies correct date and time zone information
     dts = data[['month', 'day']].astype(str).apply(lambda x: x.str.zfill(2))
-    # index is converted from end hour to start of hour
+    # index is converted from end of hour to start of hour
     hrs = (data['hour'] - 1).astype(str).str.zfill(2)
     dtscat = data['year'].astype(str) + dts['month'] + dts['day'] + hrs
     idx = pd.to_datetime(dtscat, format='%Y%m%d%H')

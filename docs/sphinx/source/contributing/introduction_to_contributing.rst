@@ -32,6 +32,15 @@ following these core guidelines is essential:
 * Maintainers reserve the right to close PRs that do not comply with the
   contributing guidelines.
 
+Guidance for using AI
+~~~~~~~~~~~~~~~~~~~~~
+If you are using AI, these rules are mandatory:
+
+* If your AI finds an issue, open an issue and wait for a maintainer to invite a PR. We will close PRs that are not invited.
+* Many issues identified by AI are not meaningful. Don't take offense if we close the issue without inviting a PR.
+* Your PR must include the checklist.
+* You must edit your PR comments. We will close PRs that use multiple paragraphs to explain what you are doing. You didn't take time to edit, maintainers won't take time to read it.
+
 
 .. _easy-ways-to-contribute:
 

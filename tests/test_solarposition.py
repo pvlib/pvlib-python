@@ -767,11 +767,9 @@ def test_hour_angle_with_tricky_timezones():
     try:  # transitive dependency to pytz through pandas < 3
         import pytz
         _NonExistentTimeError = pytz.exceptions.NonExistentTimeError
-        _AmbiguousTimeError = pytz.exceptions.AmbiguousTimeError
     except ImportError:  # pragma: no cover
         # pandas 3.x dropped pytz; these are now raised as ValueError
         _NonExistentTimeError = ValueError
-        _AmbiguousTimeError = ValueError
 
     eot = np.array([-3.935172, -4.117227, -4.026295, -4.026295])
 
@@ -800,11 +798,44 @@ def test_hour_angle_with_tricky_timezones():
         '2014-11-02 02:00:00',
     ]).tz_localize('America/Havana', ambiguous=[True, True, False, False])
 
-    with pytest.raises((
-        _AmbiguousTimeError,  # pandas 1.x, 2.x
-        ValueError,  # pandas 3.x
-    )):
-        solarposition.hour_angle(times, longitude, eot)
+    # the ambiguous local midnight does not matter: each timestamp has a
+    # definite UTC offset
+    local = solarposition.hour_angle(times, longitude, eot)
+    utc = solarposition.hour_angle(times.tz_convert('UTC'), longitude, eot)
+    assert_allclose(np.mod(local - utc + 180, 360) - 180, 0, atol=1e-9)
+
+
+@pytest.mark.parametrize('tz, day, latitude, longitude', [
+    # DST starts at 02:00 local time
+    ('America/Denver', '2024-03-10', 39.74, -104.99),
+    # DST ends at 03:00 local time
+    ('Europe/Oslo', '2024-10-27', 59.91, 10.75),
+    # DST starts at midnight, so local midnight does not exist
+    ('America/Santiago', '2024-09-08', -33.45, -70.67),
+])
+def test_hour_angle_and_geometric_rise_set_on_dst_days(
+        tz, day, latitude, longitude):
+    # On days with a DST change, results must not depend on whether a
+    # timestamp is before or after the change.
+    times = pd.date_range(f'{day} 04:00', f'{day} 23:00', freq='h', tz=tz)
+    eot = solarposition.equation_of_time_spencer71(times.dayofyear)
+    decl = solarposition.declination_spencer71(times.dayofyear)
+
+    local = solarposition.hour_angle(times, longitude, eot)
+    utc = solarposition.hour_angle(times.tz_convert('UTC'), longitude, eot)
+    assert_allclose(np.mod(local - utc + 180, 360) - 180, 0, atol=1e-9)
+
+    sr, ss, tr = solarposition.sun_rise_set_transit_geometric(
+        times, latitude, longitude, decl, eot)
+    # one day: all timestamps give (almost) the same events; small
+    # differences come only from eot and declination varying with time
+    for events in (sr, ss, tr):
+        assert (events.max() - events.min()) < pd.Timedelta('1min')
+    expected = solarposition.sun_rise_set_transit_spa(
+        times[:1], latitude, longitude)
+    for events, column in ((sr, 'sunrise'), (ss, 'sunset'), (tr, 'transit')):
+        assert abs(events[-1] - expected[column].iloc[0]) < pd.Timedelta(
+            '10min')
 
 
 def test_sun_rise_set_transit_geometric(expected_rise_set_spa, golden_mst):

@@ -30,6 +30,13 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.solarposition.hour_angle` and
+  :py:func:`pvlib.solarposition.sun_rise_set_transit_geometric` no longer
+  return results one hour off for timestamps after a daylight saving time
+  change on the same day. The geometric sunrise, sunset and transit times
+  no longer raise for timezones where the change happens at midnight, and
+  :py:func:`~pvlib.solarposition.hour_angle` no longer raises for an
+  ambiguous local midnight. (:pull:`3000`)
 * :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
   ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
   DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
@@ -118,3 +125,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Chetan Sahney (:ghuser:`Chetansahney`)

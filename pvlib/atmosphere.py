@@ -46,6 +46,12 @@ def pres2alt(pressure):
     -----------
     .. [1] "A Quick Derivation relating altitude to air pressure" from
        Portland State Aerospace Society, Version 1.03, 12/22/2004.
+
+    Examples
+    --------
+    >>> from pvlib import atmosphere
+    >>> atmosphere.pres2alt(89875)
+    1000.0973237995277
     '''
 
     alt = 44331.5 - 4946.62 * pressure ** (0.190263)
@@ -86,6 +92,12 @@ def alt2pres(altitude):
     -----------
     .. [1] "A Quick Derivation relating altitude to air pressure" from
        Portland State Aerospace Society, Version 1.03, 12/22/2004.
+
+    Examples
+    --------
+    >>> from pvlib import atmosphere
+    >>> atmosphere.alt2pres(1000)
+    89874.75046856777
     '''
 
     press = 100 * ((44331.514 - altitude) / 11880.516) ** (1 / 0.1902632)

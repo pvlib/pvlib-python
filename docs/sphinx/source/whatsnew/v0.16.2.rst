@@ -72,6 +72,8 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* Add examples to the :py:func:`pvlib.atmosphere.pres2alt` and
+  :py:func:`pvlib.atmosphere.alt2pres` docstrings. (:issue:`62`)
 
 
 Testing
@@ -118,3 +120,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Rupesh (:ghuser:`victrvondoom`)

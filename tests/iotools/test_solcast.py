@@ -369,7 +369,7 @@ def test_get_solcast_format_version_3(requests_mock, endpoint, function, key):
         ['2025-04-16T13:45:00+01:30', '2025-04-16T14:15:00+01:30'],
         name='period_mid')
     assert df.index.equals(expected_index)
-    assert str(df.index.tz) == 'UTC+01:30'
+    assert df.index[0].utcoffset() == pd.Timedelta(hours=1, minutes=30)
     assert df['temp_air'].tolist() == [20.1, 20.6]
 
 

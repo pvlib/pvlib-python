@@ -649,6 +649,68 @@ def test_bishop88_brentq_no_root_still_raises():
         bishop88_v_from_i(6.5, 6.0, **args, method='brentq')
 
 
+def _brentq_full_output_funcs():
+    args = dict(saturation_current=1e-9, resistance_series=0.3,
+                resistance_shunt=300.0, nNsVth=1.5)
+    kw = dict(method='brentq', method_kwargs={'full_output': True})
+    return {
+        'i_from_v': lambda iph: bishop88_i_from_v(10.0, iph, **args, **kw),
+        'v_from_i': lambda iph: bishop88_v_from_i(0.0, iph, **args, **kw),
+        'mpp': lambda iph: bishop88_mpp(iph, **args, **kw),
+    }
+
+
+def _root_results(r):
+    return (r.root, r.iterations, r.function_calls, r.converged, r.flag)
+
+
+@pytest.mark.parametrize('iph', [np.nan, np.array([6.0, np.nan])])
+@pytest.mark.parametrize('func', ['i_from_v', 'v_from_i', 'mpp'])
+def test_bishop88_brentq_full_output_nan(func, iph):
+    # with full_output=True, a NaN input gives a NaN root and a RootResults
+    # that did not converge, instead of raising an error from brentq
+    f = _brentq_full_output_funcs()[func]
+    out, (vd, results) = f(iph)
+    # one row per output (three for mpp), one column per element
+    out = np.reshape(out, (-1, np.size(iph)))
+    assert np.isnan(out[:, -1]).all()
+    assert np.isnan(np.ravel(vd)[-1])
+    nan_result = np.ravel(results)[-1]
+    assert np.isnan(nan_result.root)
+    assert nan_result.converged is False
+    assert nan_result.flag == 'value error'
+    assert (nan_result.iterations, nan_result.function_calls) == (0, 0)
+
+
+@pytest.mark.parametrize('func', ['i_from_v', 'v_from_i', 'mpp'])
+def test_bishop88_brentq_full_output_non_nan_unchanged(func):
+    # a NaN element, here the first one, must not change the full output of
+    # the other elements
+    f = _brentq_full_output_funcs()[func]
+    iph = np.array([2.0, 4.0, 6.0])
+    out, (vd, results) = f(iph)
+    out_nan, (vd_nan, results_nan) = f(np.insert(iph, 0, np.nan))
+    assert_array_equal(np.asarray(out_nan)[..., 1:], np.asarray(out))
+    assert_array_equal(vd_nan[1:], vd)
+    assert np.isnan(vd_nan[0]) and not results_nan[0].converged
+    for got, want in zip(results_nan[1:], results):
+        assert want.converged
+        assert _root_results(got) == _root_results(want)
+
+
+def test_bishop88_brentq_full_output_nan_voltage_current():
+    # NaN voltage or current with full_output=True; older scipy brentq could
+    # return a wrong value marked as converged here instead of raising
+    args = dict(saturation_current=1e-9, resistance_series=0.3,
+                resistance_shunt=300.0, nNsVth=1.5)
+    kw = dict(method='brentq', method_kwargs={'full_output': True})
+    for func in (bishop88_i_from_v, bishop88_v_from_i):
+        out, (vd, result) = func(np.nan, 6.0, **args, **kw)
+        assert np.isnan(out)
+        assert np.isnan(vd)
+        assert not np.ravel(result)[0].converged
+
+
 def _sde_check_solution(i, v, il, io, rs, rsh, a, d2mutau=0., NsVbi=np.inf):
     vd = v + rs * i
     return il - io*np.expm1(vd/a) - vd/rsh - il*d2mutau/(NsVbi - vd) - i

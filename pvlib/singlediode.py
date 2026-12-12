@@ -7,7 +7,7 @@ import pandas as pd
 from pvlib.tools import _golden_sect_DataFrame
 from pvlib.ivtools.utils import _lambertw_pvlib, _log_lambertw
 
-from scipy.optimize import brentq, newton
+from scipy.optimize import brentq, newton, RootResults
 
 
 # newton method default parameters for this module
@@ -326,11 +326,11 @@ def bishop88_i_from_v(voltage, photocurrent, saturation_current,
         # arguments for possible array input
         def vd_from_brent(voc, v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                           breakdown_factor, breakdown_voltage, breakdown_exp):
-            if not full_output and np.isnan(
+            if np.isnan(
                     [voc, v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                      breakdown_factor, breakdown_voltage,
                      breakdown_exp]).any():
-                return np.nan  # nan in, nan out
+                return _brentq_nan(full_output)  # nan in, nan out
             return brentq(fv, 0.0, voc,
                           args=(v, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                                 breakdown_factor, breakdown_voltage,
@@ -504,11 +504,11 @@ def bishop88_v_from_i(current, photocurrent, saturation_current,
         # arguments for possible array input
         def vd_from_brent(voc, i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                           breakdown_factor, breakdown_voltage, breakdown_exp):
-            if not full_output and np.isnan(
+            if np.isnan(
                     [voc, i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                      breakdown_factor, breakdown_voltage,
                      breakdown_exp]).any():
-                return np.nan  # nan in, nan out
+                return _brentq_nan(full_output)  # nan in, nan out
             return brentq(fi, 0.0, voc,
                           args=(i, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                                 breakdown_factor, breakdown_voltage,
@@ -675,10 +675,10 @@ def bishop88_mpp(photocurrent, saturation_current, resistance_series,
         # break out arguments for numpy.vectorize to handle broadcasting
         def vd_from_brent(voc, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                           vbr_a, vbr, vbr_exp):
-            if not full_output and np.isnan(
+            if np.isnan(
                     [voc, iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                      vbr_a, vbr, vbr_exp]).any():
-                return np.nan  # nan in, nan out
+                return _brentq_nan(full_output)  # nan in, nan out
             return brentq(fmpp, 0.0, voc,
                           args=(iph, isat, rs, rsh, gamma, d2mutau, NsVbi,
                                 vbr_a, vbr, vbr_exp),
@@ -730,6 +730,24 @@ def bishop88_mpp(photocurrent, saturation_current, resistance_series,
         return (bishop88(vd[0], *args), vd)
     else:
         return bishop88(vd, *args)
+
+
+def _brentq_nan(full_output):
+    """
+    Result of a brentq solver call for an element with a NaN input: NaN,
+    or with full_output a NaN root and a RootResults that did not converge.
+    """
+    if not full_output:
+        return np.nan
+    # flag -3 is scipy's 'value error', so converged is False
+    kwargs = dict(root=np.nan, iterations=0, function_calls=0, flag=-3)
+    try:
+        result = RootResults(**kwargs, method='brentq')
+    except TypeError:
+        # TODO remove this when our minimum scipy version is >=1.12, which
+        # added the method argument
+        result = RootResults(**kwargs)
+    return np.nan, result
 
 
 def _shape_of_max_size(*args):

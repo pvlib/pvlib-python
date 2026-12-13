@@ -144,9 +144,10 @@ def read_surfrad(filename, map_variables=True):
     metadata = {}
     metadata['name'] = station.strip()
     metadata['latitude'] = float(metadata_list[0])
-    # SURFRAD files list longitude in degrees west of Greenwich as a positive
-    # number; pvlib uses positive east.
-    metadata['longitude'] = -float(metadata_list[1])
+    # Older SURFRAD files list longitude in degrees west of Greenwich as a
+    # positive number, while newer ones already use a negative value. All
+    # SURFRAD stations are west of Greenwich; pvlib uses positive east.
+    metadata['longitude'] = -abs(float(metadata_list[1]))
     metadata['elevation'] = float(metadata_list[2])
     metadata['surfrad_version'] = int(metadata_list[-1])
     metadata['tz'] = 'UTC'

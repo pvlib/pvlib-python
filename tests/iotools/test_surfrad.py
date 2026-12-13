@@ -80,6 +80,17 @@ def test_read_surfrad_metadata():
     assert metadata == expected
 
 
+def test_read_surfrad_metadata_negative_longitude(tmp_path):
+    # some SURFRAD files already report longitude as a negative number
+    lines = testfile.read_text().splitlines(keepends=True)
+    lines[1] = lines[1].replace('105.92', '-105.92')
+    assert '-105.92' in lines[1]
+    path = tmp_path / 'surfrad-negative-longitude.dat'
+    path.write_text(''.join(lines))
+    _, metadata = surfrad.read_surfrad(path)
+    assert metadata['longitude'] == -105.92
+
+
 @pytest.mark.remote_data
 @pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
 def test_get_surfrad():

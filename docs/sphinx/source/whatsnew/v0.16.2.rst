@@ -28,6 +28,15 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
+* Update the Solcast iotools functions (:py:func:`~pvlib.iotools.get_solcast_tmy`,
+  :py:func:`~pvlib.iotools.get_solcast_historic`,
+  :py:func:`~pvlib.iotools.get_solcast_forecast` and
+  :py:func:`~pvlib.iotools.get_solcast_live`) for compatibility with upcoming
+  Solcast API changes. Timestamps with ISO 8601 UTC offsets are now parsed,
+  returning a timezone-aware index, and the ``format`` parameter can be
+  overridden, e.g. ``format="json;version=3"`` to opt in to response
+  format version 3.
+  (:issue:`2928`, :pull:`2931`)
 
 Documentation
 ~~~~~~~~~~~~~
@@ -78,3 +87,4 @@ Contributors
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Lorenzo Riches (:ghuser:`lorenzo-solcast`)

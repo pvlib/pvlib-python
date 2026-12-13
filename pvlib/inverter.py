@@ -193,9 +193,13 @@ def sandia_multi(v_dc, p_dc, inverter):
         raise ValueError('p_dc and v_dc have different lengths')
     power_dc = sum(p_dc)
     power_ac = 0. * power_dc
+    if np.ndim(power_dc) == 0:
+        power_dc_safe = 1. if power_dc == 0 else power_dc
+    else:
+        power_dc_safe = np.where(power_dc == 0, 1., power_dc)
 
     for vdc, pdc in zip(v_dc, p_dc):
-        power_ac += pdc / power_dc * _sandia_eff(vdc, power_dc, inverter)
+        power_ac += pdc / power_dc_safe * _sandia_eff(vdc, power_dc, inverter)
 
     return _sandia_limits(power_ac, power_dc, inverter['Paco'],
                           inverter['Pnt'], inverter['Pso'])

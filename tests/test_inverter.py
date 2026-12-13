@@ -134,6 +134,36 @@ def test_sandia_multi_array(cec_inverter_parameters):
     assert_allclose(pacs, np.array([-0.020000, 132.004278, 250.000000]))
 
 
+def test_sandia_multi_zero_dc(cec_inverter_parameters):
+    expected_night = -abs(cec_inverter_parameters['Pnt'])
+
+    # Python float and int scalars (tuple and list)
+    for v_dc, p_dc in [
+        ((0., 0.), (0., 0.)),
+        ([0., 0.], [0., 0.]),
+        ((0, 0), (0, 0)),
+    ]:
+        with np.errstate(divide='raise', invalid='raise'):
+            pac = inverter.sandia_multi(v_dc, p_dc, cec_inverter_parameters)
+        assert_allclose(pac, expected_night)
+
+    # 2D NumPy arrays with all-zero DC power
+    zeros = np.zeros((2, 3))
+    with np.errstate(divide='raise', invalid='raise'):
+        pacs = inverter.sandia_multi(zeros, zeros, cec_inverter_parameters)
+    assert_allclose(pacs, np.full(3, expected_night))
+
+    # pandas Series with zero, active, and NaN entries
+    idx = pd.date_range('2020-01-01', periods=3, freq='h')
+    vdcs = pd.Series([0., 25., 25.], index=idx)
+    pdcs = pd.Series([0., 68.75, np.nan], index=idx)
+    with np.errstate(divide='raise', invalid='raise'):
+        pacs = inverter.sandia_multi((vdcs, vdcs), (pdcs, pdcs),
+                                     cec_inverter_parameters)
+    expected = pd.Series([expected_night, 132.004278, np.nan], index=idx)
+    assert_series_equal(pacs, expected)
+
+
 def test_pvwatts_scalars():
     expected = 85.58556604752516
     out = inverter.pvwatts(90, 100, 0.95)

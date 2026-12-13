@@ -38,6 +38,8 @@ Bug fixes
   for NaN ``surface_tilt``. (:pull:`2977`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
+* :py:func:`pvlib.inverter.sandia_multi` no longer divides by zero when total
+  DC power is zero. (:issue:`2994`, :pull:`3007`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -118,3 +120,4 @@ Contributors
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Harshit Singh (:ghuser:`vincentKiee`)

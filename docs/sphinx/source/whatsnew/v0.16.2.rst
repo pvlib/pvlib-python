@@ -38,7 +38,7 @@ Bug fixes
   for NaN ``surface_tilt``. (:pull:`2977`)
 * :py:func:`pvlib.singlediode.bishop88_i_from_v`,
   :py:func:`~pvlib.singlediode.bishop88_v_from_i` and
-  :py:func:`~pvlib.singlediode.bishop88_mpp` with ``method='brentq'`` return
+  :py:func:`~pvlib.singlediode.bishop88_mpp` with ``method='brentq'`` now return
   NaN for NaN inputs, including with ``method_kwargs={'full_output': True}``.
   The same applies to :py:func:`pvlib.pvsystem.max_power_point`, which uses
   ``method='brentq'`` by default, and to

@@ -280,6 +280,14 @@ def test_haurwitz():
     assert_frame_equal(expected, out)
 
 
+def test_haurwitz_int_and_nan_zenith():
+    # integer zenith must not truncate ghi; NaN zenith gives NaN ghi
+    out = clearsky.haurwitz(pd.Series([30, 95]))
+    assert_allclose(out['ghi'].values, [888.271335, 0.], rtol=1e-6)
+    out = clearsky.haurwitz(pd.Series([30., np.nan]))
+    assert np.isnan(out['ghi'].iloc[1])
+
+
 def test_simplified_solis_scalar_elevation():
     expected = {}
     expected['ghi'] = 1064.653145

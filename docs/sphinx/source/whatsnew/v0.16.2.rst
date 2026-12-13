@@ -14,6 +14,9 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
+  when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
+  for NaN ``apparent_zenith``. (:pull:`2978`)
 * Correct the Series name in ``ModelChain.results.dc_ohmic_losses`` from
   ``i_mp`` to ``p_dc_ohmic_loss`` when using ``dc_ohms_from_percent``.
   (:issue:`1959`, :pull:`2912`)
@@ -21,6 +24,20 @@ Bug fixes
   is scalar (:issue:`2881`, :pull:`2882`)
 * :py:func:`pvlib.scaling.wvm` no longer returns all NaNs when ``positions``
   contains a single site (:issue:`2895`, :pull:`2896`)
+* :py:func:`pvlib.iam.schlick_diffuse` no longer returns ``inf`` and ``nan``
+  for ``surface_tilt=180``, and is now accurate close to 0 and 180 degrees.
+  (:issue:`2939`, :pull:`2942`)
+* Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
+  uses. Its docstring named the GridData endpoint; should be StnData.
+  (:pull:`2950`)
+* :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
+  ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
+  DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
+  an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
+* :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
+  for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
+  for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -32,6 +49,8 @@ Enhancements
   :py:func:`pvlib.pvsystem.calcparams_villalva` and the corresponding
   parameter extraction method :py:func:`pvlib.ivtools.sdm.fit_villalva`.
   (:issue:`2754`, :pull:`2878`)
+* Support PySAM on Python 3.14 via the ``nlr-pysam`` package.
+  (:pull:`2872`)
 
 Documentation
 ~~~~~~~~~~~~~
@@ -58,10 +77,19 @@ Documentation
   Villalva SDM to calculate IV curves at different
   irradiance and temperature conditions. (:pull:`2878`)
 
+* Use ``array-like`` for the parameter types in
+  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
+* Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
+  comply with the style guide. (:issue:`2519`)
 
 
 Testing
 ~~~~~~~
+* Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
+  (:issue:`1392`)
+* Update the expected values in the test of
+  :py:func:`pvlib.ivtools.sdm.fit_cec_sam` for nrel-pysam 8.0.0.
+  (:issue:`2992`)
 
 
 Benchmarking
@@ -74,6 +102,9 @@ Requirements
 
 Maintenance
 ~~~~~~~~~~~
+* Add file ``.git-blame-ignore-revs`` to exclude commits from blame history.
+  It is used automatically by GitHub. Developers may set this behavior locally with
+  ``git config blame.ignoreRevsFile .git-blame-ignore-revs``. (:pull:`2933`)
 
 
 Contributors
@@ -83,10 +114,17 @@ Contributors
 * Adam R. Jensen (:ghuser:`AdamRJensen`)
 * Cliff Hansen (:ghuser:`cwhanse`)
 * Chen Yi (:ghuser:`chenyi6758-source`)
+* Mohammad Kazemi (:ghuser:`mokazemi`)
 * Rajiv Daxini (:ghuser:`rdaxini`)
 * jason-writer (:ghuser:`jason-writer`)
 * João Frederico S. De Paula (:ghuser:`JFrederico2022`)
 * :ghuser:`mmporong`
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
+* :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* :ghuser:`G26karthik`
+* Dylan Pulver (:ghuser:`dylanpulver`)
+* Hunter Sandoval (:ghuser:`HunterSandoval`)
+* :ghuser:`kunaalxoxo`
+* :ghuser:`prathameshfuke`

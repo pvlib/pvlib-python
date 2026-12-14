@@ -86,6 +86,12 @@ Documentation
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
 
+* Document in :py:func:`pvlib.iotools.read_epw` that the
+  timestamp index corresponds to the start of the hour,
+  whereas the timestamps in the original file format use
+  the end of the hour.
+  (:issue:`1156`, :pull:`2894`)
+
 
 Testing
 ~~~~~~~
@@ -126,6 +132,7 @@ Contributors
 * :ghuser:`xiajiahang`
 * :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Christoph Deil (:ghuser:`cdeil`)
 * Lorenzo Riches (:ghuser:`lorenzo-solcast`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)

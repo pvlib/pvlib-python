@@ -173,9 +173,9 @@ def masking_angle_passias(surface_tilt, gcr):
     beta = np.radians(np.array(surface_tilt))
     sin_b = np.sin(beta)
     cos_b = np.cos(beta)
-    X = 1/gcr
 
-    with np.errstate(divide='ignore', invalid='ignore'):  # ignore beta=0
+    with np.errstate(divide='ignore', invalid='ignore'):  # ignore beta=0, gcr=0
+        X = 1/np.asarray(gcr)
         term1 = -X * sin_b * np.log(np.abs(2 * X * cos_b - (X**2 + 1))) / 2
         term2 = (X * cos_b - 1) * np.arctan((X * cos_b - 1) / (X * sin_b))
         term3 = (1 - X * cos_b) * np.arctan(cos_b / sin_b)

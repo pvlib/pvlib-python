@@ -1290,6 +1290,10 @@ class Array:
             The IAM function to evaluate across a solid angle. Only used when
             ``iam_model='marion_diffuse'``. Must be one of 'ashrae',
             'physical', 'martin_ruiz', 'sapm', and 'schlick'.
+        **kwargs
+            Additional keyword arguments passed to the IAM model function.
+            They take precedence over values found in
+            ``Array.module_parameters``.
 
         Returns
         -------
@@ -1312,10 +1316,12 @@ class Array:
         if model == 'marion_diffuse':
             if marion_model in ['ashrae', 'physical', 'martin_ruiz',
                                 'schlick']:
-                func = getattr(iam, marion_model)
-                params = iam._IAM_MODEL_PARAMS[marion_model]
+                params = set(iam._IAM_MODEL_PARAMS[marion_model])
                 params.discard('aoi')
-                kwargs = _build_kwargs(params, self.module_parameters)
+                # parameters found in module_parameters are defaults; explicit
+                # keyword arguments take precedence over them
+                kwargs = {**_build_kwargs(params, self.module_parameters),
+                          **kwargs}
                 iams = iam.marion_diffuse(model=marion_model,
                                           surface_tilt=surface_tilt,
                                           **kwargs)

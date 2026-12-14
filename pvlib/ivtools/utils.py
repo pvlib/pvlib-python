@@ -211,7 +211,8 @@ def _schumaker_qspline(x, y, use_numba=False):
     use_numba : bool, default False
         If True, dispatch to the Numba implementation. If Numba is not
         installed, raise ImportError. If False, use the NumPy
-        implementation.
+        implementation. Numba implementation is faster if the number of
+        rows (N) is large.
 
     Returns
     -------

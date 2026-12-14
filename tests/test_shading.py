@@ -84,6 +84,13 @@ def test_masking_angle_zero_gcr(surface_tilt):
         assert np.isclose(masking_angle_actual, 0)
 
 
+@pytest.mark.parametrize('gcr', [0, 0.0, np.array(0.0), np.zeros(1)])
+def test_masking_angle_passias_zero_gcr(gcr):
+    # gh-3008: a Python float zero raised ZeroDivisionError, while a numpy
+    # zero returned the limiting value of 0 degrees that masking_angle gives.
+    assert np.allclose(shading.masking_angle_passias(20.0, gcr), 0)
+
+
 def test_masking_angle_passias_series(surface_tilt, average_masking_angle):
     # pandas series inputs and outputs
     masking_angle_actual = shading.masking_angle_passias(surface_tilt, 0.5)

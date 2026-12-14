@@ -46,7 +46,7 @@ Bug fixes
   :py:meth:`pvlib.pvsystem.Array.get_iam_diffuse` no longer raise
   ``KeyError`` for ``marion_model='schlick'``, and now pass ``kwargs``
   through to the IAM model instead of silently ignoring them.
-  (:issue:`3014`)
+  (:issue:`3014`, :pull:`3018`)
 
 Enhancements
 ~~~~~~~~~~~~

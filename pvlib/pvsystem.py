@@ -1290,6 +1290,9 @@ class Array:
             The IAM function to evaluate across a solid angle. Only used when
             ``iam_model='marion_diffuse'``. Must be one of 'ashrae',
             'physical', 'martin_ruiz', 'sapm', and 'schlick'.
+        kwargs : dict, optional
+            Additional keyword arguments passed to the IAM model function.
+            These take precedence over values in ``module_parameters``.
 
         Returns
         -------
@@ -1313,12 +1316,10 @@ class Array:
             if marion_model in ['ashrae', 'physical', 'martin_ruiz',
                                 'schlick']:
                 func = getattr(iam, marion_model)
-                params = iam._IAM_MODEL_PARAMS[marion_model]
-                params.discard('aoi')
-                kwargs = _build_kwargs(params, self.module_parameters)
+                model_kwargs = self._iam_model_kwargs(func, 'aoi', kwargs)
                 iams = iam.marion_diffuse(model=marion_model,
                                           surface_tilt=surface_tilt,
-                                          **kwargs)
+                                          **model_kwargs)
             elif marion_model == 'sapm':
                 iams = iam.marion_diffuse(model='sapm',
                                           surface_tilt=surface_tilt,
@@ -1327,15 +1328,12 @@ class Array:
             else:
                 raise ValueError(marion_model + ' is not a valid IAM model')
         elif model == 'martin_ruiz_diffuse':
-            func = getattr(iam, model)  # get function at pvlib.iam
-            # get all parameters from function signature to retrieve them from
-            # module_parameters if present
-            params = set(inspect.signature(func).parameters.keys())
-            params.discard('aoi')
-            kwargs = _build_kwargs(params, self.module_parameters)
-            iams = iam.martin_ruiz_diffuse(surface_tilt=surface_tilt, **kwargs)
+            model_kwargs = self._iam_model_kwargs(iam.martin_ruiz_diffuse,
+                                                  'surface_tilt', kwargs)
+            iams = iam.martin_ruiz_diffuse(surface_tilt=surface_tilt,
+                                           **model_kwargs)
         elif model == 'schlick_diffuse':
-            iams = iam.schlick_diffuse(surface_tilt=surface_tilt)
+            iams = iam.schlick_diffuse(surface_tilt=surface_tilt, **kwargs)
         else:
             raise ValueError(model + ' is not a valid diffuse IAM model')
 
@@ -1343,6 +1341,17 @@ class Array:
             iams = pd.DataFrame(iams, index=surface_tilt.index)
 
         return iams
+
+    def _iam_model_kwargs(self, func, angle_name, kwargs):
+        """
+        Collect parameters for the IAM function ``func``.
+
+        Values are taken from ``module_parameters`` for any argument of
+        ``func`` other than ``angle_name``. Values in ``kwargs`` take
+        precedence over ``module_parameters``.
+        """
+        params = set(inspect.signature(func).parameters) - {angle_name}
+        return {**_build_kwargs(params, self.module_parameters), **kwargs}
 
     def get_cell_temperature(self, poa_global, temp_air, wind_speed, model,
                              effective_irradiance=None, longwave_down=None):

@@ -350,3 +350,19 @@ Here is a starter template for new examples:
 
 For more details, see the sphinx-gallery
 `docs <https://sphinx-gallery.github.io/stable/syntax.html#embedding-rst>`_.
+
+Example Ordering
+~~~~~~~~~~~~~~~~
+
+By default, sphinx-gallery orders examples within each subsection by number of
+code lines (``NumberOfCodeLinesSortKey``). To set an explicit order for a
+subsection or specify the position of a new example in an explicitly ordered
+subsection, add or update the subsection's entry in
+``GALLERY_SUBSECTION_ORDER`` in ``docs/sphinx/sphinxext/gallery_sort.py``
+(configured via ``within_subsection_order`` in ``docs/sphinx/source/conf.py``).
+Any unlisted examples appear after the explicitly listed ones, ordered by
+``NumberOfCodeLinesSortKey``.
+
+See the sphinx-gallery
+`sorting documentation <https://sphinx-gallery.github.io/stable/configuration.html#sorting-gallery-examples>`_
+for more information.

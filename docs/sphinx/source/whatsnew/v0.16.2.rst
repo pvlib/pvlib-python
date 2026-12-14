@@ -85,6 +85,9 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* Reorder the "Irradiance Transposition" example gallery section using a
+  custom sphinx-gallery sort key and document example ordering in the style
+  guide. (:issue:`2507`)
 
 
 Testing
@@ -133,3 +136,4 @@ Contributors
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
 * :ghuser:`Mohith-Kumar28`
+* :ghuser:`JoshuaPinckard`

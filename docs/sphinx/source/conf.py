@@ -407,6 +407,9 @@ sphinx_gallery_conf = {
 
     # https://sphinx-gallery.github.io/dev/configuration.html#removing-config-comments  # noqa: E501
     'remove_config_comments': True,
+
+    # explicit per-subsection ordering with NumberOfCodeLinesSortKey fallback
+    'within_subsection_order': 'gallery_sort.CustomGallerySortKey',
 }
 # supress warnings in gallery output
 # https://sphinx-gallery.github.io/stable/configuration.html

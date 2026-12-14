@@ -111,6 +111,7 @@ class PVSystem:
         - ``surface_type``
         - ``module``
         - ``module_type``
+        - ``racking_model``
         - ``module_parameters``
         - ``temperature_model_parameters``
         - ``modules_per_string``

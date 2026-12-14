@@ -38,6 +38,10 @@ Bug fixes
   for NaN ``surface_tilt``. (:pull:`2977`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
+* :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
+  argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
+  column names were always renamed, so ``map_variables=False`` had no effect.
+  (:pull:`3005`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -45,6 +49,15 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
+* Update the Solcast iotools functions (:py:func:`~pvlib.iotools.get_solcast_tmy`,
+  :py:func:`~pvlib.iotools.get_solcast_historic`,
+  :py:func:`~pvlib.iotools.get_solcast_forecast` and
+  :py:func:`~pvlib.iotools.get_solcast_live`) for compatibility with upcoming
+  Solcast API changes. Timestamps with ISO 8601 UTC offsets are now parsed,
+  returning a timezone-aware index, and the ``format`` parameter can be
+  overridden, e.g. ``format="json;version=3"`` to opt in to response
+  format version 3.
+  (:issue:`2928`, :pull:`2931`)
 * Support PySAM on Python 3.14 via the ``nlr-pysam`` package.
   (:pull:`2872`)
 
@@ -115,9 +128,11 @@ Contributors
 * :ghuser:`xiajiahang`
 * :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Lorenzo Riches (:ghuser:`lorenzo-solcast`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* :ghuser:`Mohith-Kumar28`
 * Rupesh (:ghuser:`victrvondoom`)

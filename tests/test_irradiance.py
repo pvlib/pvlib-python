@@ -210,6 +210,15 @@ def test_klucher_series_float():
     assert_allclose(result, expected[0])
 
 
+def test_klucher_scalar_ghi_zero():
+    # nighttime dhi=ghi=0 as Python scalars must match the array path
+    out = irradiance.klucher(40, 180, 0.0, 0.0, 100.0, 180.0)
+    expected = irradiance.klucher(40, 180, np.array([0.0]), np.array([0.0]),
+                                  100.0, 180.0)
+    assert_allclose(out, expected[0])
+    assert_allclose(irradiance.klucher(40, 180, 0, 0, 100, 180), 0)
+
+
 def test_klucher_series(irrad_data, ephem_data):
     result = irradiance.klucher(40, 180, irrad_data['dhi'], irrad_data['ghi'],
                                 ephem_data['apparent_zenith'],

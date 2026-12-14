@@ -65,16 +65,22 @@ def read_surfrad(filename, map_variables=True):
     -----
     Metadata dictionary includes the following fields:
 
-    ===============  ======  ===============
+    ===============  ======  =============================
     Key              Format  Description
-    ===============  ======  ===============
+    ===============  ======  =============================
     station          String  site name
     latitude         Float   site latitude
-    longitude        Float   site longitude
+    longitude        Float   site longitude (degrees east)
     elevation        Int     site elevation
     surfrad_version  Int     surfrad version
     tz               String  Timezone (UTC)
-    ===============  ======  ===============
+    ===============  ======  =============================
+
+    .. versionchanged:: 0.16.2
+       ``metadata['longitude']`` is now always returned as a negative value
+       (degrees east of the prime meridian, matching pvlib's convention),
+       correcting NOAA SURFRAD files (such as Alamosa ``slv`` files after
+       2015-03-24) that omit the leading minus sign.
 
     Dataframe includes the following fields:
 
@@ -144,7 +150,9 @@ def read_surfrad(filename, map_variables=True):
     metadata = {}
     metadata['name'] = station.strip()
     metadata['latitude'] = float(metadata_list[0])
-    metadata['longitude'] = float(metadata_list[1])
+    # All SURFRAD stations are in the Western Hemisphere, but some files
+    # (e.g., Alamosa / slv after 2015-03-24) omit the leading minus sign.
+    metadata['longitude'] = -abs(float(metadata_list[1]))
     metadata['elevation'] = float(metadata_list[2])
     metadata['surfrad_version'] = int(metadata_list[-1])
     metadata['tz'] = 'UTC'

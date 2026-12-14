@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from pvlib import solarposition
 from pvlib.iotools import surfrad
 from tests.conftest import (
     TESTS_DATA_DIR,
@@ -72,12 +73,35 @@ def test_format_index():
 def test_read_surfrad_metadata():
     expected = {'name': 'Alamosa',
                 'latitude': 37.70,
-                'longitude': 105.92,
+                'longitude': -105.92,
                 'elevation': 2317,
                 'surfrad_version': 1,
                 'tz': 'UTC'}
     _, metadata = surfrad.read_surfrad(testfile)
     assert metadata == expected
+
+
+def test_read_surfrad_longitude_sign(tmp_path):
+    # Regression test for GH #3004: NOAA SURFRAD files before 2015-03-25
+    # (and all other stations) report negative longitude, whereas later
+    # Alamosa (slv) files omit the minus sign. Both must yield negative
+    # longitude consistent with solarposition and the file's solar_zenith.
+    data, meta = surfrad.read_surfrad(testfile)
+    assert meta['longitude'] == -105.92
+
+    noon = data.index[data.index.hour == 19][:1]
+    calc_zenith = solarposition.get_solarposition(
+        noon, meta['latitude'], meta['longitude']
+    )['zenith'].iloc[0]
+    assert abs(calc_zenith - data.loc[noon[0], 'solar_zenith']) < 0.5
+
+    # Files that already include a negative longitude must stay negative.
+    raw_lines = testfile.read_text().splitlines()
+    raw_lines[1] = raw_lines[1].replace('105.92', '-105.92', 1)
+    neg_file = tmp_path / 'surfrad-slv-neg.dat'
+    neg_file.write_text('\n'.join(raw_lines) + '\n')
+    _, neg_meta = surfrad.read_surfrad(neg_file)
+    assert neg_meta['longitude'] == -105.92
 
 
 def test_get_surfrad_map_variables_false(monkeypatch):

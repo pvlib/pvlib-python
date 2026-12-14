@@ -42,6 +42,10 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
+* :py:func:`pvlib.iotools.read_surfrad` (and :py:func:`pvlib.iotools.get_surfrad`)
+  now always returns a negative ``metadata['longitude']`` (degrees east) for
+  NOAA SURFRAD stations, fixing files (such as post-2015-03-24 Alamosa ``slv``
+  files) whose headers omit the minus sign. (:issue:`3004`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -133,3 +137,4 @@ Contributors
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
 * :ghuser:`Mohith-Kumar28`
+* :ghuser:`JoshuaPinckard`

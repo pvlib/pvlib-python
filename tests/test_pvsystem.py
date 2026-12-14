@@ -161,6 +161,30 @@ def test_PVSystem_multi_array_get_iam_diffuse():
                                marion_model='ashrae')
 
 
+def test_Array_get_iam_diffuse_marion_diffuse_schlick():
+    # 'schlick' is a valid marion_model and takes no parameters
+    array = pvsystem.Array(mount=pvsystem.FixedMount(30, 180),
+                           module_parameters={})
+    result = array.get_iam_diffuse(30, 'marion_diffuse',
+                                   marion_model='schlick')
+    expected = _iam.marion_diffuse('schlick', 30)
+    assert set(result.keys()) == {'sky', 'horizon', 'ground'}
+    for region in expected:
+        assert result[region] == pytest.approx(expected[region])
+
+
+def test_Array_get_iam_diffuse_marion_diffuse_kwargs():
+    # explicit kwargs reach the IAM model and override module_parameters
+    array = pvsystem.Array(mount=pvsystem.FixedMount(30, 180),
+                           module_parameters={'b': 0.05})
+    result = array.get_iam_diffuse(30, 'marion_diffuse',
+                                   marion_model='ashrae', b=0.2)
+    expected = _iam.marion_diffuse('ashrae', 30, b=0.2)
+    default = _iam.marion_diffuse('ashrae', 30, b=0.05)
+    assert result['sky'] == pytest.approx(expected['sky'])
+    assert result['sky'] != pytest.approx(default['sky'])
+
+
 def test_PVSystem_get_iam_diffuse_invalid(sapm_module_params):
     system = pvsystem.PVSystem(module_parameters=sapm_module_params)
     msg = 'not a valid diffuse IAM model'

@@ -6,4 +6,4 @@ v0.16.3 (unreleased)
 Benchmarking
 ~~~~~~~~~~~~
 
-* Add ASV benchmarks for PVWatts ModelChain runtime at 1, 30, and 365 days of hourly input. :ghuser:`Chethan1m`
+* Add ASV benchmarks for PVWatts ModelChain runtime at 1, 30, and 365 days of hourly input. (:pull:`3015`) :ghuser:`Chethan1m`

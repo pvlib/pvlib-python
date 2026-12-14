@@ -116,7 +116,6 @@ class PVSystem:
         - ``temperature_model_parameters``
         - ``modules_per_string``
         - ``strings_per_inverter``
-        - ``racking_model``
 
     surface_tilt: float or array-like, default 0
         Surface tilt angles in decimal degrees.

@@ -1163,6 +1163,13 @@ def test_erbs():
     out = irradiance.erbs(ghi, zenith, dni_extra=dni_extra)
     assert_frame_equal(np.round(out, 0), np.round(expected, 0))
 
+    # test with numpy array inputs for ghi, zenith, and dni_extra
+    out_arr = irradiance.erbs(ghi.to_numpy(), zenith.to_numpy(),
+                              dni_extra=dni_extra.to_numpy())
+    assert isinstance(out_arr, dict)
+    for k in expected.columns:
+        assert_allclose(out_arr[k], expected[k].to_numpy())
+
     # test with dni_extra=None and datetime_or_doy provided
     out = irradiance.erbs(ghi, zenith, index, dni_extra=None)
     assert_frame_equal(np.round(out, 0), np.round(expected, 0))

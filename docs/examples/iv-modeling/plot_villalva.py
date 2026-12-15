@@ -1,6 +1,6 @@
 """
 Villalva Iterative Five-Parameter SDM Fitting
-============================
+=============================================
 
 This example extracts single-diode model (SDM) parameters from manufacturer
 specifications using Villalva's iterative fitting method, validates the fitted

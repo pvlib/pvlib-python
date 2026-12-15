@@ -185,6 +185,36 @@ def test_Array_get_iam_diffuse_marion_diffuse_kwargs():
     assert result['sky'] != pytest.approx(default['sky'])
 
 
+def test_Array_get_iam_diffuse_martin_ruiz_diffuse_kwargs():
+    # explicit kwargs reach the model and override module_parameters
+    array = pvsystem.Array(mount=pvsystem.FixedMount(30, 180),
+                           module_parameters={'a_r': 0.16})
+    result = array.get_iam_diffuse(30, 'martin_ruiz_diffuse', a_r=0.3)
+    expected = _iam.martin_ruiz_diffuse(30, a_r=0.3)
+    default = _iam.martin_ruiz_diffuse(30, a_r=0.16)
+    assert result['sky'] == pytest.approx(expected['sky'])
+    assert result['sky'] != pytest.approx(default['sky'])
+
+
+def test_Array_get_iam_diffuse_schlick_diffuse_rejects_kwargs():
+    # schlick_diffuse takes no parameters, so an explicit kwarg is an error
+    # rather than being silently ignored
+    array = pvsystem.Array(mount=pvsystem.FixedMount(30, 180),
+                           module_parameters={})
+    with pytest.raises(TypeError, match='unexpected keyword argument'):
+        array.get_iam_diffuse(30, 'schlick_diffuse', n=1.0)
+
+
+def test_Array_get_iam_diffuse_invalid_marion_model_lists_models():
+    array = pvsystem.Array(mount=pvsystem.FixedMount(30, 180),
+                           module_parameters={})
+    msg = 'not a valid IAM model'
+    with pytest.raises(ValueError, match=msg) as excinfo:
+        array.get_iam_diffuse(30, 'marion_diffuse', marion_model='nope')
+    for model in ['ashrae', 'physical', 'martin_ruiz', 'sapm', 'schlick']:
+        assert model in str(excinfo.value)
+
+
 def test_PVSystem_get_iam_diffuse_invalid(sapm_module_params):
     system = pvsystem.PVSystem(module_parameters=sapm_module_params)
     msg = 'not a valid diffuse IAM model'

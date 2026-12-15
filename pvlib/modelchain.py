@@ -311,11 +311,11 @@ class ModelChain:
         a user-defined function. If not specified, ``'no_loss'`` is assumed.
 
         ``'first_solar'`` uses the coefficients in
-        ``module_parameters['first_solar_spectral_coefficients']`` if that
-        key is present. Otherwise, the coefficients are selected by cell
-        type, which is inferred from the ``'Technology'`` (CEC) or
-        ``'Material'`` (Sandia) key in ``module_parameters``. ``weather``
-        must include ``'precipitable_water'``. See
+        ``module_parameters['first_solar_spectral_coefficients']``, if
+        present. Otherwise, the coefficients are selected by cell
+        type, which is inferred from the ``'Technology'`` or
+        ``'Material'`` key in ``module_parameters``. ``'first_solar'``
+        requires that ``weather`` include ``'precipitable_water'``. See
         :py:meth:`~pvlib.pvsystem.PVSystem.first_solar_spectral_loss` and
         :py:func:`~pvlib.spectrum.spectral_factor_firstsolar`.
 

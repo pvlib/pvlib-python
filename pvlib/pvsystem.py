@@ -954,6 +954,11 @@ class PVSystem:
         return len(self.arrays)
 
 
+# the IAM models that iam.marion_diffuse can integrate over the sky dome
+_MARION_DIFFUSE_MODELS = ('ashrae', 'physical', 'martin_ruiz', 'sapm',
+                          'schlick')
+
+
 class Array:
     """
     An Array is a set of modules at the same orientation.
@@ -1269,6 +1274,30 @@ class Array:
         else:
             raise ValueError(model + ' is not a valid IAM model')
 
+    def _iam_model_kwargs(self, func, kwargs):
+        """
+        Build the keyword arguments for an IAM model function.
+
+        Parameters found in ``Array.module_parameters`` are used as defaults,
+        and explicit keyword arguments take precedence over them.
+
+        Parameters
+        ----------
+        func : callable
+            The IAM model function the arguments are meant for.
+        kwargs : dict
+            Keyword arguments passed by the caller.
+
+        Returns
+        -------
+        dict
+            Keyword arguments for ``func``.
+        """
+        params = set(inspect.signature(func).parameters)
+        params.discard('aoi')
+        params.discard('surface_tilt')
+        return {**_build_kwargs(params, self.module_parameters), **kwargs}
+
     def get_iam_diffuse(self, surface_tilt, iam_model,
                         marion_model=None, **kwargs):
         """
@@ -1314,34 +1343,27 @@ class Array:
             raise ValueError('marion_model must be specified when '
                              'iam_model="marion_diffuse"')
         if model == 'marion_diffuse':
-            if marion_model in ['ashrae', 'physical', 'martin_ruiz',
-                                'schlick']:
-                params = set(iam._IAM_MODEL_PARAMS[marion_model])
-                params.discard('aoi')
-                # parameters found in module_parameters are defaults; explicit
-                # keyword arguments take precedence over them
-                kwargs = {**_build_kwargs(params, self.module_parameters),
-                          **kwargs}
-                iams = iam.marion_diffuse(model=marion_model,
-                                          surface_tilt=surface_tilt,
-                                          **kwargs)
-            elif marion_model == 'sapm':
+            if marion_model not in _MARION_DIFFUSE_MODELS:
+                raise ValueError(
+                    marion_model + ' is not a valid IAM model. Valid models '
+                    'are: ' + ', '.join(_MARION_DIFFUSE_MODELS))
+            if marion_model == 'sapm':
+                # sapm takes the whole module_parameters dict, not the
+                # individual parameters as keyword arguments
                 iams = iam.marion_diffuse(model='sapm',
                                           surface_tilt=surface_tilt,
                                           module=self.module_parameters,
                                           **kwargs)
             else:
-                raise ValueError(marion_model + ' is not a valid IAM model')
-        elif model == 'martin_ruiz_diffuse':
+                kwargs = self._iam_model_kwargs(getattr(iam, marion_model),
+                                                kwargs)
+                iams = iam.marion_diffuse(model=marion_model,
+                                          surface_tilt=surface_tilt,
+                                          **kwargs)
+        elif model in ('martin_ruiz_diffuse', 'schlick_diffuse'):
             func = getattr(iam, model)  # get function at pvlib.iam
-            # get all parameters from function signature to retrieve them from
-            # module_parameters if present
-            params = set(inspect.signature(func).parameters.keys())
-            params.discard('aoi')
-            kwargs = _build_kwargs(params, self.module_parameters)
-            iams = iam.martin_ruiz_diffuse(surface_tilt=surface_tilt, **kwargs)
-        elif model == 'schlick_diffuse':
-            iams = iam.schlick_diffuse(surface_tilt=surface_tilt)
+            kwargs = self._iam_model_kwargs(func, kwargs)
+            iams = func(surface_tilt=surface_tilt, **kwargs)
         else:
             raise ValueError(model + ' is not a valid diffuse IAM model')
 

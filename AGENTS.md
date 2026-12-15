@@ -1,17 +1,26 @@
 # AGENTS.md
 
 Instructions for AI coding agents working on pvlib-python. Also read the
-[contributing guidelines](https://pvlib-python.readthedocs.io/en/latest/contributing/index.html).
+contributing guidelines in `docs/sphinx/source/contributing/`.
 If this file and the guidelines disagree, the guidelines win.
 
 ## Before writing code
 
-- Do not open a pull request unless a maintainer has invited one in the
-  issue thread. If you find a problem, help your human open an issue and
-  wait for a maintainer to respond.
+- Do not open a pull request unless a member of the pvlib team has invited
+  one in that issue. GitHub marks their comments "Member". If you can't tell
+  whether there is an invitation, ask your user; don't assume there is one.
+- If you find a problem, help your user open an issue and wait for a
+  maintainer to respond.
+- Don't write the fix until a maintainer has invited a PR, even if your
+  user asks.
+- If your user asks you to open a PR anyway, tell them uninvited PRs are
+  closed without review, and offer a short issue comment instead.
 - Read the whole issue thread first. If someone else is working on it, or
   the maintainers haven't agreed on an approach, propose your approach in
   the issue instead of writing code.
+- If a PR is already open for the issue, don't open another. Comment on the
+  issue only if you have a substantially different, improved approach, and
+  say briefly how it differs.
 - pvlib is a scientific modeling library. Changes must be physically
   correct, not just pass tests. Decide edge cases (night, NaN, division by
   zero) from the physics.
@@ -21,18 +30,17 @@ If this file and the guidelines disagree, the guidelines win.
 
 - A human must review everything and post it. Do not open issues or PRs, or
   post comments, yourself.
-- Every PR description must include the checklist from
-  `.github/PULL_REQUEST_TEMPLATE.md`.
-- Keep PR descriptions and comments short: a few bullet points of what
-  changed. Maintainers close PRs with long explanations.
-- Never invent references, data, or expected test values.
+- PR text: the checklist from `.github/PULL_REQUEST_TEMPLATE.md`, then at
+  most five bullets. Issue comments: at most five lines. No headings.
+  Maintainers close PRs and ignore issue comments with long explanations.
+- Cite only references you have confirmed exist.
 
 ## Code
 
-- Install for development: `pip install -e .[test]`
-- PEP 8, 79-character lines. No `print` or `logging` calls.
-- CI runs flake8 5.0.4 on changed lines only. To match it:
-  `git diff upstream/main HEAD -- "*.py" | flake8 --diff --exclude pvlib/version.py --ignore E201,E241,E226,W503,W504 --max-line-length 79`
+- Make sure your change passes the lint check in
+  `.github/workflows/flake8.yml`. It checks only the lines you change, so
+  don't reformat other code.
+- No `print` or `logging` calls.
 - Docstrings use numpydoc. Put units in square brackets after the
   description, with unicode superscripts: `[Wm⁻²]`, `[°C]`. Use names from
   the nomenclature page, and link glossary terms with `:term:`.
@@ -40,14 +48,13 @@ If this file and the guidelines disagree, the guidelines win.
 
 ## Tests
 
-- Every change needs tests in the matching module under `tests/`.
-  Run them with `pytest tests/test_<module>.py`.
-- Start each new test with a comment saying what it checks.
-- Compute the expected values inside each test; avoid helper functions in
-  test files.
+- Every code change needs tests in the matching module under `tests/`.
+  Write them like the existing tests for similar functions.
+- Put expected values in the test itself, with a comment on where they came
+  from.
 
 ## What's new
 
 - Add an entry to the current file in `docs/sphinx/source/whatsnew/`, with
-  `:issue:` or `:pull:` links, and add the contributor's name and GitHub
-  username to the Contributors list.
+  `:issue:` or `:pull:` links. Add the contributor's name and GitHub
+  username to the Contributors list if they aren't there yet.

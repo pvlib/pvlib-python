@@ -12,6 +12,22 @@ pvlib python generally follows the `PEP 8 -- Style Guide for Python Code
 <https://www.python.org/dev/peps/pep-0008/>`_. Maximum line length for code
 is 79 characters.
 
+Each pull request is checked with `flake8 <https://flake8.pycqa.org>`_,
+only on the lines that the pull request changes. You can run the same
+check locally before pushing your changes. From the root of the
+repository::
+
+    pip install flake8==5.0.4
+    git diff upstream/main HEAD -- "*.py" | flake8 --diff
+
+where ``upstream`` is your git remote for pvlib/pvlib-python. flake8 5.0.4
+is the last version with the ``--diff`` option. flake8 reads pvlib's
+settings (line length and ignored checks) from ``setup.cfg``. Running
+flake8 on whole files, e.g. ``flake8 pvlib/clearsky.py``, also reports
+warnings in existing code that the pull request did not change. Many
+editors, such as VS Code and Spyder, can also show flake8 warnings as you
+type.
+
 pvlib python uses a mix of full and abbreviated variable names. See
 :ref:`nomenclature`. 
 Prefer full names for new contributions. This is especially important

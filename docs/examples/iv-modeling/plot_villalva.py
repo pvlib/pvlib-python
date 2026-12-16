@@ -66,7 +66,7 @@ print(pd.Series(module))
 
 diode_factor = 1.0
 
-params, history = fit_villalva(
+params = fit_villalva(
     v_mp=module["V_mp_ref"],
     i_mp=module["I_mp_ref"],
     v_oc=module["V_oc_ref"],
@@ -104,44 +104,6 @@ parameter_table = pd.DataFrame(
 )
 
 print(parameter_table)
-
-
-# %%
-# Evolution of maximum power with series resistance
-# -------------------------------------------------
-# This plot shows the fitting history and the selected value of
-# ``R_s``.
-
-best_idx = history["abs_power_error"].idxmin()
-best = history.loc[best_idx]
-
-print(f"Best R_s = {best['R_s']:.6f} ohm")  # noqa: E231
-print(f"Modeled P_mp = {best['p_mp_model']:.6f} W")  # noqa: E231
-print(f"Reference P_mp = {best['p_mp_ref']:.6f} W")  # noqa: E231
-print(f"Absolute error = {best['abs_power_error']:.6e} W")  # noqa: E231
-
-plt.figure(figsize=(9, 5))
-plt.plot(history["R_s"], history["p_mp_model"], label="Modeled $P_{mp}$")
-plt.axhline(
-    module["P_mp_fit"],
-    linestyle="--",
-    label="Reference $V_{mp}I_{mp}$",
-)
-plt.scatter(
-    [best["R_s"]],
-    [best["p_mp_model"]],
-    zorder=3,
-    label=f"Best $R_s$ = {best['R_s']:.4f} $\\Omega$",  # noqa: E231
-)
-plt.axvline(best["R_s"], linestyle=":")
-plt.xlim(0, 0.26)
-plt.xlabel("$R_s$ [$\\Omega$]")
-plt.ylabel("$P_{mp}$ [W]")
-plt.title("Villalva fitting evolution: $P_{mp}$ vs. $R_s$")
-plt.grid(True)
-plt.legend()
-plt.tight_layout()
-plt.show()
 
 
 # %%
@@ -257,7 +219,7 @@ synthetic_points = {
 print("Synthetic STC key points")
 print(pd.Series(synthetic_points))
 
-recovered, recovery_history = fit_villalva(
+recovered = fit_villalva(
     v_mp=synthetic_points["v_mp"],
     i_mp=synthetic_points["i_mp"],
     v_oc=synthetic_points["v_oc"],

@@ -56,6 +56,8 @@ Bug fixes
   Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
+* :py:func:`pvlib.shading.masking_angle_passias` no longer raises
+  ``ZeroDivisionError`` for scalar ``gcr=0``. (:issue:`3008`, :pull:`3009`)
 * :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
@@ -103,6 +105,10 @@ Documentation
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
+* Document that :py:class:`~pvlib.pvsystem.Array` and
+  :py:class:`~pvlib.pvsystem.PVSystem` infer ``temperature_model_parameters``
+  when they are not provided, and which parameters each combination of
+  ``racking_model`` and ``module_type`` gives. (:issue:`1942`, :issue:`1859`)
 
 * Document in :py:func:`pvlib.iotools.read_epw` that the
   timestamp index corresponds to the start of the hour,
@@ -158,4 +164,5 @@ Contributors
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
+* :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`

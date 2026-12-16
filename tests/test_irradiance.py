@@ -1169,6 +1169,40 @@ def test_gti_dirint_data_error():
             surface_azimuth)
 
 
+def test_gti_dirint_gte_90_uses_kt_prime_gte_90():
+    # For AOI >= 90, _gti_dirint_gte_90 must pass kt_prime_gte_90 (the morning/
+    # afternoon mean for 65 < AOI < 80) to _dirint_from_dni_ktprime rather than
+    # the unphysical kt_prime left over from the AOI < 90 iteration.
+    times = pd.DatetimeIndex(
+        ['2023-06-21T06:00Z', '2023-06-21T07:30Z', '2023-06-21T12:00Z'])
+    poa_global = pd.Series([50.0, 260.0, 950.0], index=times)
+    aoi = pd.Series([90.4, 72.0, 16.5], index=times)
+    zenith = pd.Series([75.5, 60.0, 16.5], index=times)
+    azimuth = pd.Series([70.0, 85.0, 180.0], index=times)
+    surface_tilt = 40
+    surface_azimuth = 180
+
+    out = irradiance.gti_dirint(
+        poa_global, aoi, zenith, azimuth, times, surface_tilt, surface_azimuth)
+
+    # Recompute the expected AOI >= 90 DNI using kt_prime_gte_90 for both
+    # DISC and DIRINT (Marion 2015 Section 2.2).
+    _, _, _, kt_prime = irradiance._gti_dirint_lt_90(
+        poa_global, aoi, aoi < 90, zenith, azimuth, times,
+        surface_tilt, surface_azimuth)
+    kt_prime_gte_90 = irradiance._gti_dirint_gte_90_kt_prime(
+        aoi, zenith, azimuth, times, kt_prime)
+    I0 = irradiance.get_extra_radiation(times, 1370, 'spencer')
+    am = irradiance.atmosphere.get_relative_airmass(zenith, model='kasten1966')
+    am = irradiance.atmosphere.get_absolute_airmass(am, 101325.)
+    kt = kt_prime_gte_90 * irradiance._kt_kt_prime_factor(am)
+    disc_dni = np.maximum(irradiance._disc_kn(kt, am)[0] * I0, 0)
+    expected_dni = irradiance._dirint_from_dni_ktprime(
+        disc_dni, kt_prime_gte_90, zenith, False, None)
+
+    assert_allclose(out['dni'].iloc[0], expected_dni.iloc[0])
+
+
 def test_erbs():
     index = pd.DatetimeIndex(['20190101']*3 + ['20190620'])
     ghi = pd.Series([0, 50, 1000, 1000], index=index)

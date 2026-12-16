@@ -58,6 +58,9 @@ Bug fixes
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 * :py:func:`pvlib.shading.masking_angle_passias` no longer raises
   ``ZeroDivisionError`` for scalar ``gcr=0``. (:issue:`3008`, :pull:`3009`)
+* :py:func:`pvlib.iotools.read_solrad` no longer drops the last character of
+  each data line, which truncated values in the last column (e.g.
+  ``std_uvb`` read 0.066 as 0.06). (:issue:`3023`)
 * :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.

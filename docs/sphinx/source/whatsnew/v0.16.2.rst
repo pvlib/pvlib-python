@@ -70,7 +70,7 @@ Documentation
   comply with the style guide. (:issue:`2519`)
 * :py:class:`~pvlib.modelchain.ModelChain` now documents how
   ``spectral_model='first_solar'`` gets its coefficients and
-  required inputs. (:issue:`2259`)
+  required inputs. (:issue:`2259`, :pull:`3003`)
 
 
 Testing

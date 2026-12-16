@@ -485,6 +485,9 @@ def bishop88_v_from_i(current, photocurrent, saturation_current,
     # start iteration slightly less than NsVbi when voc_est > NsVbi, to avoid
     # the asymptote at NsVbi
     xp = np.where(voc_est < NsVbi, voc_est, 0.9999*NsVbi)
+    # with resistance_shunt=np.inf, voc_est is exactly the diode voltage at
+    # zero current, so pad the bracket to keep rounding from excluding it
+    voc_bound = voc_est * (1 + 1e-9)
 
     def fi(x, i, *a):
         # calculate current residual given diode voltage "x"
@@ -503,7 +506,8 @@ def bishop88_v_from_i(current, photocurrent, saturation_current,
                           **method_kwargs)
 
         vd_from_brent_vectorized = np.vectorize(vd_from_brent)
-        vd = vd_from_brent_vectorized(xp, current, *args)
+        vd = vd_from_brent_vectorized(
+            np.where(voc_bound < NsVbi, voc_bound, xp), current, *args)
     elif method == 'newton':
         x0, (current, *args), method_kwargs = \
             _prepare_newton_inputs(xp, (current, *args), method_kwargs)
@@ -523,7 +527,7 @@ def bishop88_v_from_i(current, photocurrent, saturation_current,
 
         shape = _shape_of_max_size(current, voc_est)
         vlo = np.zeros(shape)
-        vhi = np.full(shape, voc_est)
+        vhi = np.full(shape, voc_bound)
         bounds = (vlo, vhi)
         kwargs_trimmed = method_kwargs.copy()
         kwargs_trimmed.pop("full_output", None)  # not valid for find_root

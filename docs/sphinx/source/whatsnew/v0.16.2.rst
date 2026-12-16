@@ -30,6 +30,9 @@ Bug fixes
 * Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
   uses. Its docstring named the GridData endpoint; should be StnData.
   (:pull:`2950`)
+* :py:func:`pvlib.inverter.sandia` now returns a 0-d array when ``v_dc``
+  and ``p_dc`` are 0-d arrays. Previously it returned a float.
+  (:pull:`2976`)
 * :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
   ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
   DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
@@ -45,6 +48,12 @@ Bug fixes
   :py:func:`pvlib.pvsystem.singlediode`, :py:func:`~pvlib.pvsystem.i_from_v`
   and :py:func:`~pvlib.pvsystem.v_from_i` with ``method='brentq'``.
   (:issue:`2997`, :pull:`2999`)
+* Where ``temp_dew`` is NaN, :py:func:`pvlib.irradiance.dirint` and
+  :py:func:`pvlib.irradiance.gti_dirint` now use the coefficients for no
+  dew point. Previously they returned NaN. (:issue:`2900`, :pull:`2987`)
+* :py:func:`pvlib.irradiance.dirindex` now returns 0 when GHI and clear-sky GHI
+  are 0, e.g. at night.
+  Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 * :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
@@ -95,6 +104,12 @@ Documentation
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
   comply with the style guide. (:issue:`2519`)
 
+* Document in :py:func:`pvlib.iotools.read_epw` that the
+  timestamp index corresponds to the start of the hour,
+  whereas the timestamps in the original file format use
+  the end of the hour.
+  (:issue:`1156`, :pull:`2894`)
+
 
 Testing
 ~~~~~~~
@@ -135,6 +150,7 @@ Contributors
 * :ghuser:`xiajiahang`
 * :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Christoph Deil (:ghuser:`cdeil`)
 * Lorenzo Riches (:ghuser:`lorenzo-solcast`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)

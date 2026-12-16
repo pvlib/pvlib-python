@@ -69,6 +69,10 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
+* Add the Villalva single-diode model operating-condition function
+  :py:func:`pvlib.pvsystem.calcparams_villalva` and the corresponding
+  parameter extraction method :py:func:`pvlib.ivtools.sdm.fit_villalva`.
+  (:issue:`2754`, :pull:`2878`)
 * Update the Solcast iotools functions (:py:func:`~pvlib.iotools.get_solcast_tmy`,
   :py:func:`~pvlib.iotools.get_solcast_historic`,
   :py:func:`~pvlib.iotools.get_solcast_forecast` and
@@ -101,6 +105,11 @@ Documentation
 * Note deprecation of ``king`` model in :py:func:`~pvlib.irradiance.get_total_irradiance`
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
+* Add a gallery example demonstrating Villalva single-diode model
+  parameter extraction from datasheet values, and use of the
+  Villalva SDM to calculate IV curves at different
+  irradiance and temperature conditions. (:pull:`2878`)
+
 * Use ``array-like`` for the parameter types in
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
@@ -151,6 +160,7 @@ Contributors
 * Mohammad Kazemi (:ghuser:`mokazemi`)
 * Rajiv Daxini (:ghuser:`rdaxini`)
 * jason-writer (:ghuser:`jason-writer`)
+* João Frederico S. De Paula (:ghuser:`JFrederico2022`)
 * :ghuser:`mmporong`
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`

@@ -62,6 +62,9 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
+* :py:attr:`pvlib.modelchain.ModelChain.ac_model` now requires an exact match
+  for ``'adr'`` instead of accepting substrings such as ``'a'`` or ``''``,
+  raising ``ValueError`` for invalid strings. (:issue:`3030`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -176,3 +179,4 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
+* :ghuser:`musaaak`

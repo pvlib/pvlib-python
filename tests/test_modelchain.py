@@ -1423,12 +1423,26 @@ def test_ac_model_user_func(pvwatts_dc_pvwatts_ac_system, location, weather,
     assert not mc.results.ac.empty
 
 
-def test_ac_model_not_a_model(pvwatts_dc_pvwatts_ac_system, location, weather):
+@pytest.mark.parametrize('ac_model', [
+    'not_a_model', 'a', 'd', 'r', 'ad', 'dr', '',
+])
+def test_ac_model_not_a_model(pvwatts_dc_pvwatts_ac_system, location,
+                              ac_model):
     exc_text = 'not a valid AC power model'
     with pytest.raises(ValueError, match=exc_text):
         ModelChain(pvwatts_dc_pvwatts_ac_system, location,
-                   ac_model='not_a_model', aoi_model='no_loss',
+                   ac_model=ac_model, aoi_model='no_loss',
                    spectral_model='no_loss')
+    mc = ModelChain.with_pvwatts(pvwatts_dc_pvwatts_ac_system, location)
+    with pytest.raises(ValueError, match=exc_text):
+        mc.ac_model = ac_model
+
+
+def test_ac_model_adr(cec_dc_adr_ac_system, location):
+    mc = ModelChain(cec_dc_adr_ac_system, location,
+                    ac_model='adr', aoi_model='no_loss',
+                    spectral_model='no_loss')
+    assert mc.ac_model == mc.adr_inverter
 
 
 @pytest.mark.parametrize('ac_model,num_arrays', [

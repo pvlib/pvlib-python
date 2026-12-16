@@ -97,6 +97,14 @@ def test_masking_angle_passias_scalar(surface_tilt, average_masking_angle):
         assert np.isclose(masking_angle_actual, angle)
 
 
+def test_masking_angle_passias_zero_gcr(surface_tilt):
+    # gcr=0 means no row in front, so nothing is masked; a Python scalar must
+    # behave like the numpy path rather than raising ZeroDivisionError
+    assert_allclose(shading.masking_angle_passias(surface_tilt, 0), 0)
+    for tilt in surface_tilt:
+        assert np.isclose(shading.masking_angle_passias(tilt, 0), 0)
+
+
 def test_masking_angle_passias_nan():
     # NaN tilt gives NaN, zero tilt still gives zero
     result = shading.masking_angle_passias(np.array([np.nan, 0.]), 0.5)

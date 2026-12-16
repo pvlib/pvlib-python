@@ -43,8 +43,7 @@ Bug fixes
   :py:func:`pvlib.irradiance.gti_dirint` now use the coefficients for no
   dew point. Previously they returned NaN. (:issue:`2900`, :pull:`2987`)
 * :py:func:`pvlib.irradiance.dirindex` now returns 0 when GHI and clear-sky GHI
-  are 0, e.g. at night.
-  Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
+  are 0, e.g. at night. Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
 * :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
   for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
 * :py:func:`pvlib.shading.masking_angle_passias` no longer raises
@@ -85,7 +84,7 @@ Documentation
   outputs ``elevation`` and ``apparent_elevation`` in the wrong order.
   (:issue:`2886`, :pull:`2887`)
 * Link the :py:mod:`pvlib.iotools` module from the FAQ entry on irradiance
-  data. (:issue:`1983`)
+  data. (:issue:`1983`, :pull:`2925`)
 * Clarify that :py:func:`pvlib.ivtools.sdm.fit_pvsyst_sandia` and
   :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia` require multiple IV curves.
   (:issue:`1715`, :pull:`2883`)
@@ -93,14 +92,14 @@ Documentation
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
 * Use ``array-like`` for the parameter types in
-  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
+  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`, :pull:`2975`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
-  comply with the style guide. (:issue:`2519`)
+  comply with the style guide. (:issue:`2519`, :pull:`2964`)
 * Document that :py:class:`~pvlib.pvsystem.Array` and
   :py:class:`~pvlib.pvsystem.PVSystem` infer ``temperature_model_parameters``
   when they are not provided, and which parameters each combination of
-  ``racking_model`` and ``module_type`` gives. (:issue:`1942`, :issue:`1859`)
-
+  ``racking_model`` and ``module_type`` gives.
+  (:issue:`1942`, :issue:`1859`, :pull:`2990`)
 * Document in :py:func:`pvlib.iotools.read_epw` that the
   timestamp index corresponds to the start of the hour,
   whereas the timestamps in the original file format use
@@ -111,10 +110,10 @@ Documentation
 Testing
 ~~~~~~~
 * Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
-  (:issue:`1392`)
+  (:issue:`1392`, :pull:`2975`)
 * Update the expected values in the test of
   :py:func:`pvlib.ivtools.sdm.fit_cec_sam` for nrel-pysam 8.0.0.
-  (:issue:`2992`)
+  (:issue:`2992`, :pull:`2975`)
 
 
 Benchmarking

@@ -61,13 +61,29 @@ def test_sandia_float(cec_inverter_parameters):
     idcs = 5.5
     pdcs = idcs * vdcs
     pacs = inverter.sandia(vdcs, pdcs, cec_inverter_parameters)
+    assert isinstance(pacs, float)
     assert_allclose(pacs, 132.004278, 1e-5)
     # test at low power condition
     vdcs = 25.
     idcs = 0
     pdcs = idcs * vdcs
     pacs = inverter.sandia(vdcs, pdcs, cec_inverter_parameters)
+    assert isinstance(pacs, float)
     assert_allclose(pacs, -1. * cec_inverter_parameters['Pnt'], 1e-5)
+
+
+@pytest.mark.parametrize('v_dc, p_dc', [
+    (40., 137.5), (40., 0.),
+    (np.array(40.), np.array(137.5)), (np.array(40.), np.array(0.)),
+    (np.array([40., 40.]), np.array([137.5, 0.])),
+    (pd.Series([40., 40.]), pd.Series([137.5, 0.])),
+])
+def test_sandia_input_type(cec_inverter_parameters, v_dc, p_dc):
+    # the output has the same type and shape as v_dc and p_dc (floats, 0-d
+    # arrays, arrays, Series), with p_dc above and below Pso
+    pacs = inverter.sandia(v_dc, p_dc, cec_inverter_parameters)
+    assert isinstance(pacs, type(p_dc))
+    assert np.shape(pacs) == np.shape(p_dc)
 
 
 def test_sandia_Pnt_micro():

@@ -11,7 +11,7 @@ def test_fit_villalva_roundtrip():
     # The key points were generated with pvlib.pvsystem.singlediode
     # from the Canadian Solar CS5P-220M SDM parameters used in the
     # gallery validation example.
-    params, _ = fit_villalva(
+    params = fit_villalva(
         v_mp=46.90263243704791,
         i_mp=4.6898061801383335,
         v_oc=59.40065126750111,

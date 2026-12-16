@@ -135,9 +135,6 @@ def fit_villalva(
         contains ``I_L_ref``, ``I_o_ref``, ``R_s``, ``R_sh_ref``, ``a_ref``,
         ``alpha_sc``, ``beta_voc``, ``i_sc_ref``, ``v_oc_ref``,
         ``irrad_ref``, and ``temp_ref``.
-    history : pandas.DataFrame
-        Full fitting history for all valid values of ``R_s`` evaluated by the
-        algorithm.
 
     Raises
     ------
@@ -295,4 +292,4 @@ def fit_villalva(
         "temp_ref": temp_ref,
     }
 
-    return params, history
+    return params

@@ -65,16 +65,16 @@ def read_surfrad(filename, map_variables=True):
     -----
     Metadata dictionary includes the following fields:
 
-    ===============  ======  ===============
+    ===============  ======  ==============================
     Key              Format  Description
-    ===============  ======  ===============
+    ===============  ======  ==============================
     station          String  site name
     latitude         Float   site latitude
-    longitude        Float   site longitude
+    longitude        Float   site longitude, degrees east
     elevation        Int     site elevation
     surfrad_version  Int     surfrad version
     tz               String  Timezone (UTC)
-    ===============  ======  ===============
+    ===============  ======  ==============================
 
     Dataframe includes the following fields:
 
@@ -144,7 +144,9 @@ def read_surfrad(filename, map_variables=True):
     metadata = {}
     metadata['name'] = station.strip()
     metadata['latitude'] = float(metadata_list[0])
-    metadata['longitude'] = float(metadata_list[1])
+    # SURFRAD headers record longitude in degrees west. pvlib uses
+    # degrees east, so a site west of Greenwich is negative.
+    metadata['longitude'] = -float(metadata_list[1])
     metadata['elevation'] = float(metadata_list[2])
     metadata['surfrad_version'] = int(metadata_list[-1])
     metadata['tz'] = 'UTC'

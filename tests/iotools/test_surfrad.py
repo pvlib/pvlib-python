@@ -72,7 +72,7 @@ def test_format_index():
 def test_read_surfrad_metadata():
     expected = {'name': 'Alamosa',
                 'latitude': 37.70,
-                'longitude': 105.92,
+                'longitude': -105.92,
                 'elevation': 2317,
                 'surfrad_version': 1,
                 'tz': 'UTC'}

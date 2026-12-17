@@ -138,7 +138,7 @@ Testing
   :py:func:`~pvlib.singlediode.bishop88_mpp` for an unknown ``method``, by
   :py:func:`pvlib.solarposition.spa_python` for an invalid ``how``, and by
   :py:func:`pvlib.solarposition.sun_rise_set_transit_spa` for times without
-  a time zone.
+  a time zone. (:pull:`3038`)
 
 
 Benchmarking

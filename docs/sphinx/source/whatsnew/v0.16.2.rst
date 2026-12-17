@@ -14,6 +14,8 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.scaling.wvm` no longer ignores ``dt`` when ``clearsky_index``
+  is a Series. (:issue:`3025`)
 * :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
   when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
   for NaN ``apparent_zenith``. (:pull:`2978`)
@@ -177,3 +179,4 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
+* :ghuser:`shrestha-droid`

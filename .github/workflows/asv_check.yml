@@ -20,9 +20,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Python
-        uses: actions/setup-python@v7
+      - name: Install Python and conda
+        uses: conda-incubator/setup-miniconda@v3
         with:
+          miniforge-version: latest
           python-version: '3.12'
 
       - name: Install asv

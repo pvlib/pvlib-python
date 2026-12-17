@@ -30,9 +30,6 @@ MADISON_WIDTHS = [4, 3] + 4*[2] + [6, 6] + 8*[7, 1] + 7*[9]
 # add 1 to make fields contiguous (required by pandas.read_fwf)
 WIDTHS = [w + 1 for w in WIDTHS]
 MADISON_WIDTHS = [w + 1 for w in MADISON_WIDTHS]
-# no space after last column
-WIDTHS[-1] -= 1
-MADISON_WIDTHS[-1] -= 1
 
 DTYPES = [
     'int64', 'int64', 'int64', 'int64', 'int64', 'int64', 'float64',

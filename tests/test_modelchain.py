@@ -1423,6 +1423,18 @@ def test_ac_model_user_func(pvwatts_dc_pvwatts_ac_system, location, weather,
     assert not mc.results.ac.empty
 
 
+@pytest.mark.parametrize("name", ["a", "d", "r", "ad", "dr", ""])
+def test_ac_model_rejects_part_of_adr(name):
+    system = PVSystem(
+        module_parameters=dict(pdc0=320, gamma_pdc=-0.004),
+        inverter_parameters=dict(pdc0=300),
+        temperature_model_parameters=dict(a=-3.47, b=-0.0594, deltaT=3),
+    )
+    mc = ModelChain.with_pvwatts(system, Location(32, -111))
+    with pytest.raises(ValueError, match='is not a valid AC power model'):
+        mc.ac_model = name
+
+
 def test_ac_model_not_a_model(pvwatts_dc_pvwatts_ac_system, location, weather):
     exc_text = 'not a valid AC power model'
     with pytest.raises(ValueError, match=exc_text):

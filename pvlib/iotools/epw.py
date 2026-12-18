@@ -163,17 +163,17 @@ def read_epw(filename, coerce_year=None):
     | dhi                           | Amount of diffuse horizontal radiation  |
     |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
-    | global_hor_illum              | Avg. total horizontal illuminance |
-    |                               | lx                           |
+    | global_hor_illum              | Avg. total horizontal illuminance       |
+    |                               | lx                                      |
     +-------------------------------+-----------------------------------------+
-    | direct_normal_illum           | Avg. direct normal illuminance   |
-    |                               | lx                           |
+    | direct_normal_illum           | Avg. direct normal illuminance          |
+    |                               | lx                                      |
     +-------------------------------+-----------------------------------------+
     | diffuse_horizontal_illum      | Avg. horizontal diffuse illuminance     |
-    |                               |  lx                           |
+    |                               |  lx                                     |
     +-------------------------------+-----------------------------------------+
     | zenith_luminance              | Avg. luminance at the sky's zenith      |
-    |                               | cd/m^2                       |
+    |                               | cd/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | wind_direction                | Wind direction at time indicated,       |
     |                               | degrees from north (360 = north; 0 =    |

@@ -99,6 +99,7 @@ Meteonorm
    iotools.get_meteonorm_forecast_basic
    iotools.get_meteonorm_forecast_precision
    iotools.get_meteonorm_observation_training
+   iotools.get_meteonorm_observation_historical
    iotools.get_meteonorm_observation_realtime
    iotools.get_meteonorm_tmy
 

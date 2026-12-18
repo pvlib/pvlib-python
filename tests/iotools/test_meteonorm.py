@@ -62,6 +62,15 @@ def expected_meteonorm_index():
 
 
 @pytest.fixture
+def expected_meteonorm_index_historical():
+    expected_meteonorm_index = \
+        pd.date_range('2010-01-01', '2010-12-31 23:59', freq='1h', tz='UTC') \
+        + pd.Timedelta(minutes=30)
+    expected_meteonorm_index.freq = None
+    return expected_meteonorm_index
+
+
+@pytest.fixture
 def expected_columns_all():
     columns = [
         'diffuse_horizontal_irradiance',
@@ -85,6 +94,33 @@ def expected_columns_all():
         'temperature',
     ]
     return columns
+
+
+@pytest.mark.remote_data
+@pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
+def test_get_meteonorm_historical(
+        demo_api_key, demo_url, expected_meta,
+        expected_meteonorm_index_historical):
+    # 2010 is only available from the historical endpoint, not training
+    data, meta = pvlib.iotools.get_meteonorm_observation_historical(
+        latitude=50, longitude=10,
+        start='2010-01-01', end='2010-12-31 23:59',
+        api_key=demo_api_key,
+        parameters=['ghi', 'global_horizontal_irradiance_with_shading'],
+        time_step='1h',
+        url=demo_url)
+
+    assert meta.items() >= expected_meta.items()  # check stable subset
+    for key in ['version', 'commit']:
+        assert key in meta  # value changes, so only check presence
+    pd.testing.assert_index_equal(
+        data.index, expected_meteonorm_index_historical)
+    # don't pin values: meteonorm may update the dataset without it being a
+    # breaking change.  check parsing instead.
+    assert list(data.columns) == \
+        ['ghi', 'global_horizontal_irradiance_with_shading']
+    assert data.dtypes.map(pd.api.types.is_numeric_dtype).all()
+    assert (data.isna().mean() <= 0.2).all()  # meteonorm guarantees <=20% NaN
 
 
 @pytest.mark.remote_data

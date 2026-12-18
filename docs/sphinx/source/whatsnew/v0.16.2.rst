@@ -51,9 +51,8 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
-* :py:func:`pvlib.irradiance.gti_dirint` no longer uses the wrong clearness
-  index in the DIRINT coefficient lookup where the angle of incidence is 90
-  degrees or more. (:issue:`3026`)
+* Correct an error in :py:func:`pvlib.irradiance.gti_dirint` that affects times when
+  the angle of incidence is 90 degrees or more. (:issue:`3026`, :pull:`3028`)
 
 Enhancements
 ~~~~~~~~~~~~

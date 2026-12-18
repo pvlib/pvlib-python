@@ -337,6 +337,10 @@ def test_pvgis_hourly_irradiance():
         start='2020-01-01 00:10', periods=8784, freq='h', tz="UTC")
     expected_index.name = "time"
     pd.testing.assert_index_equal(data.index, expected_index)
+    # Test calculation of DNI from beam horizontal irradiance (BHI)
+    dni_expected = (data["bhi"] /
+                    np.cos(np.deg2rad(90 - data["solar_elevation"]))).round(2)
+    pd.testing.assert_series_equal(data["dni"], dni_expected, check_names=False)
 
 
 def test_read_pvgis_hourly_empty_file():

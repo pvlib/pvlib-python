@@ -7,7 +7,6 @@ v0.16.2 (Anticipated December, 2026)
 Breaking Changes
 ~~~~~~~~~~~~~~~~
 
-
 Deprecations
 ~~~~~~~~~~~~
 
@@ -83,6 +82,12 @@ Enhancements
   (:issue:`2928`, :pull:`2931`)
 * Support PySAM on Python 3.14 via the ``nlr-pysam`` package.
   (:pull:`2872`)
+
+* Pass ``offset`` directly to ``_calculate_simple_day_angle`` in
+  :py:func:`pvlib.solarposition.equation_of_time_pvcdrom` and
+  :py:func:`pvlib.solarposition.declination_cooper69` instead of
+  adding or subtracting equivalent multiples of 2*pi/365 afterwards.
+  (:issue:`2902`, :pull:`2911`)
 
 Documentation
 ~~~~~~~~~~~~~

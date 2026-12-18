@@ -97,7 +97,7 @@ def expected_columns_all():
 
 
 @pytest.mark.remote_data
-@pytest.mark.flaky(reruns=1, reruns_delay=RERUNS_DELAY)
+@pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
 def test_get_meteonorm_historical(
         demo_api_key, demo_url, expected_meta,
         expected_meteonorm_index_historical):

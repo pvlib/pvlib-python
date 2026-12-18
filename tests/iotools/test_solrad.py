@@ -5,12 +5,8 @@ from numpy import nan
 import pytest
 
 from pvlib.iotools import solrad
-from tests.conftest import (
-    TESTS_DATA_DIR,
-    assert_frame_equal,
-    RERUNS,
-    RERUNS_DELAY,
-)
+from tests.conftest import TESTS_DATA_DIR, RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal
 
 
 testfile = TESTS_DATA_DIR / 'abq19056.dat'

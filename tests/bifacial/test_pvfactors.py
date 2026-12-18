@@ -1,7 +1,8 @@
 import pandas as pd
 from datetime import datetime
 from pvlib.bifacial.pvfactors import pvfactors_timeseries
-from tests.conftest import requires_pvfactors, assert_series_equal
+from tests.conftest import requires_pvfactors
+from pandas.testing import assert_series_equal
 import pytest
 
 

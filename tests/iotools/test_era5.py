@@ -8,12 +8,8 @@ import pytest
 import pvlib
 import requests
 import os
-from tests.conftest import (
-    RERUNS,
-    RERUNS_DELAY,
-    assert_index_equal,
-    requires_ecmwf_credentials,
-)
+from tests.conftest import RERUNS, RERUNS_DELAY, requires_ecmwf_credentials
+from pandas.testing import assert_index_equal
 
 
 @pytest.fixture

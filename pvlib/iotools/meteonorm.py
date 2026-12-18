@@ -102,7 +102,7 @@ def get_meteonorm_forecast_basic(
     --------
     pvlib.iotools.get_meteonorm_forecast_precision,
     pvlib.iotools.get_meteonorm_observation_realtime,
-    pvlib.iotools.get_meteonorm_observation_training,
+    pvlib.iotools.get_meteonorm_observation_historical,
     pvlib.iotools.get_meteonorm_tmy
 
     References
@@ -192,7 +192,7 @@ def get_meteonorm_forecast_precision(
     --------
     pvlib.iotools.get_meteonorm_forecast_basic,
     pvlib.iotools.get_meteonorm_observation_realtime,
-    pvlib.iotools.get_meteonorm_observation_training,
+    pvlib.iotools.get_meteonorm_observation_historical,
     pvlib.iotools.get_meteonorm_tmy
 
     References
@@ -281,7 +281,7 @@ def get_meteonorm_observation_realtime(
     --------
     pvlib.iotools.get_meteonorm_forecast_basic,
     pvlib.iotools.get_meteonorm_forecast_precision,
-    pvlib.iotools.get_meteonorm_observation_training,
+    pvlib.iotools.get_meteonorm_observation_historical,
     pvlib.iotools.get_meteonorm_tmy
 
 
@@ -304,6 +304,105 @@ def get_meteonorm_observation_realtime(
     return data, meta
 
 
+def get_meteonorm_observation_historical(
+        latitude, longitude, start, end,
+        api_key, parameters="all", *,
+        surface_tilt=0, surface_azimuth=180,
+        time_step="15min", horizon="auto", interval_index=False,
+        map_variables=True, url=URL):
+    """
+    Retrieve historical observational data from Meteonorm.
+
+    The historical API endpoint supports data from 2005 until
+    7 days ago.
+
+    The Meteonorm data options are described in [1]_ and the API is described
+    in [2]_. A detailed list of API options can be found in [3]_.
+
+    Parameters
+    ----------
+    latitude : float
+        In decimal degrees, north is positive (ISO 19115).
+    longitude: float
+        In decimal degrees, east is positive (ISO 19115).
+    start : datetime like
+        First timestamp of the requested period. If a timezone is not
+        specified, UTC is assumed.
+    end : datetime like
+        Last timestamp of the requested period. If a timezone is not
+        specified, UTC is assumed.
+    api_key : str
+        Meteonorm API key.
+    parameters : list or 'all', default : 'all'
+        List of parameters to request or `'all'` to get all parameters.
+    surface_tilt : float, default : 0
+        Tilt angle from horizontal plane.
+    surface_azimuth : float, default : 180
+        Orientation (azimuth angle) of the (fixed) plane. Clockwise from north
+        (north=0, east=90, south=180, west=270).
+    time_step : {'1min', '15min', '1h'}, default : '15min'
+        Frequency of the time series.
+    horizon : str or list, default : 'auto'
+        Specification of the horizon line. Can be either 'flat', 'auto', or
+        a list of 360 integer horizon elevation angles.
+    interval_index : bool, default : False
+        Index is pd.DatetimeIndex when False, and pd.IntervalIndex when True.
+        This is an experimental feature which may be removed without warning.
+    map_variables : bool, default : True
+        When true, renames columns of the Dataframe to pvlib variable names
+        where applicable. See variable :const:`VARIABLE_MAP`.
+    url : str, optional
+        Base URL of the Meteonorm API. The default is
+        :const:`pvlib.iotools.meteonorm.URL`.
+
+    Raises
+    ------
+    requests.HTTPError
+        Raises an error when an incorrect request is made.
+
+    Returns
+    -------
+    data : pd.DataFrame
+        Time series data. The index corresponds to the middle of the
+        interval unless ``interval_index`` is set to True.
+    meta : dict
+        Metadata.
+
+    Examples
+    --------
+    >>> # Retrieve historical time series data
+    >>> df, meta = pvlib.iotools.get_meteonorm_observation_historical(  # doctest: +SKIP
+    ...     latitude=50, longitude=10,  # doctest: +SKIP
+    ...     start='2010-01-01', end='2015-01-01',  # doctest: +SKIP
+    ...     api_key='redacted')  # doctest: +SKIP
+
+    See Also
+    --------
+    pvlib.iotools.get_meteonorm_forecast_basic,
+    pvlib.iotools.get_meteonorm_forecast_precision,
+    pvlib.iotools.get_meteonorm_observation_training,
+    pvlib.iotools.get_meteonorm_observation_realtime,
+    pvlib.iotools.get_meteonorm_tmy
+
+    References
+    ----------
+    .. [1] `Meteonorm
+       <https://meteonorm.com/>`_
+    .. [2] `Meteonorm API
+       <https://docs.meteonorm.com/docs/getting-started>`_
+    .. [3] `Meteonorm API reference
+       <https://docs.meteonorm.com/api>`_
+    """  # noqa: E501
+    endpoint = "observation/historical"
+
+    data, meta = _get_meteonorm(
+        latitude, longitude, start, end,
+        api_key, parameters, surface_tilt, surface_azimuth,
+        time_step, horizon, interval_index, map_variables,
+        url, endpoint)
+    return data, meta
+
+
 def get_meteonorm_observation_training(
         latitude, longitude, start, end,
         api_key, parameters="all", *,
@@ -312,6 +411,9 @@ def get_meteonorm_observation_training(
         map_variables=True, url=URL):
     """
     Retrieve historical observational data from Meteonorm.
+
+    The training API endpoint supports data from the current year excluding
+    the last 7 days, plus the latest two full calendar years.
 
     The Meteonorm data options are described in [1]_ and the API is described
     in [2]_. A detailed list of API options can be found in [3]_.
@@ -485,7 +587,7 @@ def get_meteonorm_tmy(
     pvlib.iotools.get_meteonorm_forecast_basic,
     pvlib.iotools.get_meteonorm_forecast_precision,
     pvlib.iotools.get_meteonorm_observation_realtime,
-    pvlib.iotools.get_meteonorm_observation_training
+    pvlib.iotools.get_meteonorm_observation_historical
 
     References
     ----------

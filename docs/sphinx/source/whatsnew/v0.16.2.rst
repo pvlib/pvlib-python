@@ -83,6 +83,9 @@ Enhancements
   (:issue:`2928`, :pull:`2931`)
 * Support PySAM on Python 3.14 via the ``nlr-pysam`` package.
   (:pull:`2872`)
+* Add :py:func:`~pvlib.iotools.get_meteonorm_observation_historical` for
+  retrieving historical observational data from Meteonorm, available from
+  2005 onwards. (:pull:`xxxx`)
 
 Documentation
 ~~~~~~~~~~~~~

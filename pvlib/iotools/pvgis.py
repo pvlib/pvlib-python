@@ -165,7 +165,7 @@ def get_pvgis_hourly_irradiance(
     .. [4] `PVGIS horizon profile tool
        <https://ec.europa.eu/jrc/en/PVGIS/tools/horizon>`_
     """  # noqa: E501
-    data, meta = get_pvgis_hourly(
+    data, _ = get_pvgis_hourly(
         latitude=latitude, longitude=longitude,
         start=start, end=end,
         raddatabase=raddatabase, components=True,
@@ -185,6 +185,8 @@ def get_pvgis_hourly_irradiance(
     data['G(h)'] = data['Gb(h)'] + data['Gd(h)']
     data['Gb(n)'] = (data['Gb(h)'] / np.cos(np.deg2rad(90-data["H_sun"]))).clip(lower=0).round(2)  # noqa: E501
     data.loc[data['H_sun'] < 0, 'Gb(n)'] = 0
+
+    meta = {"latitude": latitude, "longitude": longitude}
 
     if map_variables:
         data = data.rename(columns=VARIABLE_MAP)

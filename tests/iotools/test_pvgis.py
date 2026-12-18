@@ -9,6 +9,7 @@ import pytest
 import requests
 from pvlib.iotools import get_pvgis_tmy, read_pvgis_tmy
 from pvlib.iotools import get_pvgis_hourly, read_pvgis_hourly
+from pvlib.iotools import get_pvgis_hourly_irradiance
 from pvlib.iotools import get_pvgis_horizon
 from tests.conftest import (
     TESTS_DATA_DIR,
@@ -277,6 +278,20 @@ def test_get_pvgis_hourly_bad_status_code(requests_mock):
         get_pvgis_hourly(latitude=45, longitude=8, **args_pv_json)
 
 
+def test_get_pvgis_hourly_irradiance_bad_status_code(requests_mock):
+    # Test if a HTTPError is raised if a bad request is returned
+    requests_mock.get(url_pv_json, status_code=400)
+    with pytest.raises(requests.HTTPError,
+                       json={'message': 'startyear: Incorrect value'}):
+        get_pvgis_hourly_irradiance(latitude=45, longitude=50, start=1900)
+    # Test if HTTPError is raised and error message is returned if avaiable
+    requests_mock.get(url_pv_json, status_code=400,
+                      json={'message': 'lon: Incorrect value'})
+    with pytest.raises(requests.HTTPError):
+        get_pvgis_hourly_irradiance(latitude=45, longitude=250)
+
+
+
 url_bad_outputformat = 'https://re.jrc.ec.europa.eu/api/seriescalc?lat=45&lon=8&outputformat=basic&angle=0&aspect=0&pvcalculation=0&pvtechchoice=crystSi&mountingplace=free&trackingtype=0&components=1&usehorizon=1&optimalangles=0&optimalinclination=0&loss=0'  # noqa: E501
 
 
@@ -305,6 +320,23 @@ def test_get_pvgis_hourly_additional_inputs(requests_mock):
         usehorizon=True, userhorizon=[10, 15, 20, 10], pvcalculation=True,
         peakpower=5, loss=2, trackingtype=0, components=True,
         optimalangles=True)
+
+
+@pytest.mark.remote_data
+@pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
+def test_pvgis_hourly_irradiance():
+    data, meta = get_pvgis_hourly_irradiance(
+        55.6814, 12.5758, start=2020, end=2020)
+    assert "ghi" in data.columns
+    assert "dhi" in data.columns
+    assert "dni" in data.columns
+    assert "bhi" in data.columns
+    assert np.isclose(meta["latitude"], 55.6814)
+    assert np.isclose(meta["longitude"], 12.5758)
+    expected_index = pd.date_range(
+        start='2020-01-01 00:10', periods=8784, freq='h', tz="UTC")
+    expected_index.name = "time"
+    pd.testing.assert_index_equal(data.index, expected_index)
 
 
 def test_read_pvgis_hourly_empty_file():

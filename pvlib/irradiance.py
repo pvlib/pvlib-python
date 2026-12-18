@@ -2682,8 +2682,8 @@ def _gti_dirint_gte_90(poa_global, aoi, solar_zenith, solar_azimuth,
     kt = kt_prime_gte_90 * _kt_kt_prime_factor(airmass)
     disc_dni = np.maximum(_disc_kn(kt, airmass)[0] * I0, 0)
 
-    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime, solar_zenith,
-                                          False, temp_dew)
+    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime_gte_90,
+                                          solar_zenith, False, temp_dew)
 
     dni_gte_90_proj = dni_gte_90 * tools.cosd(solar_zenith)
     cos_surface_tilt = tools.cosd(surface_tilt)

@@ -85,7 +85,7 @@ Enhancements
   (:pull:`2872`)
 * Add :py:func:`~pvlib.iotools.get_meteonorm_observation_historical` for
   retrieving historical observational data from Meteonorm, available from
-  2005 onwards. (:pull:`xxxx`)
+  2005 onwards. (:pull:`3042`)
 
 Documentation
 ~~~~~~~~~~~~~

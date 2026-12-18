@@ -339,7 +339,8 @@ def test_pvgis_hourly_irradiance():
     # Test calculation of DNI from beam horizontal irradiance (BHI)
     dni_expected = (data["bhi"] /
                     np.cos(np.deg2rad(90 - data["solar_elevation"]))).round(2)
-    pd.testing.assert_series_equal(data["dni"], dni_expected, check_names=False)
+    pd.testing.assert_series_equal(
+        data["dni"], dni_expected, check_names=False)
 
 
 def test_read_pvgis_hourly_empty_file():

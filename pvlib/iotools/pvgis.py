@@ -107,7 +107,7 @@ def get_pvgis_hourly_irradiance(
     Returns
     -------
     data : pandas.DataFrame
-        Time-series of hourly data, see Notes for fields
+        Time-series of hourly data, see Notes for the returned parameters
     metadata : dict
         Dictionary containing metadata
 

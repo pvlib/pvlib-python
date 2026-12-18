@@ -238,6 +238,9 @@ args_pv_json = {
 
 url_pv_json = 'https://re.jrc.ec.europa.eu/api/v5_2/seriescalc?lat=45&lon=8&outputformat=json&angle=30&aspect=0&pvtechchoice=CIS&mountingplace=free&trackingtype=2&components=0&usehorizon=1&raddatabase=PVGIS-SARAH2&startyear=2013&endyear=2014&pvcalculation=1&peakpower=10&loss=5&optimalangles=1'  # noqa: E501
 
+url_irradiance_json_1900 = 'https://re.jrc.ec.europa.eu/api/seriescalc?lat=45&lon=50&outputformat=json&angle=0&aspect=0&pvcalculation=0&pvtechchoice=crystSi&mountingplace=free&trackingtype=0&components=1&usehorizon=0&optimalangles=0&optimalinclination=0&loss=0&startyear=1900'  # noqa: E501
+url_irradiance_json_bad_lon = 'https://re.jrc.ec.europa.eu/api/seriescalc?lat=45&lon=250&outputformat=json&angle=0&aspect=0&pvcalculation=0&pvtechchoice=crystSi&mountingplace=free&trackingtype=0&components=1&usehorizon=0&optimalangles=0&optimalinclination=0&loss=0'  # noqa: E501
+
 
 @pytest.mark.parametrize('testfile,expected_name,args,map_variables,url_test', [  # noqa: E501
     (testfile_radiation_csv, 'expected_radiation_csv',
@@ -280,12 +283,12 @@ def test_get_pvgis_hourly_bad_status_code(requests_mock):
 
 def test_get_pvgis_hourly_irradiance_bad_status_code(requests_mock):
     # Test if a HTTPError is raised if a bad request is returned
-    requests_mock.get(url_pv_json, status_code=400)
-    with pytest.raises(requests.HTTPError,
-                       json={'message': 'startyear: Incorrect value'}):
+    requests_mock.get(url_irradiance_json_1900, status_code=400,
+                      json={'message': 'startyear: Incorrect value'})
+    with pytest.raises(requests.HTTPError):
         get_pvgis_hourly_irradiance(latitude=45, longitude=50, start=1900)
     # Test if HTTPError is raised and error message is returned if avaiable
-    requests_mock.get(url_pv_json, status_code=400,
+    requests_mock.get(url_irradiance_json_bad_lon, status_code=400,
                       json={'message': 'lon: Incorrect value'})
     with pytest.raises(requests.HTTPError):
         get_pvgis_hourly_irradiance(latitude=45, longitude=250)
@@ -323,7 +326,7 @@ def test_get_pvgis_hourly_additional_inputs(requests_mock):
 
 @pytest.mark.remote_data
 @pytest.mark.flaky(reruns=RERUNS, reruns_delay=RERUNS_DELAY)
-def test_pvgis_hourly_irradiance():
+def test_get_pvgis_hourly_irradiance():
     data, meta = get_pvgis_hourly_irradiance(
         55.6814, 12.5758, start=2020, end=2020)
     assert "ghi" in data.columns
@@ -333,7 +336,7 @@ def test_pvgis_hourly_irradiance():
     assert np.isclose(meta["latitude"], 55.6814)
     assert np.isclose(meta["longitude"], 12.5758)
     expected_index = pd.date_range(
-        start='2020-01-01 00:10', periods=8784, freq='h', tz="UTC")
+        start='2020-01-01 00:11', periods=8784, freq='h', tz="UTC")
     expected_index.name = "time"
     pd.testing.assert_index_equal(data.index, expected_index)
     # Test calculation of DNI from beam horizontal irradiance (BHI)

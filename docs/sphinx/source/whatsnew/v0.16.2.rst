@@ -138,7 +138,6 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
-
 * :ghuser:`anshurajbisoyi98-ctrl`
 * Adam R. Jensen (:ghuser:`AdamRJensen`)
 * Cliff Hansen (:ghuser:`cwhanse`)
@@ -162,3 +161,20 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
+* Rodrigo Amaro e Silva (:ghuser:`ramaroesilva`)
+* Echedey Luis (:ghuser:`echedey-ls`)
+* Will Holmgren (:ghuser:`wholmgren`)
+* Anton Driesse (:ghuser:`adriesse`)
+* Ioannis Sifnaios (:ghuser:`IoannisSifnaios`)
+* Mark Campanelli (:ghuser:`markcampanelli`)
+* Mark Mikofski (:ghuser:`mikofski`)
+* Karel De Brabandere (:ghuser:`kdebrab``)
+* :ghuser:`Rohit-Singh-01`
+* :ghuser:`MoxOmega88`
+* :ghuser:`jayhemnani9910`
+* :ghuser:`natecostello`
+* :ghuser:`anasnedos`
+* :ghuser:`jonasfd`
+* :ghuser:`ColmBhandal`
+* :ghuser:`ByungwoongYoo`
+* Kevin Anderson (:ghuser:`kandersolar`)

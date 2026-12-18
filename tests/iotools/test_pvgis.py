@@ -291,7 +291,6 @@ def test_get_pvgis_hourly_irradiance_bad_status_code(requests_mock):
         get_pvgis_hourly_irradiance(latitude=45, longitude=250)
 
 
-
 url_bad_outputformat = 'https://re.jrc.ec.europa.eu/api/seriescalc?lat=45&lon=8&outputformat=basic&angle=0&aspect=0&pvcalculation=0&pvtechchoice=crystSi&mountingplace=free&trackingtype=0&components=1&usehorizon=1&optimalangles=0&optimalinclination=0&loss=0'  # noqa: E501
 
 

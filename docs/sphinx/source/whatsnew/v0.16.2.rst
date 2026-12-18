@@ -168,7 +168,7 @@ Contributors
 * Ioannis Sifnaios (:ghuser:`IoannisSifnaios`)
 * Mark Campanelli (:ghuser:`markcampanelli`)
 * Mark Mikofski (:ghuser:`mikofski`)
-* Karel De Brabandere (:ghuser:`kdebrab``)
+* Karel De Brabandere (:ghuser:`kdebrab`)
 * :ghuser:`Rohit-Singh-01`
 * :ghuser:`MoxOmega88`
 * :ghuser:`jayhemnani9910`

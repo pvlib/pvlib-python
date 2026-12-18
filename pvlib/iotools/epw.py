@@ -205,15 +205,6 @@ def read_epw(filename, coerce_year=None):
        shifts the index one hour back, corresponding to the start of
        the hour (the first hour becomes 00:00).
 
-    .. warning:: In EPW files, radiation and illuminance are averages
-       over the hour; temperature, humidity, and pressure are
-       instantaneous values [1]_. However, the ``read_epw`` function
-       shifts the index one hour back, corresponding to the start of
-       the hour (the first hour becomes 00:00).
-
-       To convert to end-of-hour timestamps, add one hour to the index:
-       ``data.index = data.index + pd.Timedelta('1h')``.
-
 
     References
     ----------

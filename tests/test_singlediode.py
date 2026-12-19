@@ -761,6 +761,16 @@ def test_bishop88_init_cond(method):
     assert not bad_results.any()
 
 
+@pytest.mark.parametrize('func, args', [
+    (bishop88_i_from_v, (0,)),
+    (bishop88_v_from_i, (0,)),
+    (bishop88_mpp, ()),
+])
+def test_bishop88_unknown_method(func, args, bishop88_arguments):
+    with pytest.raises(NotImplementedError, match="isn't implemented"):
+        func(*args, **bishop88_arguments, method='not_a_method')
+
+
 def test_batzelis():
     params = {'photocurrent': 10, 'saturation_current': 1e-10,
               'resistance_series': 0.2, 'resistance_shunt': 3000,
@@ -810,14 +820,3 @@ def test_batzelis_night():
                    nNsVth=1.7)
     for k, v in out.items():
         assert v > 0, k  # ensure all outputs >0 (not nan, etc)
-
-
-@pytest.mark.parametrize('func, args', [
-    (bishop88_i_from_v, (0,)),
-    (bishop88_v_from_i, (0,)),
-    (bishop88_mpp, ()),
-])
-def test_bishop88_unknown_method(func, args, bishop88_arguments):
-    """An unknown ``method`` raises NotImplementedError."""
-    with pytest.raises(NotImplementedError, match="isn't implemented"):
-        func(*args, **bishop88_arguments, method='not_a_method')

@@ -139,6 +139,13 @@ def test_spa_python_numpy_physical_dst(expected_solpos, golden):
     assert_frame_equal(expected_solpos, ephem_data[expected_solpos.columns])
 
 
+def test_spa_python_invalid_how(golden):
+    times = pd.date_range('2003-10-17 12:00', periods=1, tz=golden.tz)
+    with pytest.raises(ValueError, match="how must be either"):
+        solarposition.spa_python(times, golden.latitude, golden.longitude,
+                                 how='invalid')
+
+
 @pytest.mark.parametrize('delta_t', [65.0, None, np.array([65, 65])])
 def test_sun_rise_set_transit_spa(expected_rise_set_spa, golden, delta_t):
     # solution from NLR SPA web calculator
@@ -181,22 +188,6 @@ def test_sun_rise_set_transit_spa(expected_rise_set_spa, golden, delta_t):
     assert_frame_equal(expected_rise_set_spa, result_rounded,
                        check_dtype=False  # ignore us/ns dtypes
                        )
-
-
-def test_spa_python_invalid_how(golden):
-    """``how`` other than 'numpy' or 'numba' raises ValueError."""
-    times = pd.date_range('2003-10-17 12:00', periods=1, tz=golden.tz)
-    with pytest.raises(ValueError, match="how must be either"):
-        solarposition.spa_python(times, golden.latitude, golden.longitude,
-                                 how='invalid')
-
-
-def test_sun_rise_set_transit_spa_naive_times(golden):
-    """Times without a time zone raise ValueError."""
-    times = pd.DatetimeIndex([datetime.datetime(2003, 10, 17)])
-    with pytest.raises(ValueError, match="times must be localized"):
-        solarposition.sun_rise_set_transit_spa(times, golden.latitude,
-                                               golden.longitude)
 
 
 def test_sun_rise_set_transit_spa_local_day():
@@ -250,6 +241,13 @@ def test_sun_rise_set_transit_spa_local_day():
     result = solarposition.sun_rise_set_transit_spa(times, -33.45, -70.66)
     for col in ['sunrise', 'sunset', 'transit']:
         assert (result[col].dt.date == datetime.date(2019, 9, 8)).all()
+
+
+def test_sun_rise_set_transit_spa_naive_times(golden):
+    times = pd.DatetimeIndex([datetime.datetime(2003, 10, 17)])
+    with pytest.raises(ValueError, match="times must be localized"):
+        solarposition.sun_rise_set_transit_spa(times, golden.latitude,
+                                               golden.longitude)
 
 
 @requires_ephem

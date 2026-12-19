@@ -61,6 +61,13 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
+* :py:meth:`pvlib.pvsystem.Array.get_iam_diffuse` now accepts
+  ``marion_model='schlick'``, which previously raised ``KeyError``. Keyword
+  arguments are now passed to the IAM model for every ``iam_model`` and
+  ``marion_model``, and take precedence over parameters found in
+  ``Array.module_parameters``; previously they were dropped for every model
+  except ``'sapm'``. An invalid ``marion_model`` now reports the valid names.
+  (:issue:`3014`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -155,6 +162,7 @@ Contributors
 ~~~~~~~~~~~~
 
 * :ghuser:`anshurajbisoyi98-ctrl`
+* Pavan Kumar (:ghuser:`UPavankumar`)
 * Adam R. Jensen (:ghuser:`AdamRJensen`)
 * Cliff Hansen (:ghuser:`cwhanse`)
 * Chen Yi (:ghuser:`chenyi6758-source`)

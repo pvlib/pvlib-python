@@ -61,6 +61,11 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
+* :py:meth:`pvlib.pvsystem.PVSystem.get_iam_diffuse` and
+  :py:meth:`pvlib.pvsystem.Array.get_iam_diffuse` no longer raise
+  ``KeyError`` for ``marion_model='schlick'``, and now pass ``kwargs``
+  through to the IAM model instead of silently ignoring them.
+  (:issue:`3014`, :pull:`3018`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -177,3 +182,4 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
+* :ghuser:`rajsingh1301`

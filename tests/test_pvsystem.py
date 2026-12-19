@@ -131,6 +131,38 @@ def test_PVSystem_get_iam_diffuse_marion(sapm_module_params, mocker):
     assert isinstance(iam, pd.DataFrame)
 
 
+@pytest.mark.parametrize('marion_model', ['ashrae', 'physical',
+                                          'martin_ruiz', 'schlick'])
+def test_PVSystem_get_iam_diffuse_marion_models(marion_model):
+    # GH 3014: 'schlick' raised KeyError
+    system = pvsystem.PVSystem(module_parameters={})
+    iam = system.get_iam_diffuse(30, iam_model='marion_diffuse',
+                                 marion_model=marion_model)
+    expected = _iam.marion_diffuse(marion_model, 30)
+    assert iam.keys() == expected.keys()
+    for key in expected:
+        assert_allclose(iam[key], expected[key])
+
+
+def test_PVSystem_get_iam_diffuse_marion_kwargs():
+    # GH 3014: kwargs were ignored, and should override module_parameters
+    system = pvsystem.PVSystem(module_parameters={'b': 0.05})
+    iam = system.get_iam_diffuse(30, iam_model='marion_diffuse',
+                                 marion_model='ashrae', b=0.2)
+    expected = _iam.marion_diffuse('ashrae', 30, b=0.2)
+    for key in expected:
+        assert_allclose(iam[key], expected[key])
+
+
+def test_PVSystem_get_iam_diffuse_martin_ruiz_kwargs():
+    system = pvsystem.PVSystem(module_parameters={'a_r': 0.16})
+    iam = system.get_iam_diffuse(30, iam_model='martin_ruiz_diffuse',
+                                 a_r=0.2)
+    expected = _iam.martin_ruiz_diffuse(30, a_r=0.2)
+    for key in expected:
+        assert_allclose(iam[key], expected[key])
+
+
 @pytest.mark.parametrize('iam_model', ['martin_ruiz_diffuse',
                                        'schlick_diffuse'])
 def test_PVSystem_get_iam_diffuse(iam_model, mocker):

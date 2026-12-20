@@ -120,10 +120,6 @@ Testing
 * Update the expected values in the test of
   :py:func:`pvlib.ivtools.sdm.fit_cec_sam` for nrel-pysam 8.0.0.
   (:issue:`2992`, :pull:`2995`)
-* Test the errors for an unknown ``method`` in the ``bishop88`` functions,
-  an invalid ``how`` in :py:func:`~pvlib.solarposition.spa_python` and
-  naive times in :py:func:`~pvlib.solarposition.sun_rise_set_transit_spa`.
-  (:issue:`3041`, :pull:`3044`)
 
 
 Requirements
@@ -165,7 +161,6 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
-* Poorav Rastogi (:ghuser:`Pooravop`)
 * Rodrigo Amaro e Silva (:ghuser:`ramaroesilva`)
 * Echedey Luis (:ghuser:`echedey-ls`)
 * Will Holmgren (:ghuser:`wholmgren`)

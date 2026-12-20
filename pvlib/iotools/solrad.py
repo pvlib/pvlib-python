@@ -30,9 +30,6 @@ MADISON_WIDTHS = [4, 3] + 4*[2] + [6, 6] + 8*[7, 1] + 7*[9]
 # add 1 to make fields contiguous (required by pandas.read_fwf)
 WIDTHS = [w + 1 for w in WIDTHS]
 MADISON_WIDTHS = [w + 1 for w in MADISON_WIDTHS]
-# no space after last column
-WIDTHS[-1] -= 1
-MADISON_WIDTHS[-1] -= 1
 
 DTYPES = [
     'int64', 'int64', 'int64', 'int64', 'int64', 'int64', 'float64',
@@ -62,7 +59,7 @@ def read_solrad(filename):
 
     Parameters
     ----------
-    filename: str
+    filename: path-like
         filepath or url to read for the fixed-width file.
 
     Returns
@@ -149,7 +146,7 @@ def get_solrad(station, start, end,
                url="https://gml.noaa.gov/aftp/data/radiation/solrad/"):
     """Request data from NOAA SOLRAD and read it into a Dataframe.
 
-    A list of stations and their descriptions can be found in [1]_,
+    A list of stations and their descriptions can be found in [1]_.
     The data files are described in [2]_.
 
     Data is returned for complete days, including ``start`` and ``end``.
@@ -190,7 +187,7 @@ def get_solrad(station, start, end,
     --------
     >>> # Retrieve one month of irradiance data from the ABQ SOLRAD station
     >>> data, metadata = pvlib.iotools.get_solrad(
-    >>>     station='abq', start="2020-01-01", end="2020-01-31")
+    ...     station='abq', start="2020-01-01", end="2020-01-31")
     """
     # Use pd.to_datetime so that strings (e.g. '2021-01-01') are accepted
     start = pd.to_datetime(start)
@@ -204,7 +201,7 @@ def get_solrad(station, start, end,
         for d in dates
     ]
 
-    dfs = []  # Initialize list of monthly dataframes
+    dfs = []  # Initialize list of daily dataframes
     for f in filenames:
         try:
             dfi, file_metadata = read_solrad(url + f)

@@ -96,15 +96,6 @@ def read_solrad(filename):
        Program. Bull. Amer. Meteor. Soc., 77, 2857-2864.
        :doi:`10.1175/1520-0477(1996)077<2857:TNISIS>2.0.CO;2`
     """
-    if 'msn' in str(filename):
-        names = MADISON_HEADERS
-        widths = MADISON_WIDTHS
-        dtypes = MADISON_DTYPES
-    else:
-        names = HEADERS
-        widths = WIDTHS
-        dtypes = DTYPES
-
     meta = {}
 
     if str(filename).startswith('ftp') or str(filename).startswith('http'):
@@ -126,9 +117,20 @@ def read_solrad(filename):
     meta['altitude'] = float(meta_line[2])
     meta['TZ'] = int(meta_line[3])
 
+    # Madison files have additional columns
+    if meta['station_name'].lower() == 'madison':
+        names = MADISON_HEADERS
+        widths = MADISON_WIDTHS
+        dtypes = MADISON_DTYPES
+    else:
+        names = HEADERS
+        widths = WIDTHS
+        dtypes = DTYPES
+
     # read in data
     data = pd.read_fwf(file_buffer, header=None, names=names,
-                       widths=widths, na_values=-9999.9, dtypes=dtypes)
+                       widths=widths, na_values=-9999.9,
+                       dtype=dict(zip(names, dtypes)))
 
     # set index
     # columns do not have leading 0s, so must zfill(2) to comply

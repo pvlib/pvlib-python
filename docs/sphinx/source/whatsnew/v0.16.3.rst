@@ -14,6 +14,11 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* Fix several bugs in :py:func:`pvlib.iotools.read_solrad`: the last
+  character of each data line is no longer dropped, the Madison file format
+  is now identified from the station name in the file header instead of
+  ``'msn'`` appearing anywhere in the file path, and the column data types
+  are now applied. (:issue:`3022`, :issue:`3023`, :pull:`3048`)
 
 
 Enhancements
@@ -42,4 +47,5 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
+* Adam R. Jensen (:ghuser:`AdamRJensen`)
 

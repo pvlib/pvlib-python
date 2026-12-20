@@ -14,7 +14,9 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
-
+* :py:func:`pvlib.iotools.get_era5` now applies its ``timeout`` to the whole
+  wait for the job to finish, so the status requests count towards it
+  instead of only the sleeps between them. (:issue:`3033`, :ghuser:`Mohith-Kumar28`)
 
 Enhancements
 ~~~~~~~~~~~~

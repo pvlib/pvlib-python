@@ -5,6 +5,7 @@ tests for pvlib/iotools/era5.py
 import pandas as pd
 import numpy as np
 import pytest
+from unittest.mock import Mock
 import pvlib
 import requests
 import os
@@ -122,6 +123,39 @@ def test_get_era5_timeout(params):
     match = 'Request timed out. Try increasing'
     with pytest.raises(requests.exceptions.Timeout, match=match):
         df, meta = pvlib.iotools.get_era5(**params, timeout=1)
+
+
+def test_get_era5_poll_timeout_includes_request_time(monkeypatch):
+    """The timeout bounds the whole wait for the job, not just the sleeps.
+
+    Status requests that take time count towards it, so the call cannot run
+    past the documented wait (GH #3033).
+    """
+    from pvlib.iotools import era5
+
+    clock = Mock()
+    clock.monotonic.return_value = 0.0
+
+    def advance(seconds):
+        clock.monotonic.return_value += seconds
+
+    def pending(*args, **kwargs):
+        advance(0.5)
+        return Mock(json=Mock(return_value={"status": "running"}))
+
+    clock.sleep.side_effect = advance
+    monkeypatch.setattr(era5, "time", clock)
+
+    job = Mock(ok=True, json=Mock(return_value={"jobID": "test"}))
+    monkeypatch.setattr(era5.requests, "post", Mock(return_value=job))
+    monkeypatch.setattr(era5.requests, "get", Mock(side_effect=pending))
+
+    with pytest.raises(requests.exceptions.Timeout,
+                       match='Request timed out. Try increasing'):
+        era5.get_era5(40, -80, "2024-01-01", "2024-01-01", ["temp_air"],
+                      "dummy", timeout=2)
+
+    assert clock.monotonic() <= 2.0
 
 
 def test__m_to_cm():

@@ -99,7 +99,8 @@ def get_era5(latitude, longitude, start, end, variables, api_key,
         :const:`VARIABLE_MAP` and :const:`UNITS`.
     timeout : int, default 60
         Number of seconds to wait for the requested data to become available
-        before timeout.
+        before timeout.  The wait includes the time spent on the status
+        requests.
     url : str, optional
         API endpoint URL.
 
@@ -170,12 +171,21 @@ def get_era5(latitude, longitude, start, end, variables, api_key,
 
     job_id = submission_response['jobID']
 
-    # Step 2: poll until the data request is ready
+    # Step 2: poll until the data request is ready.  The timeout bounds the
+    # whole wait, so the status requests themselves count towards it and each
+    # one is given only the time that is left.
     slug = "jobs/" + job_id
     poll_interval = 1
-    num_polls = 0
+    deadline = time.monotonic() + timeout
     while True:
-        response = requests.get(url + slug, headers=headers, timeout=timeout)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise requests.exceptions.Timeout(
+                'Request timed out. Try increasing the timeout parameter or '
+                'reducing the request size.'
+            )
+
+        response = requests.get(url + slug, headers=headers, timeout=remaining)
         poll_response = response.json()
         job_status = poll_response['status']
 
@@ -188,14 +198,7 @@ def get_era5(latitude, longitude, start, end, variables, api_key,
             )
             raise Exception(msg)
 
-        num_polls += 1
-        if num_polls * poll_interval > timeout:
-            raise requests.exceptions.Timeout(
-                'Request timed out. Try increasing the timeout parameter or '
-                'reducing the request size.'
-            )
-
-        time.sleep(1)
+        time.sleep(min(poll_interval, max(deadline - time.monotonic(), 0)))
 
     # Step 3: get the download link for our requested dataset
     slug = "jobs/" + job_id + "/results"

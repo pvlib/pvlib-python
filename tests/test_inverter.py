@@ -61,13 +61,29 @@ def test_sandia_float(cec_inverter_parameters):
     idcs = 5.5
     pdcs = idcs * vdcs
     pacs = inverter.sandia(vdcs, pdcs, cec_inverter_parameters)
+    assert isinstance(pacs, float)
     assert_allclose(pacs, 132.004278, 1e-5)
     # test at low power condition
     vdcs = 25.
     idcs = 0
     pdcs = idcs * vdcs
     pacs = inverter.sandia(vdcs, pdcs, cec_inverter_parameters)
+    assert isinstance(pacs, float)
     assert_allclose(pacs, -1. * cec_inverter_parameters['Pnt'], 1e-5)
+
+
+@pytest.mark.parametrize('v_dc, p_dc', [
+    (40., 137.5), (40., 0.),
+    (np.array(40.), np.array(137.5)), (np.array(40.), np.array(0.)),
+    (np.array([40., 40.]), np.array([137.5, 0.])),
+    (pd.Series([40., 40.]), pd.Series([137.5, 0.])),
+])
+def test_sandia_input_type(cec_inverter_parameters, v_dc, p_dc):
+    # the output has the same type and shape as v_dc and p_dc (floats, 0-d
+    # arrays, arrays, Series), with p_dc above and below Pso
+    pacs = inverter.sandia(v_dc, p_dc, cec_inverter_parameters)
+    assert isinstance(pacs, type(p_dc))
+    assert np.shape(pacs) == np.shape(p_dc)
 
 
 def test_sandia_Pnt_micro():
@@ -202,12 +218,15 @@ INVERTER_TEST_SIM = TESTS_DATA_DIR / 'inverter_fit_snl_sim.csv'
                           'Pso': 10., 'C0': 1e-6, 'C1': 1e-4, 'C2': 1e-2,
                           'C3': 1e-3, 'Pnt': 1.}),
 ])
-def test_fit_sandia(infilen, expected):
+@pytest.mark.parametrize('to_array', [False, True])
+def test_fit_sandia(infilen, expected, to_array):
     curves = pd.read_csv(infilen)
     dc_power = curves['ac_power'] / curves['efficiency']
-    result = inverter.fit_sandia(ac_power=curves['ac_power'],
-                                 dc_power=dc_power,
-                                 dc_voltage=curves['dc_voltage'],
-                                 dc_voltage_level=curves['dc_voltage_level'],
-                                 p_ac_0=expected['Paco'], p_nt=expected['Pnt'])
+    inputs = {'ac_power': curves['ac_power'], 'dc_power': dc_power,
+              'dc_voltage': curves['dc_voltage'],
+              'dc_voltage_level': curves['dc_voltage_level']}
+    if to_array:
+        inputs = {k: v.to_numpy() for k, v in inputs.items()}
+    result = inverter.fit_sandia(**inputs, p_ac_0=expected['Paco'],
+                                 p_nt=expected['Pnt'])
     assert expected == pytest.approx(result, rel=1e-3)

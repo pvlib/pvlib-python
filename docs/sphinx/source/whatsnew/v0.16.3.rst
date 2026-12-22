@@ -14,6 +14,13 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.solarposition.hour_angle` and
+  :py:func:`pvlib.solarposition.sun_rise_set_transit_geometric` no longer
+  return results one hour off for timestamps after a daylight saving time
+  change on the same day. The geometric sunrise, sunset and transit times
+  no longer raise for timezones where the change happens at midnight, and
+  :py:func:`~pvlib.solarposition.hour_angle` no longer raises for an
+  ambiguous local midnight. (:pull:`3000`)
 
 
 Enhancements
@@ -42,4 +49,5 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
+* Chetan Sahney (:ghuser:`Chetansahney`)
 

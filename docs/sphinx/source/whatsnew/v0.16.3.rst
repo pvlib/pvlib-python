@@ -22,6 +22,9 @@ Enhancements
 
 Documentation
 ~~~~~~~~~~~~~
+* Document how :py:class:`~pvlib.modelchain.ModelChain`
+  ``spectral_model='first_solar'`` gets its required inputs (coefficients
+  and precipitable water). (:issue:`2259`, :pull:`3003`)
 
 
 Testing
@@ -42,4 +45,5 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
+* Hunter Sandoval (:ghuser:`HunterSandoval`)
 

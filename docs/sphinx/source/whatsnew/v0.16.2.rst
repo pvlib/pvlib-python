@@ -1,16 +1,8 @@
 .. _whatsnew_0_16_2:
 
 
-v0.16.2 (Anticipated December, 2026)
-------------------------------------
-
-Breaking Changes
-~~~~~~~~~~~~~~~~
-
-
-Deprecations
-~~~~~~~~~~~~
-
+v0.16.2 (December 19, 2026)
+---------------------------
 
 Bug fixes
 ~~~~~~~~~
@@ -27,15 +19,37 @@ Bug fixes
 * :py:func:`pvlib.iam.schlick_diffuse` no longer returns ``inf`` and ``nan``
   for ``surface_tilt=180``, and is now accurate close to 0 and 180 degrees.
   (:issue:`2939`, :pull:`2942`)
-* Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
-  uses. Its docstring named the GridData endpoint; should be StnData.
-  (:pull:`2950`)
+* :py:func:`pvlib.inverter.sandia` now returns a 0-d array when ``v_dc``
+  and ``p_dc`` are 0-d arrays. Previously it returned a float.
+  (:pull:`2976`)
 * :py:class:`~pvlib.modelchain.ModelChain` now raises an informative
   ``ValueError`` when the ``'sandia'`` or ``'adr'`` AC model is used with a
   DC model that does not calculate ``v_mp`` (e.g. ``'pvwatts'``), instead of
   an unclear ``KeyError``. (:issue:`1761`, :pull:`2981`)
 * :py:func:`pvlib.shading.masking_angle_passias` returns NaN, instead of 0,
   for NaN ``surface_tilt``. (:pull:`2977`)
+* :py:func:`pvlib.singlediode.bishop88_i_from_v`,
+  :py:func:`~pvlib.singlediode.bishop88_v_from_i` and
+  :py:func:`~pvlib.singlediode.bishop88_mpp` with ``method='brentq'`` now return
+  NaN for NaN inputs.
+  The same applies to :py:func:`pvlib.pvsystem.max_power_point`, which uses
+  ``method='brentq'`` by default, and to
+  :py:func:`pvlib.pvsystem.singlediode`, :py:func:`~pvlib.pvsystem.i_from_v`
+  and :py:func:`~pvlib.pvsystem.v_from_i` with ``method='brentq'``.
+  (:issue:`2997`, :pull:`2999`)
+* Where ``temp_dew`` is NaN, :py:func:`pvlib.irradiance.dirint` and
+  :py:func:`pvlib.irradiance.gti_dirint` now use the coefficients for no
+  dew point. Previously they returned NaN. (:issue:`2900`, :pull:`2987`)
+* :py:func:`pvlib.irradiance.dirindex` now returns 0 when GHI and clear-sky GHI
+  are 0, e.g. at night. Previously it returned NaN. (:issue:`2900`, :pull:`2987`)
+* :py:func:`pvlib.irradiance.klucher` no longer raises ``ZeroDivisionError``
+  for scalar ``ghi=0`` input (e.g. nighttime). (:pull:`2979`)
+* :py:func:`pvlib.shading.masking_angle_passias` no longer raises
+  ``ZeroDivisionError`` for scalar ``gcr=0``. (:issue:`3008`, :pull:`3009`)
+* :py:func:`pvlib.iotools.get_surfrad` now passes its ``map_variables``
+  argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
+  column names were always renamed, so ``map_variables=False`` had no effect.
+  (:pull:`3005`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -43,6 +57,19 @@ Enhancements
 * Add ``dataset`` parameter to :py:func:`~pvlib.iotools.get_era5`
   allowing for choosing between ERA5 and ERA5-Land datasets.
   (:pull:`2780`)
+* Add the Villalva single-diode model operating-condition function
+  :py:func:`pvlib.pvsystem.calcparams_villalva` and the corresponding
+  parameter extraction method :py:func:`pvlib.ivtools.sdm.fit_villalva`.
+  (:issue:`2754`, :pull:`2878`)
+* Update the Solcast iotools functions (:py:func:`~pvlib.iotools.get_solcast_tmy`,
+  :py:func:`~pvlib.iotools.get_solcast_historic`,
+  :py:func:`~pvlib.iotools.get_solcast_forecast` and
+  :py:func:`~pvlib.iotools.get_solcast_live`) for compatibility with upcoming
+  Solcast API changes. Timestamps with ISO 8601 UTC offsets are now parsed,
+  returning a timezone-aware index, and the ``format`` parameter can be
+  overridden, e.g. ``format="json;version=3"`` to opt in to response
+  format version 3. (:issue:`2928`, :pull:`2931`)
+* Support PySAM on Python 3.14 via the ``nlr-pysam`` package. (:pull:`2872`)
 
 Documentation
 ~~~~~~~~~~~~~
@@ -57,17 +84,33 @@ Documentation
   outputs ``elevation`` and ``apparent_elevation`` in the wrong order.
   (:issue:`2886`, :pull:`2887`)
 * Link the :py:mod:`pvlib.iotools` module from the FAQ entry on irradiance
-  data. (:issue:`1983`)
+  data. (:issue:`1983`, :pull:`2925`)
 * Clarify that :py:func:`pvlib.ivtools.sdm.fit_pvsyst_sandia` and
   :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia` require multiple IV curves.
   (:issue:`1715`, :pull:`2883`)
 * Note deprecation of ``king`` model in :py:func:`~pvlib.irradiance.get_total_irradiance`
   and :py:func:`~pvlib.irradiance.get_sky_diffuse` docstrings.
   (:issue:`2897`, :pull:`2904`)
+* Add a gallery example demonstrating Villalva single-diode model
+  parameter extraction from datasheet values, and use of the
+  Villalva SDM to calculate IV curves at different
+  irradiance and temperature conditions. (:pull:`2878`)
 * Use ``array-like`` for the parameter types in
-  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`)
+  :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`, :pull:`2975`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
-  comply with the style guide. (:issue:`2519`)
+  comply with the style guide. (:issue:`2519`, :pull:`2964`)
+* Document that :py:class:`~pvlib.pvsystem.Array` and
+  :py:class:`~pvlib.pvsystem.PVSystem` infer ``temperature_model_parameters``
+  when they are not provided, and which parameters each combination of
+  ``racking_model`` and ``module_type`` gives.
+  (:issue:`1942`, :issue:`1859`, :pull:`2990`)
+* Document in :py:func:`pvlib.iotools.read_epw` that the
+  timestamp index corresponds to the start of the hour,
+  whereas the timestamps in the original file format use
+  the end of the hour.
+  (:issue:`1156`, :pull:`2894`)
+* Correct the documented default URL for :py:func:`pvlib.iotools.get_acis_station_data`.
+  (:pull:`2950`)
 
 
 Testing
@@ -77,15 +120,15 @@ Testing
   :py:mod:`pandas.testing` directly and set tolerances explicitly.
   (:issue:`2263`, :issue:`1491`)
 * Test :py:func:`pvlib.inverter.fit_sandia` with numpy array inputs.
-  (:issue:`1392`)
-
-
-Benchmarking
-~~~~~~~~~~~~
+  (:issue:`1392`, :pull:`2975`)
+* Update the expected values in the test of
+  :py:func:`pvlib.ivtools.sdm.fit_cec_sam` for nrel-pysam 8.0.0.
+  (:issue:`2992`, :pull:`2995`)
 
 
 Requirements
 ~~~~~~~~~~~~
+* Replace ``nrel-pysam`` dependency with ``nlr-pysam``. (:pull:`2872`)
 
 
 Maintenance
@@ -93,24 +136,49 @@ Maintenance
 * Add file ``.git-blame-ignore-revs`` to exclude commits from blame history.
   It is used automatically by GitHub. Developers may set this behavior locally with
   ``git config blame.ignoreRevsFile .git-blame-ignore-revs``. (:pull:`2933`)
+* Add ``AGENTS.md`` with instructions for AI coding agents, and add
+  :ref:`guidance-for-using-ai` to the contributing guide. (:pull:`3020`)
 
 
 Contributors
 ~~~~~~~~~~~~
-
 * :ghuser:`anshurajbisoyi98-ctrl`
 * Adam R. Jensen (:ghuser:`AdamRJensen`)
 * Cliff Hansen (:ghuser:`cwhanse`)
 * Chen Yi (:ghuser:`chenyi6758-source`)
+* Mohammad Kazemi (:ghuser:`mokazemi`)
 * Rajiv Daxini (:ghuser:`rdaxini`)
 * jason-writer (:ghuser:`jason-writer`)
+* João Frederico S. De Paula (:ghuser:`JFrederico2022`)
 * :ghuser:`mmporong`
 * :ghuser:`bfs2021`
 * :ghuser:`xiajiahang`
 * :ghuser:`tirthfx`
 * Jakub Krasuski (:ghuser:`Blizzeq`)
+* Christoph Deil (:ghuser:`cdeil`)
+* Lorenzo Riches (:ghuser:`lorenzo-solcast`)
 * :ghuser:`G26karthik`
 * Dylan Pulver (:ghuser:`dylanpulver`)
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`kunaalxoxo`
 * :ghuser:`prathameshfuke`
+* Joshua Herbert Japheth (:ghuser:`stredevirad`)
+* :ghuser:`ishanrajsingh`
+* :ghuser:`Mohith-Kumar28`
+* Rodrigo Amaro e Silva (:ghuser:`ramaroesilva`)
+* Echedey Luis (:ghuser:`echedey-ls`)
+* Will Holmgren (:ghuser:`wholmgren`)
+* Anton Driesse (:ghuser:`adriesse`)
+* Ioannis Sifnaios (:ghuser:`IoannisSifnaios`)
+* Mark Campanelli (:ghuser:`markcampanelli`)
+* Mark Mikofski (:ghuser:`mikofski`)
+* Karel De Brabandere (:ghuser:`kdebrab`)
+* :ghuser:`Rohit-Singh-01`
+* :ghuser:`MoxOmega88`
+* :ghuser:`jayhemnani9910`
+* :ghuser:`natecostello`
+* :ghuser:`anasnedos`
+* :ghuser:`jonasfd`
+* :ghuser:`ColmBhandal`
+* :ghuser:`ByungwoongYoo`
+* Kevin Anderson (:ghuser:`kandersolar`)

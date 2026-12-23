@@ -945,7 +945,7 @@ def _adj_for_mounting_standoff(x):
 # wrapper to handle deprecated signature from old noct_sam, remove in v0.18.0
 def _noct_sam_legacy_signature(func):
     """
-    Accept calls written for the noct_sam signature before v0.16.2.
+    Accept calls written for the noct_sam signature before v0.16.3.
 
     The old signature was ``noct_sam(poa_global, temp_air, wind_speed, noct,
     module_efficiency, effective_irradiance=None, ...)``. A call is treated
@@ -974,7 +974,7 @@ def _noct_sam_legacy_signature(func):
             return func(*args, **kwargs)
 
         warn_deprecated(
-            since='0.16.2', removal='0.18.0', name='noct_sam',
+            since='0.16.3', removal='0.18.0', name='noct_sam',
             obj_type='call signature of',
             addendum=(' The first argument is now effective_irradiance and '
                       'poa_global is no longer used. Optional arguments '
@@ -1004,7 +1004,7 @@ def noct_sam(effective_irradiance, temp_air, wind_speed, noct,
     The model is described in [1]_, Section 10.6, with the correction
     described in the Notes.
 
-    .. versionchanged:: 0.16.2
+    .. versionchanged:: 0.16.3
         The first argument is ``effective_irradiance`` instead of
         ``poa_global``, and the optional arguments are keyword-only.
 

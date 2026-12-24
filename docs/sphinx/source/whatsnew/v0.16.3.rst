@@ -4,7 +4,6 @@
 v0.16.3 (Anticipated March, 2027)
 ---------------------------------
 
-
 Breaking Changes
 ~~~~~~~~~~~~~~~~
 
@@ -49,3 +48,4 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
+

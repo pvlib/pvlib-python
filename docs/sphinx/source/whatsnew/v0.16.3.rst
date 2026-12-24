@@ -15,6 +15,9 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
+* :py:func:`pvlib.scaling.wvm` no longer ignores ``dt`` when ``clearsky_index``
+  is a Series. (:issue:`3025`)
+
 
 Enhancements
 ~~~~~~~~~~~~
@@ -47,3 +50,4 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* :ghuser:`shrestha-droid`

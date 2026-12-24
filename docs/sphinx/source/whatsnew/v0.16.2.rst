@@ -50,6 +50,9 @@ Bug fixes
   argument through to :py:func:`pvlib.iotools.read_surfrad`. Previously the
   column names were always renamed, so ``map_variables=False`` had no effect.
   (:pull:`3005`)
+* :py:func:`pvlib.singlediode.bishop88_v_from_i` with ``method='brentq'`` or
+  ``method='chandrupatla'`` no longer fails or returns NaN at open circuit
+  when ``resistance_shunt=np.inf``. (:pull:`3024`)
 
 Enhancements
 ~~~~~~~~~~~~

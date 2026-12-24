@@ -2,7 +2,7 @@ import numpy as np
 from numpy import nan
 import pandas as pd
 from numpy.testing import assert_allclose
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 import pytest
 
 from pvlib import pvarray

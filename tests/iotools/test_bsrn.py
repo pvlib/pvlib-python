@@ -11,9 +11,9 @@ from tests.conftest import (
     TESTS_DATA_DIR,
     RERUNS,
     RERUNS_DELAY,
-    assert_index_equal,
     requires_bsrn_credentials,
 )
+from pandas.testing import assert_index_equal
 
 
 @pytest.fixture(scope="module")
@@ -29,8 +29,10 @@ def bsrn_credentials():
 
 @pytest.fixture
 def expected_index():
-    return pd.date_range(start='20160601', periods=43200, freq='1min',
-                         tz='UTC')
+    # read_bsrn returns an index without a freq attribute
+    index = pd.date_range(start='20160601', periods=43200, freq='1min',
+                          tz='UTC')
+    return pd.DatetimeIndex(index, freq=None)
 
 
 @pytest.mark.parametrize('testfile', [

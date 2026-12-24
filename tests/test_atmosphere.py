@@ -4,7 +4,7 @@ import numpy as np
 from numpy import nan
 from numpy.testing import assert_allclose
 import pandas as pd
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 import pytest
 
 from pvlib import atmosphere
@@ -47,7 +47,7 @@ def test_airmass(model, expected, zeniths):
     zeniths = pd.Series(zeniths, index=times)
     expected = pd.Series(expected, index=times)
     out = atmosphere.get_relative_airmass(zeniths, model)
-    assert_series_equal(out, expected, check_less_precise=True)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_airmass_scalar():

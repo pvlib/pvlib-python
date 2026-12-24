@@ -2,7 +2,8 @@ import pandas as pd
 import numpy as np
 
 import pytest
-from .conftest import TESTS_DATA_DIR, assert_series_equal
+from .conftest import TESTS_DATA_DIR
+from pandas.testing import assert_series_equal
 from numpy.testing import assert_allclose
 
 from pvlib import temperature, tools

@@ -178,4 +178,3 @@ Contributors
 * :ghuser:`ColmBhandal`
 * :ghuser:`ByungwoongYoo`
 * Kevin Anderson (:ghuser:`kandersolar`)
-* :ghuser:`musaaak`

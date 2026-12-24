@@ -1,16 +1,8 @@
 .. _whatsnew_0_16_2:
 
 
-v0.16.2 (Anticipated December, 2026)
-------------------------------------
-
-Breaking Changes
-~~~~~~~~~~~~~~~~
-
-
-Deprecations
-~~~~~~~~~~~~
-
+v0.16.2 (December 19, 2026)
+---------------------------
 
 Bug fixes
 ~~~~~~~~~
@@ -27,9 +19,6 @@ Bug fixes
 * :py:func:`pvlib.iam.schlick_diffuse` no longer returns ``inf`` and ``nan``
   for ``surface_tilt=180``, and is now accurate close to 0 and 180 degrees.
   (:issue:`2939`, :pull:`2942`)
-* Document the URL default :py:func:`pvlib.iotools.get_acis_station_data` actually
-  uses. Its docstring named the GridData endpoint; should be StnData.
-  (:pull:`2950`)
 * :py:func:`pvlib.inverter.sandia` now returns a 0-d array when ``v_dc``
   and ``p_dc`` are 0-d arrays. Previously it returned a float.
   (:pull:`2976`)
@@ -42,7 +31,7 @@ Bug fixes
 * :py:func:`pvlib.singlediode.bishop88_i_from_v`,
   :py:func:`~pvlib.singlediode.bishop88_v_from_i` and
   :py:func:`~pvlib.singlediode.bishop88_mpp` with ``method='brentq'`` now return
-  NaN for NaN inputs, including with ``method_kwargs={'full_output': True}``.
+  NaN for NaN inputs.
   The same applies to :py:func:`pvlib.pvsystem.max_power_point`, which uses
   ``method='brentq'`` by default, and to
   :py:func:`pvlib.pvsystem.singlediode`, :py:func:`~pvlib.pvsystem.i_from_v`
@@ -79,10 +68,8 @@ Enhancements
   Solcast API changes. Timestamps with ISO 8601 UTC offsets are now parsed,
   returning a timezone-aware index, and the ``format`` parameter can be
   overridden, e.g. ``format="json;version=3"`` to opt in to response
-  format version 3.
-  (:issue:`2928`, :pull:`2931`)
-* Support PySAM on Python 3.14 via the ``nlr-pysam`` package.
-  (:pull:`2872`)
+  format version 3. (:issue:`2928`, :pull:`2931`)
+* Support PySAM on Python 3.14 via the ``nlr-pysam`` package. (:pull:`2872`)
 
 Documentation
 ~~~~~~~~~~~~~
@@ -108,7 +95,6 @@ Documentation
   parameter extraction from datasheet values, and use of the
   Villalva SDM to calculate IV curves at different
   irradiance and temperature conditions. (:pull:`2878`)
-
 * Use ``array-like`` for the parameter types in
   :py:func:`pvlib.inverter.fit_sandia`. (:issue:`1392`, :pull:`2975`)
 * Standardize unit formatting in :py:mod:`pvlib.temperature` docstrings to
@@ -123,6 +109,8 @@ Documentation
   whereas the timestamps in the original file format use
   the end of the hour.
   (:issue:`1156`, :pull:`2894`)
+* Correct the documented default URL for :py:func:`pvlib.iotools.get_acis_station_data`.
+  (:pull:`2950`)
 
 
 Testing
@@ -134,12 +122,9 @@ Testing
   (:issue:`2992`, :pull:`2995`)
 
 
-Benchmarking
-~~~~~~~~~~~~
-
-
 Requirements
 ~~~~~~~~~~~~
+* Replace ``nrel-pysam`` dependency with ``nlr-pysam``. (:pull:`2872`)
 
 
 Maintenance
@@ -153,7 +138,6 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
-
 * :ghuser:`anshurajbisoyi98-ctrl`
 * Adam R. Jensen (:ghuser:`AdamRJensen`)
 * Cliff Hansen (:ghuser:`cwhanse`)
@@ -177,3 +161,20 @@ Contributors
 * Joshua Herbert Japheth (:ghuser:`stredevirad`)
 * :ghuser:`ishanrajsingh`
 * :ghuser:`Mohith-Kumar28`
+* Rodrigo Amaro e Silva (:ghuser:`ramaroesilva`)
+* Echedey Luis (:ghuser:`echedey-ls`)
+* Will Holmgren (:ghuser:`wholmgren`)
+* Anton Driesse (:ghuser:`adriesse`)
+* Ioannis Sifnaios (:ghuser:`IoannisSifnaios`)
+* Mark Campanelli (:ghuser:`markcampanelli`)
+* Mark Mikofski (:ghuser:`mikofski`)
+* Karel De Brabandere (:ghuser:`kdebrab`)
+* :ghuser:`Rohit-Singh-01`
+* :ghuser:`MoxOmega88`
+* :ghuser:`jayhemnani9910`
+* :ghuser:`natecostello`
+* :ghuser:`anasnedos`
+* :ghuser:`jonasfd`
+* :ghuser:`ColmBhandal`
+* :ghuser:`ByungwoongYoo`
+* Kevin Anderson (:ghuser:`kandersolar`)

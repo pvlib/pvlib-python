@@ -1,0 +1,49 @@
+.. _whatsnew_0_16_3:
+
+
+v0.16.3 (Anticipated March, 2027)
+---------------------------------
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+
+
+Deprecations
+~~~~~~~~~~~~
+
+
+Bug fixes
+~~~~~~~~~
+
+
+Enhancements
+~~~~~~~~~~~~
+
+
+Documentation
+~~~~~~~~~~~~~
+* Document how :py:class:`~pvlib.modelchain.ModelChain`
+  ``spectral_model='first_solar'`` gets its required inputs (coefficients
+  and precipitable water). (:issue:`2259`, :pull:`3003`)
+
+
+Testing
+~~~~~~~
+
+
+Benchmarking
+~~~~~~~~~~~~
+
+
+Requirements
+~~~~~~~~~~~~
+
+
+Maintenance
+~~~~~~~~~~~
+
+
+Contributors
+~~~~~~~~~~~~
+* Hunter Sandoval (:ghuser:`HunterSandoval`)
+

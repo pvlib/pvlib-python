@@ -6,10 +6,6 @@ v0.16.2 (December 19, 2026)
 
 Bug fixes
 ~~~~~~~~~
-* :py:func:`~pvlib.pvsystem.singlediode` with ``method='lambertw'`` no longer
-  emits ``RuntimeWarning: invalid value encountered in divide`` when the open
-  circuit voltage is zero, e.g. with zero photocurrent. (:issue:`2671`)
-
 * :py:func:`pvlib.clearsky.haurwitz` no longer truncates ``ghi`` to integers
   when ``apparent_zenith`` has an integer dtype, and returns NaN, instead of 0,
   for NaN ``apparent_zenith``. (:pull:`2978`)

@@ -55,7 +55,7 @@ def read_epw(filename, coerce_year=None):
     key               format  description
     ===============   ======  =========================================
     loc               String  default identifier, not used
-    city              String  site loccation
+    city              String  site location
     state-prov        String  state, province or region (if available)
     country           String  site country code
     data_type         String  type of original data source
@@ -107,44 +107,34 @@ def read_epw(filename, coerce_year=None):
     |                               | Pa                                      |
     +-------------------------------+-----------------------------------------+
     | etr                           | Extraterrestrial horizontal radiation   |
-    |                               | recv'd during 60 minutes prior to       |
-    |                               | timestamp, Wh/m^2                       |
+    |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | etrn                          | Extraterrestrial normal radiation recv'd|
-    |                               | during 60 minutes prior to timestamp,   |
     |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | ghi_infrared                  | Horizontal infrared radiation recv'd    |
-    |                               | during 60 minutes prior to timestamp,   |
     |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | ghi                           | Direct and diffuse horizontal radiation |
-    |                               | recv'd during 60 minutes prior to       |
-    |                               | timestamp, Wh/m^2                       |
+    |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | dni                           | Amount of direct normal radiation       |
-    |                               | (modeled) recv'd during 60 minutes prior|
-    |                               | to timestamp, Wh/m^2                    |
+    |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | dhi                           | Amount of diffuse horizontal radiation  |
-    |                               | recv'd during 60 minutes prior to       |
-    |                               | timestamp, Wh/m^2                       |
+    |                               | Wh/m^2                                  |
     +-------------------------------+-----------------------------------------+
-    | global_hor_illum              | Avg. total horizontal illuminance recv'd|
-    |                               | during the 60 minutes prior to          |
-    |                               | timestamp, lx                           |
+    | global_hor_illum              | Avg. total horizontal illuminance       |
+    |                               | lx                                      |
     +-------------------------------+-----------------------------------------+
-    | direct_normal_illum           | Avg. direct normal illuminance recv'd   |
-    |                               | during the 60 minutes prior to          |
-    |                               | timestamp, lx                           |
+    | direct_normal_illum           | Avg. direct normal illuminance          |
+    |                               | lx                                      |
     +-------------------------------+-----------------------------------------+
     | diffuse_horizontal_illum      | Avg. horizontal diffuse illuminance     |
-    |                               | recv'd during the 60 minutes prior to   |
-    |                               | timestamp, lx                           |
+    |                               | lx                                      |
     +-------------------------------+-----------------------------------------+
     | zenith_luminance              | Avg. luminance at the sky's zenith      |
-    |                               | during the 60 minutes prior to          |
-    |                               | timestamp, cd/m^2                       |
+    |                               | cd/m^2                                  |
     +-------------------------------+-----------------------------------------+
     | wind_direction                | Wind direction at time indicated,       |
     |                               | degrees from north (360 = north; 0 =    |
@@ -207,6 +197,13 @@ def read_epw(filename, coerce_year=None):
     | liquid_precipitation_quantity | The period of accumulation for the      |
     |                               | liquid precipitation depth field, hour  |
     +-------------------------------+-----------------------------------------+
+
+
+    .. warning:: In EPW files, radiation and illuminance are averages
+       over the hour; temperature, humidity, and pressure are
+       instantaneous values [1]_. However, the ``read_epw`` function
+       shifts the index one hour back, corresponding to the start of
+       the hour (the first hour becomes 00:00).
 
 
     References
@@ -301,6 +298,7 @@ def _parse_epw(csvdata, coerce_year=None):
 
     # create index that supplies correct date and time zone information
     dts = data[['month', 'day']].astype(str).apply(lambda x: x.str.zfill(2))
+    # index is converted from end of hour to start of hour
     hrs = (data['hour'] - 1).astype(str).str.zfill(2)
     dtscat = data['year'].astype(str) + dts['month'] + dts['day'] + hrs
     idx = pd.to_datetime(dtscat, format='%Y%m%d%H')

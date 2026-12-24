@@ -310,6 +310,16 @@ class ModelChain:
         The ModelChain instance will be passed as the first argument to
         a user-defined function. If not specified, ``'no_loss'`` is assumed.
 
+        ``'first_solar'`` uses the coefficients in
+        ``module_parameters['first_solar_spectral_coefficients']`` of each
+        :py:class:`~pvlib.pvsystem.Array` in ``system``, if present.
+        Otherwise, the coefficients are selected by cell type, which is
+        inferred from the ``'Technology'`` or ``'Material'`` key in
+        ``module_parameters``. ``'first_solar'`` requires that ``weather``
+        include ``'precipitable_water'``. See
+        :py:meth:`~pvlib.pvsystem.PVSystem.first_solar_spectral_loss` and
+        :py:func:`~pvlib.spectrum.spectral_factor_firstsolar`.
+
     temperature_model : str or function, optional
         Valid strings are: 'sapm', 'pvsyst', 'faiman', 'fuentes', 'noct_sam'.
         The ModelChain instance will be passed as the first argument to a
@@ -681,7 +691,7 @@ class ModelChain:
             model = model.lower()
             if model == 'sandia':
                 self._ac_model = self.sandia_inverter
-            elif model in 'adr':
+            elif model == 'adr':
                 self._ac_model = self.adr_inverter
             elif model == 'pvwatts':
                 self._ac_model = self.pvwatts_inverter
@@ -709,7 +719,24 @@ class ModelChain:
                          'system.inverter_parameters or explicitly '
                          'set the model with the ac_model kwarg.')
 
+    def _check_dc_voltage(self, ac_model):
+        """Raise a ValueError if the DC results have no ``v_mp`` column.
+
+        The sandia and adr inverter models need DC voltage, which some DC
+        models (e.g. pvwatts) do not calculate.
+        """
+        dcs = self.results.dc
+        if not isinstance(dcs, tuple):
+            dcs = (dcs,)
+        if not all(isinstance(dc, pd.DataFrame) and 'v_mp' in dc.columns
+                   for dc in dcs):
+            raise ValueError(
+                f"The {ac_model} inverter model requires DC voltage (v_mp), "
+                "which the DC model results do not include. Use a DC model "
+                "that calculates v_mp, or ac_model='pvwatts'.")
+
     def sandia_inverter(self):
+        self._check_dc_voltage('sandia')
         self.results.ac = self.system.get_ac(
             'sandia',
             _tuple_from_dfs(self.results.dc, 'p_mp'),
@@ -718,6 +745,7 @@ class ModelChain:
         return self
 
     def adr_inverter(self):
+        self._check_dc_voltage('adr')
         self.results.ac = self.system.get_ac(
             'adr',
             self.results.dc['p_mp'],

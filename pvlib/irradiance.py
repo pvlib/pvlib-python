@@ -3909,6 +3909,10 @@ def louche(ghi, solar_zenith, datetime_or_doy, max_zenith=90):
         Day of year or array of days of year e.g.
         pd.DatetimeIndex.day_of_year, or pd.DatetimeIndex.
 
+    max_zenith : numeric, default 90
+        Maximum value of zenith to allow in DNI calculation. DNI will be
+        set to 0 for times with zenith values greater than ``max_zenith``. [°]
+
     Returns
     -------
     data: dict or DataFrame

@@ -14,7 +14,7 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
-
+* Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -46,4 +46,4 @@ Maintenance
 Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
-
+* :ghuser:`musaaak`

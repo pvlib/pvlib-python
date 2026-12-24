@@ -25,6 +25,8 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
+* Add reverse transposition gallery example for
+  :py:func:`pvlib.irradiance.gti_dirint`. (:pull:`3040`)
 
 
 Testing
@@ -46,4 +48,5 @@ Maintenance
 Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
+* Will Holmgren (:ghuser:`wholmgren`)
 

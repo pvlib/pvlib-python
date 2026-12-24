@@ -165,8 +165,8 @@ print('Elapsed time for gti_dirint: %.1f s' % (finish - start))
 #
 # Only daytime hours with solar zenith below 85° are included. With hourly
 # data, the sun position at mid-hour represents the first and last hours of
-# the day poorly, and ``gti_dirint`` returns NaN when the sun is below the
-# horizon.
+# the day poorly, and ``gti_dirint`` returns NaN DNI and DHI when the sun is
+# below the horizon.
 #
 
 REGION_LABELS = ['AOI < 80°', '80° ≤ AOI < 90°', 'AOI ≥ 90°']
@@ -321,9 +321,9 @@ plt.show()
 # In the middle of the day, most of the difference between the estimated
 # and clear-sky DNI comes from DIRINT itself:
 # :py:func:`~pvlib.irradiance.dirint` applied to the clear-sky GHI gives
-# similar DNI. In the 80°–90° region late in the day, DNI first drops close
-# to zero while GHI is underestimated, and then becomes NaN while GHI is
-# overestimated. At AOI ≥ 90°, the alternate method takes over.
+# similar DNI. In the 80°–90° region late in the day, the estimates depart
+# substantially from the original values. At AOI ≥ 90°, the alternate method
+# takes over.
 #
 
 # %%
@@ -350,9 +350,6 @@ plt.show()
 # -----
 # * Estimates for AOI between about 80° and 90° are poor, as the
 #   :py:func:`~pvlib.irradiance.gti_dirint` documentation warns.
-# * At some times with AOI above 80°, ``gti_dirint`` returns NaN, because
-#   the zenith-independent clearness index it passes to DIRINT is greater
-#   than 1, outside the range covered by the DIRINT model.
 # * Estimates for AOI ≥ 90° need times earlier or later in the same morning
 #   or afternoon with AOI between 65° and 80°. Mornings and afternoons are
 #   grouped by the calendar date of ``times``, so use timestamps in local

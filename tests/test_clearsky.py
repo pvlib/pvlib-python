@@ -187,13 +187,25 @@ def test_ineichen_altitude():
     assert_frame_equal(expected, out)
 
 
+def test_lookup_linke_turbidity_interp_month_midpoint():
+    # GH#2287: interpolated value at the UTC month midpoint matches the HDF5
+    # monthly factor (no interpolation error at the anchor time).
+    times = pd.DatetimeIndex(['2024-02-15 12:00:00'])
+    with_interp = clearsky.lookup_linke_turbidity(times, 38, -93)
+    without_interp = clearsky.lookup_linke_turbidity(
+        times, 38, -93, interp_turbidity=False
+    )
+    assert_series_equal(with_interp, without_interp)
+    assert with_interp.iloc[0] == pytest.approx(57 / 20.0)
+
+
 def test_lookup_linke_turbidity():
     times = pd.date_range(start='2014-06-24', end='2014-06-25',
                           freq='12h', tz='America/Phoenix')
     # expect same value on 2014-06-24 0000 and 1200, and
     # diff value on 2014-06-25
     expected = pd.Series(
-        np.array([3.11803278689, 3.11803278689, 3.13114754098]), index=times
+        np.array([3.1087431694, 3.11530054645, 3.1218579235]), index=times
     )
     out = clearsky.lookup_linke_turbidity(times, 32.125, -110.875)
     assert_series_equal(expected, out)
@@ -205,7 +217,7 @@ def test_lookup_linke_turbidity_leapyear():
     # expect same value on 2016-06-24 0000 and 1200, and
     # diff value on 2016-06-25
     expected = pd.Series(
-        np.array([3.11803278689, 3.11803278689, 3.13114754098]), index=times
+        np.array([3.1087431694, 3.11530054645, 3.1218579235]), index=times
     )
     out = clearsky.lookup_linke_turbidity(times, 32.125, -110.875)
     assert_series_equal(expected, out)
@@ -226,7 +238,7 @@ def test_lookup_linke_turbidity_months():
                           freq='1MS', tz='America/Phoenix',
                           ) - pd.Timedelta(days=1)
     expected = pd.Series(
-        np.array([2.89918032787, 2.97540983607, 3.19672131148]), index=times
+        np.array([2.8968579235, 2.97424863388, 3.18743169399]), index=times
     )
     out = clearsky.lookup_linke_turbidity(times, 32.125, -110.875)
     assert_series_equal(expected, out)
@@ -237,7 +249,7 @@ def test_lookup_linke_turbidity_months_leapyear():
                           freq='1MS', tz='America/Phoenix',
                           ) - pd.Timedelta(days=1)
     expected = pd.Series(
-        np.array([2.89918032787, 2.97540983607, 3.19672131148]), index=times
+        np.array([2.8968579235, 2.97424863388, 3.18743169399]), index=times
     )
     out = clearsky.lookup_linke_turbidity(times, 32.125, -110.875)
     assert_series_equal(expected, out)

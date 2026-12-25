@@ -245,7 +245,11 @@ def _interpolate_turbidity(lts, time):
 
     isleap = time_utc.is_leap_year
 
-    dayofyear = time_utc.day_of_year
+    # _calendar_month_middles uses fractional days since the start of the year
+    # (0 = Jan 1 00:00 UTC), while day_of_year is 1-based at 00:00 UTC.
+    seconds_since_midnight = (
+        time_utc - time_utc.floor('D')).total_seconds()
+    dayofyear = time_utc.day_of_year - 1 + seconds_since_midnight / 86400.0
     days_leap = _calendar_month_middles(2016)
     days_no_leap = _calendar_month_middles(2015)
 

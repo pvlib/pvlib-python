@@ -1184,6 +1184,41 @@ def test_erbs():
 
     assert_frame_equal(np.round(out, 0), np.round(expected, 0))
 
+    # test with explicit dni_extra method='asce'
+    expected_asce = pd.DataFrame(np.array(
+        [[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],
+         [9.74247308e+01, 4.15088752e+01, 4.06530598e-01],
+         [7.96113447e+02, 2.15981305e+02, 7.19561277e-01],
+         [8.41972373e+02, 1.70819079e+02, 7.68157383e-01]]),
+        columns=['dni', 'dhi', 'kt'], index=index)
+
+    out = irradiance.erbs(ghi, zenith, index, dni_extra='asce')
+    assert_frame_equal(np.round(out, 0), np.round(expected_asce, 0))
+
+    # test with numeric dni_extra and no datetime_or_doy
+    dni_extra = irradiance.get_extra_radiation(index, method='spencer')
+    out = irradiance.erbs(ghi, zenith, dni_extra=dni_extra)
+    assert_frame_equal(np.round(out, 0), np.round(expected, 0))
+
+    # test with numpy array inputs for ghi, zenith, and dni_extra
+    out_arr = irradiance.erbs(ghi.to_numpy(), zenith.to_numpy(),
+                              dni_extra=dni_extra.to_numpy())
+    assert isinstance(out_arr, dict)
+    for k in expected.columns:
+        assert_allclose(out_arr[k], expected[k].to_numpy())
+
+    # test with dni_extra=None and datetime_or_doy provided
+    out = irradiance.erbs(ghi, zenith, index, dni_extra=None)
+    assert_frame_equal(np.round(out, 0), np.round(expected, 0))
+
+    # test missing datetime_or_doy when dni_extra is a string or None
+    with pytest.raises(ValueError):
+        irradiance.erbs(ghi, zenith)
+    with pytest.raises(ValueError):
+        irradiance.erbs(ghi, zenith, dni_extra='asce')
+    with pytest.raises(ValueError):
+        irradiance.erbs(ghi, zenith, dni_extra=None)
+
 
 def test_erbs_driesse():
     index = pd.DatetimeIndex(['20190101']*3 + ['20190620'])

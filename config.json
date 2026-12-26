@@ -1,0 +1,9 @@
+{
+  "service": "heliosgrid-eu",
+  "module": "eu_upgrade.tariff_shaper",
+  "edition": "eu",
+  "licence": "BSD-3-Clause",
+  "port": 8080,
+  "peak_start": 480,
+  "peak_end": 1200
+}

@@ -314,8 +314,10 @@ def haurwitz(apparent_zenith):
        Laboratories, SAND2012-2389, 2012.
     '''
 
-    cos_zenith = tools.cosd(apparent_zenith.values)
-    ghi_clear = np.zeros_like(apparent_zenith.values)
+    zenith = apparent_zenith.values
+    cos_zenith = tools.cosd(zenith)
+    ghi_clear = np.zeros_like(zenith, dtype=float)
+    ghi_clear[np.isnan(zenith)] = np.nan
     cos_zen_gte_0 = cos_zenith > 0
     ghi_clear[cos_zen_gte_0] = (1098.0 * cos_zenith[cos_zen_gte_0] *
                                 np.exp(-0.059/cos_zenith[cos_zen_gte_0]))

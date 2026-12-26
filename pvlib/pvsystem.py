@@ -111,6 +111,7 @@ class PVSystem:
         - ``surface_type``
         - ``module``
         - ``module_type``
+        - ``racking_model``
         - ``module_parameters``
         - ``temperature_model_parameters``
         - ``modules_per_string``
@@ -139,8 +140,11 @@ class PVSystem:
         The model name of the modules.
 
     module_type : string, optional
-         Describes the module's construction. Valid strings are 'glass_polymer'
-         and 'glass_glass'. Used for cell and module temperature calculations.
+        Describes the module's construction. Valid strings are
+        ``'glass_polymer'`` and ``'glass_glass'``. Used with
+        ``racking_model`` to choose temperature model parameters when
+        ``temperature_model_parameters`` is not provided. See Notes in
+        :py:class:`~pvlib.pvsystem.Array`.
 
     module_parameters : dict or Series, optional
         Module parameters as defined by the SAPM, CEC, or other.
@@ -148,7 +152,9 @@ class PVSystem:
     temperature_model_parameters : dict or Series, optional
         Temperature model parameters as required by one of the models in
         :py:mod:`pvlib.temperature` (excluding ``poa_global``, ``temp_air`` and
-        ``wind_speed``).
+        ``wind_speed``). If not provided, parameters are inferred from
+        ``racking_model`` and ``module_type``. See Notes in
+        :py:class:`~pvlib.pvsystem.Array`.
 
     modules_per_string: int or float, default 1
         See system topology discussion above.
@@ -164,9 +170,10 @@ class PVSystem:
 
     racking_model : string, optional
         Valid strings are ``'open_rack'``, ``'close_mount'``,
-        ``'insulated_back'``, ``'freestanding'`` and ``'insulated'``.
+        ``'insulated_back'``, ``'freestanding'``, ``'insulated'``, and
+        ``'semi_integrated'``.
         Used to identify a parameter set for the SAPM or PVsyst cell
-        temperature model.
+        temperature model. See Notes in :py:class:`~pvlib.pvsystem.Array`.
         See :py:func:`~pvlib.temperature.sapm_module` and
         :py:func:`~pvlib.temperature.pvsyst_cell` for definitions.
 
@@ -985,15 +992,18 @@ class Array:
         via some other method.
 
     module_type : string, optional
-         Describes the module's construction. Valid strings are 'glass_polymer'
-         and 'glass_glass'. Used for cell and module temperature calculations.
+        Describes the module's construction. Valid strings are
+        ``'glass_polymer'`` and ``'glass_glass'``. Used with
+        ``mount.racking_model`` to choose temperature model parameters when
+        ``temperature_model_parameters`` is not provided. See Notes.
 
     module_parameters : dict or Series, optional
         Parameters for the module model, e.g., SAPM, CEC, or other.
 
     temperature_model_parameters : dict or Series, optional
         Parameters for the module temperature model, e.g., SAPM, Pvsyst, or
-        other.
+        other. If not provided, parameters are inferred from
+        ``mount.racking_model`` and ``module_type``. See Notes.
 
     modules_per_string: int, default 1
         Number of modules per string in the array.
@@ -1006,6 +1016,34 @@ class Array:
 
     name : str, optional
         Name of Array instance.
+
+    Notes
+    -----
+    If ``temperature_model_parameters`` is not provided, parameters are
+    taken from :py:const:`pvlib.temperature.TEMPERATURE_MODEL_PARAMETERS`
+    based on ``mount.racking_model`` and ``module_type``:
+
+    =====================  =================  ===================  ============
+    ``racking_model``      ``'glass_glass'``  ``'glass_polymer'``  not provided
+    =====================  =================  ===================  ============
+    ``'open_rack'``        SAPM               SAPM                 none
+    ``'close_mount'``      SAPM               none                 none
+    ``'insulated_back'``   PVsyst             SAPM                 PVsyst
+    ``'freestanding'``     PVsyst             PVsyst               PVsyst
+    ``'insulated'``        PVsyst             PVsyst               PVsyst
+    ``'semi_integrated'``  PVsyst             PVsyst               PVsyst
+    not provided           none               none                 none
+    =====================  =================  ===================  ============
+
+    - SAPM: the ``'sapm'`` parameter set named
+      ``f'{racking_model}_{module_type}'``, e.g. ``'open_rack_glass_glass'``.
+    - PVsyst: the ``'pvsyst'`` parameter set named by ``racking_model``,
+      except ``'insulated_back'``, which uses ``'insulated'``.
+    - none: ``temperature_model_parameters`` is an empty dict, and
+      :py:class:`~pvlib.modelchain.ModelChain` cannot infer a temperature
+      model.
+
+    The strings are case sensitive.
     """
 
     def __init__(self, mount,
@@ -1677,6 +1715,185 @@ class SingleAxisTrackerMount(AbstractMount):
             self.gcr, self.cross_axis_tilt
         )
         return tracking_data
+
+
+def calcparams_villalva(
+    effective_irradiance,
+    temp_cell,
+    alpha_sc,
+    beta_voc,
+    a_ref,
+    I_L_ref,
+    R_sh_ref,
+    R_s,
+    i_sc_ref,
+    v_oc_ref,
+    irrad_ref=1000.0,
+    temp_ref=25.0,
+):
+    r"""Calculate five parameter values for the single diode equation at
+    effective irradiance and cell temperature using the Villalva
+    single diode model.
+
+    The Villalva auxiliary equations convert the reference parameters
+    to the five single-diode parameters required by
+    :py:func:`pvlib.pvsystem.singlediode`.
+
+    The operating-condition equations are:
+
+    .. math::
+
+       I_L =
+       \left(I_{L,\mathrm{ref}} + \alpha_{sc}\Delta T\right)
+       \frac{G}{G_{\mathrm{ref}}},
+
+    .. math::
+
+       nN_sV_{th} =
+       a_{\mathrm{ref}}
+       \frac{T_K}{T_{\mathrm{ref},K}},
+
+    .. math::
+
+       I_{sc}(T) =
+       I_{sc,\mathrm{ref}} + \alpha_{sc}\Delta T,
+
+    .. math::
+
+       V_{oc}(T) =
+       V_{oc,\mathrm{ref}} + \beta_{voc}\Delta T,
+
+    .. math::
+
+       I_0 =
+       \frac{
+           \frac{R_{sh,\mathrm{ref}} + R_s}{R_{sh,\mathrm{ref}}}
+           I_{sc}(T)
+           - V_{oc}(T)/R_{sh,\mathrm{ref}}
+       }{
+           \exp\left[V_{oc}(T)/(nN_sV_{th})\right] - 1
+       }.
+
+    Here, :math:`\Delta T = T - T_{\mathrm{ref}}`.
+    The finite-:math:`R_{sh}` open-circuit relation is used for the
+    temperature-dependent saturation current so that the operating-condition
+    equations remain consistent with the fitted reference parameters. The
+    fitted :math:`R_s` and :math:`R_{sh}` are held constant with operating
+    condition, following the Villalva modeling assumption used here.
+
+    Parameters
+    ----------
+    effective_irradiance : numeric
+        Effective irradiance converted to photocurrent. [Wm⁻²]
+    temp_cell : numeric
+        Cell temperature. [°C]
+    alpha_sc : float
+        Short-circuit current temperature coefficient. [A/K]
+    beta_voc : float
+        Open-circuit voltage temperature coefficient. [V/K]
+    a_ref : float
+        Product of diode ideality factor, cells in series, and cell thermal
+        voltage at the reference temperature. [V]
+    I_L_ref : float
+        Light-generated current at reference conditions. [A]
+    R_sh_ref : float
+        Shunt resistance at reference conditions. [ohm]
+    R_s : float
+        Series resistance. [ohm]
+    i_sc_ref : float
+        Short-circuit current at reference conditions. [A]
+    v_oc_ref : float
+        Open-circuit voltage at reference conditions. [V]
+    irrad_ref : float, default 1000
+        Reference irradiance. [W/m²]
+    temp_ref : float, default 25
+        Reference cell temperature. [°C]
+
+    Returns
+    -------
+    photocurrent : numeric
+        Light-generated current at the operating condition. [A]
+    saturation_current : numeric
+        Diode reverse saturation current at the operating condition. [A]
+    resistance_series : numeric
+        Series resistance at the operating condition. [ohm]
+    resistance_shunt : numeric
+        Shunt resistance at the operating condition. [ohm]
+    nNsVth : numeric
+        Product of diode ideality factor, cells in series, and cell thermal
+        voltage at the operating condition. [V]
+
+    Notes
+    -----
+    To align with pvlib's naming conventions, some parameter names differ
+    from those used in [1]_. The photocurrent :math:`I_{pv}` is denoted
+    by ``photocurrent`` (:math:`I_L`), the shunt resistance :math:`R_p`
+    by ``resistance_shunt`` (:math:`R_{sh}`), and the modified diode
+    ideality factor :math:`aV_t` by ``nNsVth``. At reference conditions,
+    :math:`I_{pv,n}` and :math:`aV_{t,n}` correspond to ``I_L_ref`` and
+    ``a_ref``, respectively. The temperature coefficients :math:`K_I`
+    and :math:`K_V` are denoted by ``alpha_sc`` and ``beta_voc``,
+    respectively.
+
+    References
+    ----------
+    .. [1] M. G. Villalva, J. R. Gazoli, and E. Ruppert Filho, "Comprehensive
+       approach to modeling and simulation of photovoltaic arrays," IEEE Trans.
+       Power Electron., vol. 24, no. 5, pp. 1198-1208, May 2009.
+       :doi:`10.1109/TPEL.2009.2013862`
+    """
+    temp_ref_k = temp_ref + 273.15
+    temp_cell_k = temp_cell + 273.15
+    delta_t = temp_cell - temp_ref
+
+    # n * Ns * Vth at operating temperature.
+    nNsVth = a_ref * temp_cell_k / temp_ref_k
+
+    # Villalva photocurrent equation.
+    photocurrent = (
+        I_L_ref + alpha_sc * delta_t
+    ) * effective_irradiance / irrad_ref
+
+    # Datasheet temperature coefficients.
+    i_sc = i_sc_ref + alpha_sc * delta_t
+    v_oc = v_oc_ref + beta_voc * delta_t
+
+    # Finite-Rsh form corresponding to Villalva's temperature-dependent
+    # saturation-current equation.
+    photocurrent_for_i0 = (
+        (1 + R_s / R_sh_ref) * i_sc
+    )
+
+    saturation_current = (
+        photocurrent_for_i0 - v_oc / R_sh_ref
+    ) / np.expm1(v_oc / nNsVth)
+
+    resistance_series = R_s
+    resistance_shunt = R_sh_ref
+
+    # Preserve output types based on irradiance and temperature inputs.
+    numeric_args = (effective_irradiance, temp_cell)
+
+    out = (
+        photocurrent,
+        saturation_current,
+        resistance_series,
+        resistance_shunt,
+        nNsVth,
+    )
+
+    if all(map(np.isscalar, numeric_args)):
+        return out
+
+    index = tools.get_pandas_index(*numeric_args)
+
+    if index is None:
+        return np.broadcast_arrays(*out)
+
+    return tuple(
+        pd.Series(a, index=index).rename(None)
+        for a in np.broadcast_arrays(*out)
+    )
 
 
 def calcparams_desoto(effective_irradiance, temp_cell,

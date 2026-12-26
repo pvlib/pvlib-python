@@ -2745,7 +2745,7 @@ def _gti_dirint_gte_90_kt_prime(aoi, solar_zenith, solar_azimuth, times,
     return kt_prime_gte_90
 
 
-def erbs(ghi, zenith, datetime_or_doy=None, dni_extra='asce',
+def erbs(ghi, zenith, datetime_or_doy=None, dni_extra='spencer',
          min_cos_zenith=0.065, max_zenith=87):
     r"""
     Estimate DNI and DHI from GHI using the Erbs model.
@@ -2778,7 +2778,7 @@ def erbs(ghi, zenith, datetime_or_doy=None, dni_extra='asce',
         Day of year or array of days of year e.g.
         pd.DatetimeIndex.day_of_year, or pd.DatetimeIndex.
         Required when ``dni_extra`` is provided as a method name.
-    dni_extra : numeric or str, default 'asce'
+    dni_extra : numeric or str, default 'spencer'
         Extraterrestrial normal irradiance, or the method name passed to
         :py:func:`~pvlib.irradiance.get_extra_radiation` to calculate it from
         ``datetime_or_doy``. If a numeric value is provided, ``datetime_or_doy``
@@ -2831,7 +2831,7 @@ def erbs(ghi, zenith, datetime_or_doy=None, dni_extra='asce',
             raise ValueError(
                 'Either datetime_or_doy or dni_extra must be provided.'
             )
-        dni_extra = get_extra_radiation(datetime_or_doy, method='asce')
+        dni_extra = get_extra_radiation(datetime_or_doy, method='spencer')
 
     kt = clearness_index(ghi, zenith, dni_extra, min_cos_zenith=min_cos_zenith,
                          max_clearness_index=1)

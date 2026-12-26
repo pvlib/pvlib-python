@@ -1175,28 +1175,28 @@ def test_erbs():
     zenith = pd.Series([120, 85, 10, 10], index=index)
     expected = pd.DataFrame(np.array(
         [[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],
-         [9.74247308e+01, 4.15088752e+01, 4.06530598e-01],
-         [7.96113447e+02, 2.15981305e+02, 7.19561277e-01],
-         [8.41972373e+02, 1.70819079e+02, 7.68157383e-01]]),
+         [9.67192672e+01, 4.15703604e+01, 4.05723511e-01],
+         [7.94205651e+02, 2.17860117e+02, 7.18132729e-01],
+         [8.42001578e+02, 1.70790318e+02, 7.68214312e-01]]),
         columns=['dni', 'dhi', 'kt'], index=index)
 
     out = irradiance.erbs(ghi, zenith, index)
 
     assert_frame_equal(np.round(out, 0), np.round(expected, 0))
 
-    # test with explicit dni_extra method='spencer'
-    expected_spencer = pd.DataFrame(np.array(
+    # test with explicit dni_extra method='asce'
+    expected_asce = pd.DataFrame(np.array(
         [[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],
-         [9.67192672e+01, 4.15703604e+01, 4.05723511e-01],
-         [7.94205651e+02, 2.17860117e+02, 7.18132729e-01],
-         [8.42001578e+02, 1.70790318e+02, 7.68214312e-01]]),
+         [9.74247308e+01, 4.15088752e+01, 4.06530598e-01],
+         [7.96113447e+02, 2.15981305e+02, 7.19561277e-01],
+         [8.41972373e+02, 1.70819079e+02, 7.68157383e-01]]),
         columns=['dni', 'dhi', 'kt'], index=index)
 
-    out = irradiance.erbs(ghi, zenith, index, dni_extra='spencer')
-    assert_frame_equal(np.round(out, 0), np.round(expected_spencer, 0))
+    out = irradiance.erbs(ghi, zenith, index, dni_extra='asce')
+    assert_frame_equal(np.round(out, 0), np.round(expected_asce, 0))
 
     # test with numeric dni_extra and no datetime_or_doy
-    dni_extra = irradiance.get_extra_radiation(index, method='asce')
+    dni_extra = irradiance.get_extra_radiation(index, method='spencer')
     out = irradiance.erbs(ghi, zenith, dni_extra=dni_extra)
     assert_frame_equal(np.round(out, 0), np.round(expected, 0))
 
@@ -1215,7 +1215,7 @@ def test_erbs():
     with pytest.raises(ValueError):
         irradiance.erbs(ghi, zenith)
     with pytest.raises(ValueError):
-        irradiance.erbs(ghi, zenith, dni_extra='spencer')
+        irradiance.erbs(ghi, zenith, dni_extra='asce')
     with pytest.raises(ValueError):
         irradiance.erbs(ghi, zenith, dni_extra=None)
 
@@ -1298,7 +1298,7 @@ def test_erbs_min_cos_zenith_max_zenith():
     out = irradiance.erbs(ghi=1.0, zenith=89.99999,
                           datetime_or_doy=times, max_zenith=100)
     expected = pd.DataFrame(np.array(
-        [[5.99512491e+03, 9.98953653e-01, 1.16260743e-02]]),
+        [[6.00115286e+03, 9.98952601e-01, 1.16377640e-02]]),
         columns=columns, index=times)
     assert_frame_equal(out, expected)
 
@@ -1313,7 +1313,7 @@ def test_erbs_min_cos_zenith_max_zenith():
     # check default behavior under hardest condition
     out = irradiance.erbs(ghi=1.0, zenith=90, datetime_or_doy=times)
     expected = pd.DataFrame(np.array(
-        [[0., 1., 0.01162607]]),
+        [[0., 1., 0.01163776]]),
         columns=columns, index=times)
     assert_frame_equal(out, expected)
 

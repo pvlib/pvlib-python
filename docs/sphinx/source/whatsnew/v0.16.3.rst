@@ -25,6 +25,7 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
+* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
 
 
 Testing
@@ -47,3 +48,4 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* Durgaprasad M R (:ghuser:`durgaprasad-mr`)

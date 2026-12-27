@@ -1,3 +1,5 @@
+# HeliosGrid EU
+
 <img src="docs/sphinx/source/_images/pvlib_logo_horiz.png" width="600">
 
 <table>
@@ -110,6 +112,7 @@ use pvlib python in a published work, please cite:
   "pvlib iotools —- Open-source Python functions for seamless access to solar irradiance data."
   Solar Energy, 266, 112092, (2023).
   https://doi.org/10.1016/j.solener.2023.112092
+
 
 **Historical citation for pvlib python**
 

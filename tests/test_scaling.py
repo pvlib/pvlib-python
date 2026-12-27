@@ -221,3 +221,12 @@ def test_wvm_single_site(clear_sky_index):
     single_site = np.array([(0., 0.)])
     cs_sm, _, _ = scaling.wvm(clear_sky_index, single_site, cloud_speed, dt=dt)
     assert_almost_equal(cs_sm[5000:5005], clear_sky_index[5000:5005])
+
+
+def test_wvm_series_explicit_dt(clear_sky_index, positions):
+    # Passing an explicit dt to a pandas.Series must be honored instead of
+    # being overwritten by the (possibly unit-spaced) index. See GH #3025.
+    csi_series = pd.Series(clear_sky_index)
+    _, _, tm_series = scaling.wvm(csi_series, positions, cloud_speed, dt=60)
+    _, _, tm_array = scaling.wvm(clear_sky_index, positions, cloud_speed, dt=60)
+    assert np.allclose(tm_series, tm_array)

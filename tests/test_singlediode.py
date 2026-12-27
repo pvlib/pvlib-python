@@ -628,8 +628,6 @@ def test_bishop88_init_cond(method):
 
 @pytest.mark.parametrize('method', ['newton', 'brentq', chandrupatla])
 def test_bishop88_v_from_i_ideal_voc(method):
-    # with resistance_shunt=np.inf, Voc is the root at the upper end of the
-    # [0, estimate_voc] bracket, and rounding can put it just outside
     il, io, rs, a = np.meshgrid([1., 7.], [1e-10, 6e-9], [0., 0.1, 1.],
                                 [0.5, 1.5])
     voc = bishop88_v_from_i(0., il, io, rs, np.inf, a, method=method)

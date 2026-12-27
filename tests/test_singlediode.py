@@ -530,6 +530,17 @@ def test_bishop88_kwargs_fails(method, method_kwargs, bishop88_arguments):
                   **bishop88_arguments, method=method,
                   method_kwargs=method_kwargs)
 
+@pytest.mark.parametrize('method', ['banana'])
+def test_bishop88_fails(method, bishop88_arguments):
+    """test invalid method passed onto the solver"""
+    pytest.raises(NotImplementedError, bishop88_i_from_v,
+                  0, **bishop88_arguments, method=method)
+
+    pytest.raises(NotImplementedError, bishop88_v_from_i,
+                      0, **bishop88_arguments, method=method)
+
+    pytest.raises(NotImplementedError, bishop88_mpp,
+                      **bishop88_arguments, method=method)
 
 @pytest.mark.parametrize('method', ['newton', 'brentq', chandrupatla])
 def test_bishop88_full_output_kwarg(method, bishop88_arguments):

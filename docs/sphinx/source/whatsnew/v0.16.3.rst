@@ -30,6 +30,7 @@ Documentation
 Testing
 ~~~~~~~
 
+* Add tests for input validation in ``singlediode`` and ``solarposition``. (:issue:`3041`)
 
 Benchmarking
 ~~~~~~~~~~~~
@@ -47,3 +48,4 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* Himanshu (:ghuser:`0him007`)

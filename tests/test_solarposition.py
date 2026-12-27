@@ -112,6 +112,11 @@ def test_spa_c_physical_dst(expected_solpos, golden):
     expected_solpos.index = times
     assert_frame_equal(expected_solpos, ephem_data[expected_solpos.columns])
 
+def test_spa_python_invalid_how(golden_mst):
+    times = pd.date_range(datetime.datetime(2003, 10, 17, 12, 30, 30),
+                            periods=1, freq='D', tz=golden_mst.tz)
+    with pytest.raises(ValueError):
+        solarposition.spa_python(times, golden_mst.latitude, golden_mst.longitude, how='banana')
 
 def test_spa_python_numpy_physical(expected_solpos, golden_mst):
     times = pd.date_range(datetime.datetime(2003, 10, 17, 12, 30, 30),
@@ -182,6 +187,11 @@ def test_sun_rise_set_transit_spa(expected_rise_set_spa, golden, delta_t):
                        check_dtype=False  # ignore us/ns dtypes
                        )
 
+def test_sun_rise_set_transit_spa_naive_times(golden):
+    times = pd.date_range(datetime.datetime(2003, 10, 17, 12, 30, 30),
+                                periods=1, freq='D')
+    with pytest.raises(ValueError, match='times must be localized'):
+        solarposition.sun_rise_set_transit_spa(times, golden.latitude, golden.longitude)
 
 def test_sun_rise_set_transit_spa_local_day():
     # GH #2238: the "day of interest" is the *local* calendar day of each

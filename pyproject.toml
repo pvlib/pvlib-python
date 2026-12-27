@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 
 [project]
-name = "pvlib"
+name = "heliosgrid-eu"
 description = "A set of functions and classes for simulating the performance of photovoltaic energy systems."
 authors = [
     { name = "pvlib python Developers", email = "pvlib-admin@googlegroups.com" },

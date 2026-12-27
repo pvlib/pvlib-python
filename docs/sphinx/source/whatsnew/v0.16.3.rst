@@ -18,6 +18,10 @@ Bug fixes
 
 Enhancements
 ~~~~~~~~~~~~
+* Add ``dni_extra`` parameter to :py:func:`~pvlib.irradiance.erbs`, accepting
+  either numeric extraterrestrial irradiance or a method name string
+  (defaulting to ``'spencer'``), and make ``datetime_or_doy`` optional when
+  numeric ``dni_extra`` is provided. (:issue:`2655`, :pull:`2971`)
 
 
 Documentation
@@ -47,3 +51,4 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* :ghuser:`dhrubchatterjee16-lang`

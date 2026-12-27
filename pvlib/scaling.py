@@ -241,8 +241,8 @@ def _compute_wavelet(clearsky_index, dt=None):
     References
     ----------
     .. [1] M. Lave, J. Kleissl and J.S. Stein. A Wavelet-Based Variability
-       Model (WVM) for Solar PV Power Plants. IEEE Transactions on
-       Sustainable Energy, vol. 4, no. 2, pp. 501-509, 2013.
+       Model (WVM) for Solar PV Power Plants. IEEE Transactions on Sustainable
+       Energy, vol. 4, no. 2, pp. 501-509, 2013.
 
     .. [2] Wavelet Variability Model - Matlab Code:
        https://github.com/sandialabs/wvm
@@ -257,11 +257,12 @@ def _compute_wavelet(clearsky_index, dt=None):
         if dt is None:
             raise ValueError("dt must be specified for numpy type inputs.")
     else:  # flatten() succeeded, thus it's a pandas type, so get its dt
-        try:  # Assume it's a time series type index
-            dt = clearsky_index.index[1] - clearsky_index.index[0]
-            dt = dt.seconds + dt.microseconds/1e6
-        except AttributeError:  # It must just be a numeric index
-            dt = (clearsky_index.index[1] - clearsky_index.index[0])
+        if dt is None:
+            try:  # Assume it's a time series type index
+                dt = clearsky_index.index[1] - clearsky_index.index[0]
+                dt = dt.seconds + dt.microseconds/1e6
+            except AttributeError:  # It must just be a numeric index
+                dt = (clearsky_index.index[1] - clearsky_index.index[0])
 
     # Pad the series on both ends in time and place in a dataframe
     cs_long = np.pad(vals, (len(vals), len(vals)), 'symmetric')

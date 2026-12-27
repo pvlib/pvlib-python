@@ -15,6 +15,9 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
+* Fix :py:func:`pvlib.tools._get_sample_intervals` on DST transitions and
+  :py:func:`pvlib.soiling.kimber` on timezone-naive data.
+  (:issue:`2935`, :pull:`2937`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -47,3 +50,5 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* S B Pranay (:ghuser:`pranaysb`)
+* :ghuser:`aarmens702-hub`

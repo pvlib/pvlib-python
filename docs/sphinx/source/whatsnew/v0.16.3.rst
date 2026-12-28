@@ -15,7 +15,7 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
-* :py:func:`pvlib.pvsystem.sapm` now returns ``nan`` for ``v_mp`` and
+* :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
   ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)
 
 Enhancements

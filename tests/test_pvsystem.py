@@ -235,6 +235,20 @@ def test_retrieve_sam_databases():
         assert item_per_database[database] in data.columns
 
 
+def test_sapm_zero_irradiance(sapm_module_params):
+    # C2 < 0 and C3 < 0 used to give nan for v_mp and p_mp
+    module = dict(sapm_module_params)
+    module['C2'], module['C3'] = -0.15, -8.96
+
+    out = pvsystem.sapm(0, 25, module)
+    assert out['v_mp'] == 0
+    assert out['p_mp'] == 0
+
+    out = pvsystem.sapm(np.array([0., 0.]), np.array([25., np.nan]), module)
+    assert_allclose(out['v_mp'], [0, np.nan])
+    assert_allclose(out['p_mp'], [0, np.nan])
+
+
 def test_sapm(sapm_module_params):
 
     times = pd.date_range(start='2015-01-01', periods=5, freq='12h')

@@ -20,6 +20,8 @@ Bug fixes
   :py:func:`~pvlib.irradiance.poa_components` so that negative DNI does not
   produce positive beam irradiance when the sun is behind the plane of array.
   (:issue:`2903`, :pull:`3066`)
+* :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
+  ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -30,6 +32,7 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
+* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
 
 
 Testing
@@ -52,3 +55,5 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
+* Hardik Sachdeva (:ghuser:`hardik817`)
+* Durgaprasad M R (:ghuser:`durgaprasad-mr`)

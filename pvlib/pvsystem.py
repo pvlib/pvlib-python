@@ -2731,11 +2731,16 @@ def sapm(effective_irradiance, temp_cell, module, *, temperature_ref=25,
         module['Voco'] + cells_in_series * delta * logEe +
         Bvoco*(temp_cell - temperature_ref)))
 
-    out['v_mp'] = np.maximum(0, (
-        module['Vmpo'] +
-        module['C2'] * cells_in_series * delta * logEe +
-        module['C3'] * cells_in_series * ((delta * logEe) ** 2) +
-        Bvmpo*(temp_cell - temperature_ref)))
+    # inf - inf at zero irradiance is replaced below, so don't warn about it
+    with np.errstate(invalid='ignore'):
+        out['v_mp'] = np.maximum(0, (
+            module['Vmpo'] +
+            module['C2'] * cells_in_series * delta * logEe +
+            module['C3'] * cells_in_series * ((delta * logEe) ** 2) +
+            Bvmpo*(temp_cell - temperature_ref)))
+    # at zero irradiance the C2 and C3 terms can be +inf and -inf, giving nan
+    out['v_mp'] = np.where(Ee_eq_0 & ~np.isnan(temp_cell), 0,
+                           out['v_mp'])[()]
 
     out['p_mp'] = out['i_mp'] * out['v_mp']
 

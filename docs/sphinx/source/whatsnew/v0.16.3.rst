@@ -22,6 +22,8 @@ Bug fixes
   change. (:issue:`3026`, :pull:`3028`)
 * Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
    (:issue:`3067`, :pull:`3069`)
+* Correct the gradients returned by :py:func:`pvlib.singlediode.bishop88` when
+  ``breakdown_factor`` is not zero. (:issue:`3071`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -62,3 +64,4 @@ Contributors
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
 * Chahat Bhatia (:ghuser:`chahatbhatia-source`)
+* :ghuser:`PITYUS1997`

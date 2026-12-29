@@ -10,13 +10,8 @@ import requests
 from pvlib.iotools import get_pvgis_tmy, read_pvgis_tmy
 from pvlib.iotools import get_pvgis_hourly, read_pvgis_hourly
 from pvlib.iotools import get_pvgis_horizon
-from tests.conftest import (
-    TESTS_DATA_DIR,
-    RERUNS,
-    RERUNS_DELAY,
-    assert_frame_equal,
-    assert_series_equal,
-)
+from tests.conftest import TESTS_DATA_DIR, RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal, assert_series_equal
 
 
 # PVGIS Hourly tests

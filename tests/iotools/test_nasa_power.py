@@ -2,7 +2,8 @@ import pandas as pd
 import pytest
 import pvlib
 from requests.exceptions import HTTPError
-from tests.conftest import RERUNS, RERUNS_DELAY, assert_index_equal
+from tests.conftest import RERUNS, RERUNS_DELAY
+from pandas.testing import assert_index_equal
 
 
 @pytest.fixture

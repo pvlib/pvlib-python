@@ -14,7 +14,9 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
-
+* Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
+* :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
+  ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -27,10 +29,15 @@ Documentation
   and precipitable water). (:issue:`2259`, :pull:`3003`)
 * Add reverse transposition gallery example for
   :py:func:`pvlib.irradiance.gti_dirint`. (:pull:`3040`)
+* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
 
 
 Testing
 ~~~~~~~
+* Remove the ``assert_index_equal``, ``assert_series_equal`` and
+  ``assert_frame_equal`` wrappers from ``tests/conftest.py``; tests now use
+  :py:mod:`pandas.testing` directly and set tolerances explicitly.
+  (:issue:`2263`, :issue:`1491`, :pull:`2984`)
 
 
 Benchmarking
@@ -49,4 +56,6 @@ Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * Will Holmgren (:ghuser:`wholmgren`)
-
+* :ghuser:`musaaak`
+* Hardik Sachdeva (:ghuser:`hardik817`)
+* Durgaprasad M R (:ghuser:`durgaprasad-mr`)

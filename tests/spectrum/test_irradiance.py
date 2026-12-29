@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from pvlib import spectrum
 
-from tests.conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 
 
 def test_get_reference_spectra_am15g():

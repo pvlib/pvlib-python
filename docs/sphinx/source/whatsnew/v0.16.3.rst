@@ -20,6 +20,8 @@ Bug fixes
 * Correct an error in :py:func:`pvlib.irradiance.gti_dirint` that affects times when
   the angle of incidence is 90 degrees or more. The number of NaN values may also
   change. (:issue:`3026`, :pull:`3028`)
+* Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
+   (:issue:`3067`, :pull:`3069`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -59,3 +61,4 @@ Contributors
 * :ghuser:`musaaak`
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
+* Chahat Bhatia (:ghuser:`chahatbhatia-source`)

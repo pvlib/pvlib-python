@@ -1165,38 +1165,32 @@ def test_gti_dirint_data_error():
             surface_azimuth)
 
 
-def test_gti_dirint_gte_90_uses_kt_prime_gte_90():
-    # For AOI >= 90, _gti_dirint_gte_90 must pass kt_prime_gte_90 (the morning/
-    # afternoon mean for 65 < AOI < 80) to _dirint_from_dni_ktprime rather than
-    # the unphysical kt_prime left over from the AOI < 90 iteration.
+def test_gti_dirint_gte_90():
+    # GH3026: for AOI >= 90, kt_prime is the average for 65 < AOI < 80 in the
+    # same morning or afternoon
     times = pd.DatetimeIndex(
-        ['2023-06-21T06:00Z', '2023-06-21T07:30Z', '2023-06-21T12:00Z'])
-    poa_global = pd.Series([50.0, 260.0, 950.0], index=times)
-    aoi = pd.Series([90.4, 72.0, 16.5], index=times)
-    zenith = pd.Series([75.5, 60.0, 16.5], index=times)
-    azimuth = pd.Series([70.0, 85.0, 180.0], index=times)
-    surface_tilt = 40
-    surface_azimuth = 180
+        ['2014-06-24T06:15-0700', '2014-06-24T07:15-0700',
+         '2014-06-24T07:45-0700', '2014-06-24T16:45-0700',
+         '2014-06-24T17:30-0700', '2014-06-24T18:45-0700'])
+    poa_global = np.array([22, 204, 324, 342, 196, 17])
+    aoi = np.array([92, 78, 71, 66, 76, 94])
+    zenith = np.array([80, 68, 62, 57, 66, 82])
+    azimuth = np.array([69, 76, 79, 279, 284, 292])
 
-    out = irradiance.gti_dirint(
-        poa_global, aoi, zenith, azimuth, times, surface_tilt, surface_azimuth)
+    output = irradiance.gti_dirint(
+        poa_global, aoi, zenith, azimuth, times, surface_tilt=30,
+        surface_azimuth=180)
 
-    # Recompute the expected AOI >= 90 DNI using kt_prime_gte_90 for both
-    # DISC and DIRINT (Marion 2015 Section 2.2).
-    _, _, _, kt_prime = irradiance._gti_dirint_lt_90(
-        poa_global, aoi, aoi < 90, zenith, azimuth, times,
-        surface_tilt, surface_azimuth)
-    kt_prime_gte_90 = irradiance._gti_dirint_gte_90_kt_prime(
-        aoi, zenith, azimuth, times, kt_prime)
-    I0 = irradiance.get_extra_radiation(times, 1370, 'spencer')
-    am = irradiance.atmosphere.get_relative_airmass(zenith, model='kasten1966')
-    am = irradiance.atmosphere.get_absolute_airmass(am, 101325.)
-    kt = kt_prime_gte_90 * irradiance._kt_kt_prime_factor(am)
-    disc_dni = np.maximum(irradiance._disc_kn(kt, am)[0] * I0, 0)
-    expected_dni = irradiance._dirint_from_dni_ktprime(
-        disc_dni, kt_prime_gte_90, zenith, False, None)
-
-    assert_allclose(out['dni'].iloc[0], expected_dni.iloc[0])
+    # calculated with pvlib after fixing GH3026
+    expected = pd.DataFrame(array(
+        [[83., 352., 22.],
+         [268., 256., 172.],
+         [421., 644., 119.],
+         [405., 340., 220.],
+         [249., 207., 165.],
+         [40., 159., 18.]]),
+        columns=['ghi', 'dni', 'dhi'], index=times)
+    assert_frame_equal(output, expected, atol=1, rtol=0)
 
 
 def test_erbs():

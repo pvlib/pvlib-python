@@ -90,8 +90,22 @@ def test_fit_desoto_sandia(cec_params_cansol_cs5p_220p):
     assert np.allclose(modeled[params.keys()].values,
                        expected[params.keys()].values, rtol=5e-2)
     assert_allclose(result['dEgdT'], -0.0002677)
-    assert_allclose(result['EgRef'], 1.3112547292120638)
+    assert_allclose(result['EgRef'], 1.1174113384505832, rtol=1e-5)
     assert_allclose(result['cells_in_series'], specs['cells_in_series'])
+
+    # verify fitted parameters accurately reproduce high-temperature power
+    fit_keys = ['a_ref', 'I_L_ref', 'I_o_ref', 'R_sh_ref', 'R_s', 'EgRef',
+                'dEgdT']
+    fit_params = {k: result[k] for k in fit_keys}
+    p_true = pvsystem.singlediode(
+        *pvsystem.calcparams_desoto(1000., 65., alpha_sc=specs['alpha_sc'],
+                                    **params)
+    )['p_mp']
+    p_fit = pvsystem.singlediode(
+        *pvsystem.calcparams_desoto(1000., 65., alpha_sc=specs['alpha_sc'],
+                                    **fit_params)
+    )['p_mp']
+    assert_allclose(p_fit, p_true, rtol=1e-2)
 
 
 def test_fit_desoto_batzelis():

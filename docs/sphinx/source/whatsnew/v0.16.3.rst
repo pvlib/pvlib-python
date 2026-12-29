@@ -17,6 +17,8 @@ Bug fixes
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
 * :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
   ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)
+* Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
+   (:issue:`3067`, :pull:`3069`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -56,3 +58,4 @@ Contributors
 * :ghuser:`musaaak`
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
+* Chahat Bhatia (:ghuser:`chahatbhatia-source`)

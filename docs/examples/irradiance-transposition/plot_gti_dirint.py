@@ -2,39 +2,34 @@
 Reverse transposition with GTI-DIRINT
 =====================================
 
-Estimating GHI, DNI and DHI from plane-of-array irradiance, and where the
-method has difficulty.
+Estimate GHI, DNI and DHI from plane-of-array irradiance.
 """
 
 # %%
 #
 # Introduction
 # ------------
-# :py:func:`pvlib.irradiance.gti_dirint` implements the GTI-DIRINT model
-# [1]_, which estimates GHI, DNI and DHI from global tilted irradiance (GTI),
-# also called plane-of-array (POA) global irradiance. It adapts the DIRINT
-# decomposition model [2]_ and uses one of two methods, depending on the
-# angle of incidence (AOI) of beam irradiance on the tilted plane:
+# When irradiance is measured on a tilted plane, it can be useful to
+# estimate the GHI, DNI and DHI that produced it. This is called reverse
+# transposition. The GTI-DIRINT model [1]_ does this by modifying the DIRINT
+# model [2]_ to start from plane-of-array (POA) irradiance instead of GHI.
+# It is available in pvlib as :py:func:`pvlib.irradiance.gti_dirint`.
 #
-# * AOI < 90°: the clearness index is calculated from GTI and the AOI, and
-#   DIRINT gives DNI and DHI. These are transposed back to the tilted plane
-#   with the Perez model, and the GTI used as input is adjusted until the
-#   modeled GTI is within 1 W/m² of the measured GTI, or for at most 30
-#   iterations (Section 2.1 of [1]_).
-# * AOI ≥ 90°: the plane receives no beam irradiance. DIRINT estimates DNI
-#   from the average zenith-independent clearness index (Kt′) of the same
-#   morning or afternoon, taken at times when AOI is between 65° and 80°.
-#   DHI then follows from assuming that GTI is isotropic sky diffuse plus
-#   ground-reflected irradiance (Section 2.2 of [1]_).
+# The model has two parts, depending on the angle of incidence (AOI):
 #
-# The :py:func:`~pvlib.irradiance.gti_dirint` documentation warns that
-# performance is poor when AOI is greater than about 80° and POA irradiance
-# is greater than about 200 W/m².
+# * If AOI is less than 90°, the model estimates DNI and DHI, transposes them
+#   back to the tilted plane, and compares the result to the measured POA
+#   irradiance. It adjusts the input and tries again until the two are within
+#   1 W/m² or it reaches 30 iterations.
+# * If AOI is 90° or more, the POA irradiance has no direct component to work
+#   with. Instead, the model assumes that sky conditions are similar to those
+#   earlier or later in the same morning or afternoon, when AOI was between
+#   65° and 80°.
+#
 #
 # This example uses the same weather data and array orientation as
 # :ref:`sphx_glr_gallery_irradiance-transposition_plot_rtranpose_year.py`,
-# which demonstrates a different reverse transposition method,
-# :py:func:`pvlib.irradiance.ghi_from_poa_driesse_2024`.
+# which demonstrates the Driesse reverse transposition method.
 #
 # References
 # ----------
@@ -70,8 +65,8 @@ from pvlib.irradiance import (aoi,
 
 # %%
 #
-# Read a TMY3 file containing weather data, shift the timestamps to the
-# middle of the hour and calculate sun positions.
+# Read a TMY3 file, shift the timestamps to the middle of the hour, and
+# calculate solar position.
 #
 
 PVLIB_DIR = pvlib.__path__[0]
@@ -88,15 +83,13 @@ solpos = loc.get_solarposition(df.index)
 
 # %%
 #
-# Calculate POA global irradiance on an array tilted 30 degrees and oriented
-# 30 degrees east of south (forward transposition).
+# First we calculate POA irradiance for an array tilted 30 degrees and facing
+# 30 degrees east of south.
 #
-# To isolate the errors of the reverse step, use the same transposition
-# inputs that :py:func:`~pvlib.irradiance.gti_dirint` uses internally: the
-# Perez model, extraterrestrial irradiance from a solar constant of
-# 1370 W/m², and Kasten (1966) air mass at the default pressure of
-# 101325 Pa. ``gti_dirint`` expects the true (not refraction-corrected) solar
-# zenith angle, so use it in both directions.
+# We only want to see errors from the reverse transposition, so we use the
+# same Perez model inputs that ``gti_dirint`` uses internally: a solar
+# constant of 1370 W/m² and airmass from the Kasten (1966) model. Note that
+# ``gti_dirint`` expects the true zenith, not the apparent zenith.
 #
 
 TILT = 30
@@ -105,7 +98,7 @@ ALBEDO = 0.25
 
 
 def transpose(irradiance, solpos):
-    """POA global irradiance and AOI, with gti_dirint's Perez inputs."""
+    """Calculate POA irradiance and AOI."""
     dni_extra = get_extra_radiation(irradiance.index, solar_constant=1370,
                                     method='spencer')
     airmass = get_absolute_airmass(
@@ -124,20 +117,17 @@ df['poa_global'], df['aoi'] = transpose(df, solpos)
 
 # %%
 #
-# Now estimate GHI, DNI and DHI from POA global. ``gti_dirint`` is fast
-# enough to process the whole year, and it needs a continuous time series:
-# DIRINT uses changes in Kt′ between neighboring hours, and each hour with
-# AOI ≥ 90° uses Kt′ from other hours of the same morning or afternoon.
+# Now estimate GHI, DNI and DHI from the POA irradiance. ``gti_dirint`` is
+# fast enough to run on the whole year. It needs a continuous time series
+# because each estimate also depends on the data around it.
 #
-# ``gti_dirint`` warns about times where the iteration does not converge.
-# The count includes night and twilight hours, when the sun is below the
-# horizon but AOI is less than 90°. Here we print only the count.
+# The function warns if some of the points do not converge. Some of these are
+# at night, so here we only print the number of points.
 #
 
 
 def run_gti_dirint(poa_global, angle, solpos):
-    """Run gti_dirint, printing only the count from its convergence
-    warning."""
+    """Run gti_dirint and print the number of points that didn't converge."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
         estimate = gti_dirint(poa_global, angle,
@@ -158,15 +148,10 @@ print('Elapsed time for gti_dirint: %.1f s' % (finish - start))
 
 # %%
 #
-# Compare the estimates with the original values, grouped into three AOI
-# regions: below 80°, between 80° and 90° where the documentation warns of
-# poor performance, and 90° or more where ``gti_dirint`` uses its alternate
-# method.
-#
-# Only daytime hours with solar zenith below 85° are included. With hourly
-# data, the sun position at mid-hour represents the first and last hours of
-# the day poorly, and ``gti_dirint`` returns NaN DNI and DHI when the sun is
-# below the horizon.
+# Next, compare the estimates to the original values for three ranges of AOI:
+# less than 80°, 80° to 90°, and 90° or more. We only use times with solar
+# zenith less than 85° because hourly data do not work well around sunrise and
+# sunset.
 #
 
 REGION_LABELS = ['AOI < 80°', '80° ≤ AOI < 90°', 'AOI ≥ 90°']
@@ -179,8 +164,7 @@ def aoi_region(angle):
 
 
 def region_patches():
-    """Legend entries for the shaded regions, outlined so they stay visible
-    with the light shading."""
+    """Legend entries for the shaded AOI ranges."""
     return [Patch(facecolor=to_rgba(color, REGION_ALPHA), edgecolor=color,
                   label=label)
             for label, color in REGION_COLORS.items()]
@@ -207,8 +191,7 @@ print(summary.round(1).to_string())
 
 # %%
 #
-# This graph shows the estimated values vs. the original values, color-coded
-# by AOI as in the other example.
+# Plot the estimated values against the original values, colored by AOI.
 #
 
 sorted_df = df[daytime].sort_values('aoi')
@@ -219,7 +202,6 @@ for ax, name in zip(axes, ['ghi', 'dni']):
     estimated = estimate.loc[sorted_df.index, name]
     pc = ax.scatter(original, estimated, c=sorted_df['aoi'], s=10,
                     cmap='jet', vmin=60, vmax=120, alpha=0.5)
-    # identical limits and equal aspect put the 1:1 line at 45 degrees
     upper = 1.02 * max(original.max(), estimated.max())
     ax.plot([0, upper], [0, upper], 'k--', lw=1)
     ax.set_xlim(0, upper)
@@ -233,8 +215,8 @@ plt.show()
 
 # %%
 #
-# Plotting the errors against AOI shows the three regions. Red marks along
-# the zero line show hours where ``gti_dirint`` returned NaN.
+# The pattern is easier to see if we plot the errors against AOI. Any hours
+# where ``gti_dirint`` returned NaN are marked in red.
 #
 
 fig, axes = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
@@ -259,19 +241,16 @@ plt.show()
 #
 # A clear day at 5-minute resolution
 # ----------------------------------
-# With hourly data, only one or two hours a day fall in each of the 80°–90°
-# and ≥ 90° regions at this orientation. Data at 5-minute resolution, the
-# shortest interval Marion evaluated [1]_, show how the estimates change as
-# AOI passes through the regions during a day. Clear-sky irradiance for the
-# same location stands in for the original values here.
+# With hourly data, only a few points per day have AOI greater than 80°. For a
+# closer look, we can repeat the calculation for a single clear day at 5-minute
+# resolution. Here the original values are from a clear-sky model.
 #
 
 IRRADIANCE_COLORS = {'ghi': 'C0', 'dni': 'C2', 'dhi': 'C3'}
 
 
 def plot_day(ax, original, estimated, angle, solar_zenith, step):
-    """Plot original (dashed) and estimated (solid) irradiance for one day,
-    shading the 80°-90° and ≥ 90° AOI regions while the sun is up."""
+    """Plot original and estimated irradiance for one day."""
     for name, color in IRRADIANCE_COLORS.items():
         ax.plot(original.index, original[name], color=color, ls='--',
                 label=f'{name.upper()} (original)')
@@ -282,7 +261,7 @@ def plot_day(ax, original, estimated, angle, solar_zenith, step):
     half_step = pd.Timedelta(step) / 2
     for label, color in REGION_COLORS.items():
         in_region = (regions == label) & sun_up
-        # shade each run of consecutive times as one span
+        # shade consecutive times together
         run_id = (in_region != in_region.shift()).cumsum()[in_region]
         for _, run in run_id.groupby(run_id):
             ax.axvspan(run.index[0] - half_step, run.index[-1] + half_step,
@@ -318,21 +297,19 @@ plt.show()
 
 # %%
 #
-# In the middle of the day, most of the difference between the estimated
-# and clear-sky DNI comes from DIRINT itself:
-# :py:func:`~pvlib.irradiance.dirint` applied to the clear-sky GHI gives
-# similar DNI. In the 80°–90° region late in the day, the estimates depart
-# substantially from the original values. At AOI ≥ 90°, the alternate method
-# takes over.
+# The estimated DNI is too low in the middle of the day. Most of this comes
+# from the DIRINT model itself, and :py:func:`~pvlib.irradiance.dirint` gives
+# similar results when used with the clear-sky GHI. The estimates are much
+# worse late in the day, when AOI is between 80° and 90°.
 #
 
 # %%
 #
 # A partly cloudy day
 # -------------------
-# Back to the hourly TMY data: the same AOI regions on a partly cloudy day.
-# The 18:30 hour has AOI ≥ 90°, so its estimates come from the alternate
-# method.
+# Now look at a partly cloudy day in the hourly TMY data. AOI is greater than
+# 90° after 18:00, so those estimates depend on conditions earlier in the
+# afternoon.
 #
 
 day = '1990-06-15'
@@ -348,12 +325,7 @@ plt.show()
 #
 # Notes
 # -----
-# * Estimates for AOI between about 80° and 90° are poor, as the
-#   :py:func:`~pvlib.irradiance.gti_dirint` documentation warns.
-# * Estimates for AOI ≥ 90° need times earlier or later in the same morning
-#   or afternoon with AOI between 65° and 80°. Mornings and afternoons are
-#   grouped by the calendar date of ``times``, so use timestamps in local
-#   time.
-# * Real POA measurements will show larger errors than seen here, because
-#   errors from the forward and reverse transposition models will both be
-#   present.
+# * Expect larger errors with real measurements. In this example the same
+#   transposition model was used in both directions.
+# * Use local time for ``times``. When AOI is 90° or more, ``gti_dirint``
+#   looks for other data from the same calendar date.

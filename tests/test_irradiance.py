@@ -661,8 +661,11 @@ def test_get_total_irradiance_albedo(
 def test_beam_component_negative_dni():
     # Sun behind plane of array (aoi > 90) with negative DNI -> 0
     assert irradiance.beam_component(90, 180, 60, 0, -10) == 0
-    # Sun in front of plane of array (aoi < 90) with negative DNI -> propagates
-    assert irradiance.beam_component(0, 180, 0, 180, -10) == -10
+    # Sun in front of plane of array (aoi = 60) with negative DNI
+    assert_allclose(irradiance.beam_component(0, 180, 60, 180, -10), -5)
+    # Sun parallel to plane of array (aoi = 90)
+    assert_allclose(irradiance.beam_component(0, 180, 90, 180, -10),
+                    0, atol=1e-12)
     # pandas.Series input
     dni = pd.Series([-10, -10])
     zenith = pd.Series([60, 0])

@@ -33,6 +33,25 @@ following these core guidelines is essential:
   contributing guidelines.
 
 
+.. _guidance-for-using-ai:
+
+Guidance for using AI
+~~~~~~~~~~~~~~~~~~~~~
+If you are using AI, these rules are mandatory:
+
+* If your AI finds an issue, open an issue and wait for a maintainer to
+  invite a PR. We will close PRs that are not invited.
+* Many issues identified by AI are not meaningful. Don't take offense if we
+  close the issue without inviting a PR.
+* Your PR must include the checklist.
+* You must edit your PR comments. We will close PRs that use multiple
+  paragraphs to explain what you are doing. You didn't take time to edit,
+  maintainers won't take time to read it.
+
+Instructions for AI coding agents are in
+`AGENTS.md <https://github.com/pvlib/pvlib-python/blob/main/AGENTS.md>`_.
+
+
 .. _easy-ways-to-contribute:
 
 Easy ways to contribute

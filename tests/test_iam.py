@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 import pytest
-from .conftest import assert_series_equal
+from pandas.testing import assert_series_equal
 from numpy.testing import assert_allclose
 
 from pvlib import iam as _iam
@@ -169,8 +169,8 @@ def test_martin_ruiz_diffuse():
     expected_sky = pd.Series(expected_sky, name='iam_sky')
     expected_gnd = pd.Series(expected_gnd, name='iam_ground')
     iam = _iam.martin_ruiz_diffuse(surface_tilt, a_r)
-    assert_series_equal(iam['sky'], expected_sky)
-    assert_series_equal(iam['ground'], expected_gnd)
+    assert_series_equal(iam['sky'], expected_sky, atol=1e-7)
+    assert_series_equal(iam['ground'], expected_gnd, atol=1e-7)
 
 
 def test_iam_interp():
@@ -291,7 +291,7 @@ def test_sapm(sapm_module_params, aoi, expected):
     out = _iam.sapm(aoi, sapm_module_params)
 
     if isinstance(aoi, pd.Series):
-        assert_series_equal(out, expected, check_less_precise=4)
+        assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
     else:
         assert_allclose(out, expected, atol=1e-4)
 

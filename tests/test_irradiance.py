@@ -1165,6 +1165,34 @@ def test_gti_dirint_data_error():
             surface_azimuth)
 
 
+def test_gti_dirint_gte_90():
+    # GH3026: for AOI >= 90, kt_prime is the average for 65 < AOI < 80 in the
+    # same morning or afternoon
+    times = pd.DatetimeIndex(
+        ['2014-06-24T06:15-0700', '2014-06-24T07:15-0700',
+         '2014-06-24T07:45-0700', '2014-06-24T16:45-0700',
+         '2014-06-24T17:30-0700', '2014-06-24T18:45-0700'])
+    poa_global = np.array([22, 204, 324, 342, 196, 17])
+    aoi = np.array([92, 78, 71, 66, 76, 94])
+    zenith = np.array([80, 68, 62, 57, 66, 82])
+    azimuth = np.array([69, 76, 79, 279, 284, 292])
+
+    output = irradiance.gti_dirint(
+        poa_global, aoi, zenith, azimuth, times, surface_tilt=30,
+        surface_azimuth=180)
+
+    # calculated with pvlib after fixing GH3026
+    expected = pd.DataFrame(array(
+        [[83., 352., 22.],
+         [268., 256., 172.],
+         [421., 644., 119.],
+         [405., 340., 220.],
+         [249., 207., 165.],
+         [40., 159., 18.]]),
+        columns=['ghi', 'dni', 'dhi'], index=times)
+    assert_frame_equal(output, expected, atol=1, rtol=0)
+
+
 def test_erbs():
     index = pd.DatetimeIndex(['20190101']*3 + ['20190620'])
     ghi = pd.Series([0, 50, 1000, 1000], index=index)

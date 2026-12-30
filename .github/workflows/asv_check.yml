@@ -23,8 +23,9 @@ jobs:
       - name: Install Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.11'  # keep synced with asv.conf.json
-
+          python-version: |  # keep synced with asv.conf.json
+              '3.11'
+              '3.14'
       - name: Install asv
         run: pip install asv==0.6.4
 

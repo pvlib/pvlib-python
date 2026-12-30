@@ -267,10 +267,16 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
     -------
     beam : numeric
         Beam component. [Wm⁻²]
+
+    Notes
+    ------
+    Beam irradiance set to zero when AOI > 90°. Negative DNI values
+    are not clipped and will result in negative beam irradiance when
+    AOI < 90°.
     """
-    beam = dni * aoi_projection(surface_tilt, surface_azimuth,
-                                solar_zenith, solar_azimuth)
-    beam = np.maximum(beam, 0)
+    beam = dni * np.maximum(
+        aoi_projection(surface_tilt, surface_azimuth,
+                       solar_zenith, solar_azimuth), 0)
 
     return beam
 
@@ -545,7 +551,9 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
 
     Notes
     ------
-    Negative beam irradiation due to AOI > 90° or AOI < 0° is set to zero.
+    Beam irradiance is set to zero when AOI > 90°. Negative DNI values
+    are not clipped and will result in negative beam irradiance when
+    AOI < 90°.
     '''
 
     if isinstance(poa_sky_diffuse, dict):
@@ -558,7 +566,7 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
         sky_components = {}
         total_poa_sky_diffuse = poa_sky_diffuse
 
-    poa_direct = np.maximum(dni * np.cos(np.radians(aoi)), 0)
+    poa_direct = dni * np.maximum(np.cos(np.radians(aoi)), 0)
     poa_diffuse = total_poa_sky_diffuse + poa_ground_diffuse
     poa_global = poa_direct + poa_diffuse
 
@@ -2682,8 +2690,8 @@ def _gti_dirint_gte_90(poa_global, aoi, solar_zenith, solar_azimuth,
     kt = kt_prime_gte_90 * _kt_kt_prime_factor(airmass)
     disc_dni = np.maximum(_disc_kn(kt, airmass)[0] * I0, 0)
 
-    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime, solar_zenith,
-                                          False, temp_dew)
+    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime_gte_90,
+                                          solar_zenith, False, temp_dew)
 
     dni_gte_90_proj = dni_gte_90 * tools.cosd(solar_zenith)
     cos_surface_tilt = tools.cosd(surface_tilt)
@@ -3908,6 +3916,10 @@ def louche(ghi, solar_zenith, datetime_or_doy, max_zenith=90):
     datetime_or_doy : numeric, pandas.DatetimeIndex
         Day of year or array of days of year e.g.
         pd.DatetimeIndex.day_of_year, or pd.DatetimeIndex.
+
+    max_zenith : numeric, default 90
+        Maximum value of zenith to allow in DNI calculation. DNI will be
+        set to 0 for times with zenith values greater than ``max_zenith``. [°]
 
     Returns
     -------

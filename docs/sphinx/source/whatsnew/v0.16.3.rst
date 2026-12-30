@@ -20,6 +20,19 @@ Bug fixes
 * :py:func:`pvlib.soiling.kimber` no longer raises a ``KeyError`` when
   ``manual_wash_dates`` are used with intraday rainfall indexes. (:issue:`3052`)
 
+* Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
+* Beam irradiance product is now set to 0 in
+  :py:func:`~pvlib.irradiance.beam_component` and
+  :py:func:`~pvlib.irradiance.poa_components` when the sun is behind the
+  plane of array.
+  (:issue:`2903`, :pull:`3066`)
+* :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
+  ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)
+* Correct an error in :py:func:`pvlib.irradiance.gti_dirint` that affects times when
+  the angle of incidence is 90 degrees or more. The number of NaN values may also
+  change. (:issue:`3026`, :pull:`3028`)
+* Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
+   (:issue:`3067`, :pull:`3069`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -30,10 +43,15 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
+* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
 
 
 Testing
 ~~~~~~~
+* Remove the ``assert_index_equal``, ``assert_series_equal`` and
+  ``assert_frame_equal`` wrappers from ``tests/conftest.py``; tests now use
+  :py:mod:`pandas.testing` directly and set tolerances explicitly.
+  (:issue:`2263`, :issue:`1491`, :pull:`2984`)
 
 
 Benchmarking
@@ -52,4 +70,7 @@ Contributors
 ~~~~~~~~~~~~
 * Athul A (:ghuser:`Athul-205`)
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
-
+* :ghuser:`musaaak`
+* Hardik Sachdeva (:ghuser:`hardik817`)
+* Durgaprasad M R (:ghuser:`durgaprasad-mr`)
+* Chahat Bhatia (:ghuser:`chahatbhatia-source`)

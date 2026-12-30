@@ -10,12 +10,8 @@ from numpy.testing import (assert_almost_equal,
                            assert_allclose)
 from pvlib import irradiance, albedo
 
-from .conftest import (
-    assert_frame_equal,
-    assert_series_equal,
-    requires_ephem,
-    requires_numba,
-)
+from .conftest import requires_ephem, requires_numba
+from pandas.testing import assert_frame_equal, assert_series_equal
 
 from pvlib._deprecation import pvlibDeprecationWarning
 
@@ -178,7 +174,7 @@ def test_isotropic_components(irrad_data):
     # pandas
     result = irradiance.isotropic(
         40, irrad_data['dhi'], return_components=True)
-    assert_frame_equal(result, expected, check_less_precise=4)
+    assert_frame_equal(result, expected, rtol=1e-3, atol=1e-3)
     # numpy
     result = irradiance.isotropic(
         40, irrad_data['dhi'].to_numpy(), return_components=True)
@@ -256,7 +252,7 @@ def test_haydavies_components(irrad_data, ephem_data, dni_et):
         40, 180, irrad_data['dhi'], irrad_data['dni'], dni_et,
         ephem_data['apparent_zenith'], ephem_data['azimuth'],
         return_components=True)
-    assert_frame_equal(result, expected, check_less_precise=4)
+    assert_frame_equal(result, expected, rtol=1e-3, atol=1e-3)
     # numpy
     result = irradiance.haydavies(
         40, 180, irrad_data['dhi'].values, irrad_data['dni'].values, dni_et,
@@ -299,7 +295,7 @@ def test_reindl_components(irrad_data, ephem_data, dni_et):
         40, 180, irrad_data['dhi'], irrad_data['dni'], irrad_data['ghi'],
         dni_et, ephem_data['apparent_zenith'], ephem_data['azimuth'],
         return_components=True)
-    assert_frame_equal(result, expected, check_less_precise=4)
+    assert_frame_equal(result, expected, rtol=1e-3, atol=1e-3)
     # numpy
     result = irradiance.reindl(
         40, 180, irrad_data['dhi'].to_numpy(), irrad_data['dni'].to_numpy(),
@@ -338,7 +334,7 @@ def test_perez(irrad_data, ephem_data, dni_et, relative_airmass):
     expected = pd.Series(np.array(
         [0.,   31.46046871,  np.nan,   45.45539877]),
         index=irrad_data.index)
-    assert_series_equal(out, expected, check_less_precise=2)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_driesse(irrad_data, ephem_data, dni_et, relative_airmass):
@@ -350,7 +346,7 @@ def test_perez_driesse(irrad_data, ephem_data, dni_et, relative_airmass):
     expected = pd.Series(np.array(
         [0.,   29.991,  np.nan,   47.397]),
         index=irrad_data.index)
-    assert_series_equal(out, expected, check_less_precise=2)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_driesse_airmass(irrad_data, ephem_data, dni_et):
@@ -363,7 +359,7 @@ def test_perez_driesse_airmass(irrad_data, ephem_data, dni_et):
     expected = pd.Series(np.array(
         [0.,   29.991,  np.nan,   47.397]),
         index=irrad_data.index)
-    assert_series_equal(out, expected, check_less_precise=2)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_components(irrad_data, ephem_data, dni_et, relative_airmass):
@@ -387,8 +383,8 @@ def test_perez_components(irrad_data, ephem_data, dni_et, relative_airmass):
     sum_components = out.iloc[:, 1:].sum(axis=1)
     sum_components.name = 'poa_sky_diffuse'
 
-    assert_frame_equal(out, expected, check_less_precise=2)
-    assert_series_equal(sum_components, expected_for_sum, check_less_precise=2)
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
+    assert_series_equal(sum_components, expected_for_sum, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_driesse_components(irrad_data, ephem_data, dni_et,
@@ -414,8 +410,8 @@ def test_perez_driesse_components(irrad_data, ephem_data, dni_et,
     sum_components = out.iloc[:, 1:].sum(axis=1)
     sum_components.name = 'poa_sky_diffuse'
 
-    assert_frame_equal(out, expected, check_less_precise=2)
-    assert_series_equal(sum_components, expected_for_sum, check_less_precise=2)
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
+    assert_series_equal(sum_components, expected_for_sum, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_negative_horizon():
@@ -461,8 +457,8 @@ def test_perez_negative_horizon():
     sum_components = out.iloc[:, 1:].sum(axis=1)
     sum_components.name = 'poa_sky_diffuse'
 
-    assert_frame_equal(out, expected, check_less_precise=2)
-    assert_series_equal(sum_components, expected_for_sum, check_less_precise=2)
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
+    assert_series_equal(sum_components, expected_for_sum, rtol=1e-3, atol=1e-3)
 
 
 def test_perez_arrays(irrad_data, ephem_data, dni_et, relative_airmass):
@@ -566,7 +562,7 @@ def test_get_sky_diffuse_missing_airmass(irrad_data, ephem_data, dni_et):
     expected = pd.Series(np.array(
         [0., 31.46046871, np.nan, 45.45539877]),
         index=irrad_data.index)
-    assert_series_equal(out, expected, check_less_precise=2)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_campbell_norman():
@@ -656,6 +652,46 @@ def test_get_total_irradiance_albedo(
     assert total.columns.tolist() == ['poa_global', 'poa_direct',
                                       'poa_diffuse', 'poa_sky_diffuse',
                                       'poa_ground_diffuse']
+
+
+def test_beam_component_negative_dni():
+    # Sun behind plane of array (aoi > 90) with negative DNI -> 0
+    assert irradiance.beam_component(90, 180, 60, 0, -10) == 0
+    # Sun in front of plane of array (aoi = 60) with negative DNI
+    assert_allclose(irradiance.beam_component(0, 180, 60, 180, -10), -5)
+    # Sun parallel to plane of array (aoi = 90)
+    assert_allclose(irradiance.beam_component(0, 180, 90, 180, -10),
+                    0, atol=1e-12)
+    # pandas.Series input
+    dni = pd.Series([-10, -10])
+    zenith = pd.Series([60, 0])
+    azimuth = pd.Series([0, 180])
+    tilt = pd.Series([90, 0])
+    surf_az = pd.Series([180, 180])
+    expected = pd.Series([0.0, -10.0])
+    pd.testing.assert_series_equal(
+        irradiance.beam_component(tilt, surf_az, zenith, azimuth, dni),
+        expected,
+    )
+
+
+def test_poa_components_negative_dni():
+    # Sun behind plane of array (aoi > 90) with negative DNI -> 0
+    res_behind = irradiance.poa_components(120, -10, 50, 10)
+    assert res_behind['poa_direct'] == 0
+    # Sun in front of plane of array (aoi < 90) with negative DNI -> propagates
+    res_front = irradiance.poa_components(0, -10, 50, 10)
+    assert res_front['poa_direct'] == -10
+    # pandas.Series input
+    aoi = pd.Series([120, 0])
+    dni = pd.Series([-10, -10])
+    sky = pd.Series([50, 50])
+    ground = pd.Series([10, 10])
+    res_series = irradiance.poa_components(aoi, dni, sky, ground)
+    pd.testing.assert_series_equal(
+        res_series['poa_direct'],
+        pd.Series([0.0, -10.0], name='poa_direct'),
+    )
 
 
 @pytest.mark.parametrize('model', ['isotropic', 'klucher',
@@ -798,8 +834,8 @@ def test_disc_value(pressure, expected):
     out = irradiance.disc(ghi, zenith, times, pressure=pressure)
     expected_values = np.array(expected)
     expected = pd.DataFrame(expected_values, columns=columns, index=times)
-    # check the pandas dataframe. check_less_precise is weird
-    assert_frame_equal(out, expected, check_less_precise=True)
+    # check the pandas dataframe
+    assert_frame_equal(out, expected, rtol=1e-3, atol=1e-3)
     # use np.assert_allclose to check values more clearly
     assert_allclose(out.values, expected_values, atol=1e-5)
 
@@ -988,17 +1024,17 @@ def test_dirint_min_cos_zenith_max_zenith():
 
     out = irradiance.dirint(ghi, solar_zenith, times, max_zenith=90)
     expected = pd.Series([0.0, 0.0], index=times, name='dni')
-    assert_series_equal(out, expected, check_less_precise=True)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
     out = irradiance.dirint(ghi, solar_zenith, times, min_cos_zenith=0,
                             max_zenith=90)
     expected = pd.Series([0.0, 144.264507], index=times, name='dni')
-    assert_series_equal(out, expected, check_less_precise=True)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
     out = irradiance.dirint(ghi, solar_zenith, times, min_cos_zenith=0,
                             max_zenith=100)
     expected = pd.Series([0.0, 144.264507], index=times, name='dni')
-    assert_series_equal(out, expected, check_less_precise=True)
+    assert_series_equal(out, expected, rtol=1e-3, atol=1e-3)
 
 
 def test_ghi_from_poa_driesse(mocker):
@@ -1167,6 +1203,34 @@ def test_gti_dirint_data_error():
         irradiance.gti_dirint(
             poa_global, aoi, zenith, azimuth, times, surface_tilt,
             surface_azimuth)
+
+
+def test_gti_dirint_gte_90():
+    # GH3026: for AOI >= 90, kt_prime is the average for 65 < AOI < 80 in the
+    # same morning or afternoon
+    times = pd.DatetimeIndex(
+        ['2014-06-24T06:15-0700', '2014-06-24T07:15-0700',
+         '2014-06-24T07:45-0700', '2014-06-24T16:45-0700',
+         '2014-06-24T17:30-0700', '2014-06-24T18:45-0700'])
+    poa_global = np.array([22, 204, 324, 342, 196, 17])
+    aoi = np.array([92, 78, 71, 66, 76, 94])
+    zenith = np.array([80, 68, 62, 57, 66, 82])
+    azimuth = np.array([69, 76, 79, 279, 284, 292])
+
+    output = irradiance.gti_dirint(
+        poa_global, aoi, zenith, azimuth, times, surface_tilt=30,
+        surface_azimuth=180)
+
+    # calculated with pvlib after fixing GH3026
+    expected = pd.DataFrame(array(
+        [[83., 352., 22.],
+         [268., 256., 172.],
+         [421., 644., 119.],
+         [405., 340., 220.],
+         [249., 207., 165.],
+         [40., 159., 18.]]),
+        columns=['ghi', 'dni', 'dhi'], index=times)
+    assert_frame_equal(output, expected, atol=1, rtol=0)
 
 
 def test_erbs():

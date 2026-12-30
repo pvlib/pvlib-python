@@ -2,12 +2,8 @@ import pandas as pd
 import pytest
 
 from pvlib.iotools import surfrad
-from tests.conftest import (
-    TESTS_DATA_DIR,
-    assert_frame_equal,
-    RERUNS,
-    RERUNS_DELAY,
-)
+from tests.conftest import TESTS_DATA_DIR, RERUNS, RERUNS_DELAY
+from pandas.testing import assert_frame_equal
 
 testfile = TESTS_DATA_DIR / 'surfrad-slv16001.dat'
 network_testfile = ('ftp://aftp.cmdl.noaa.gov/data/radiation/surfrad/'

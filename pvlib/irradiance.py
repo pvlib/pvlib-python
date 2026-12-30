@@ -267,15 +267,16 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
     -------
     beam : numeric
         Beam component. [Wm⁻²]
-    
+
     Notes
     ------
     Beam irradiance set to zero when AOI > 90°. Negative DNI values
-    are not clipped and will result in negative beam irradiance when 
+    are not clipped and will result in negative beam irradiance when
     AOI < 90°.
     """
-    beam = dni * np.maximum(aoi_projection(surface_tilt, surface_azimuth,
-                                solar_zenith, solar_azimuth), 0)
+    beam = dni * np.maximum(
+        aoi_projection(surface_tilt, surface_azimuth,
+                       solar_zenith, solar_azimuth), 0)
 
     return beam
 

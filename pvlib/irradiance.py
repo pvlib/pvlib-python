@@ -545,7 +545,9 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
 
     Notes
     ------
-    Negative beam irradiation due to AOI > 90° or AOI < 0° is set to zero.
+    Beam irradiance set to zero when AOI > 90°. Negative DNI values
+    are not clipped and will result in negative beam irradiance when
+    AOI < 90°.
     '''
 
     if isinstance(poa_sky_diffuse, dict):

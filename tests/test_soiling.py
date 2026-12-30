@@ -267,6 +267,40 @@ def test_kimber_multiple_manual_washes_with_intraday_index():
     assert result.iloc[49] > 0.0
 
 
+def test_kimber_manual_wash_with_exact_timestamp():
+    """Test manual washes at exact timestamps."""
+    index = pd.date_range(
+        '2021-01-01 00:30', periods=72, freq='1h', tz='Etc/GMT+7'
+    )
+    rainfall = pd.Series(0.0, index=index)
+    wash_timestamp = pd.Timestamp('2021-01-02 14:30', tz='Etc/GMT+7')
+
+    result = kimber(rainfall, manual_wash_dates=[wash_timestamp])
+
+    assert result.iloc[24] > 0.0
+    assert result.loc[wash_timestamp] == 0.0
+    assert result.iloc[39] > 0.0
+
+
+def test_kimber_manual_wash_with_datetime_index():
+    """Test manual washes supplied as a DatetimeIndex."""
+    index = pd.date_range(
+        '2021-01-01 00:30', periods=72, freq='1h', tz='Etc/GMT+7'
+    )
+    rainfall = pd.Series(0.0, index=index)
+    wash_timestamps = pd.DatetimeIndex([
+        '2021-01-02 14:30',
+        '2021-01-03 10:30',
+    ], tz='Etc/GMT+7')
+
+    result = kimber(rainfall, manual_wash_dates=wash_timestamps)
+
+    assert result.loc[wash_timestamps[0]] == 0.0
+    assert result.loc[wash_timestamps[1]] == 0.0
+    assert result.iloc[39] > 0.0
+    assert result.iloc[59] > 0.0
+
+
 def test_kimber_manual_wash_dates_outside_rainfall_index():
     """Test manual wash dates outside the rainfall data range."""
     index = pd.date_range(

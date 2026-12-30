@@ -145,10 +145,12 @@ def kimber(rainfall, cleaning_threshold=6, soiling_loss_rate=0.0015,
     max_soiling : float, default 0.3
         Maximum fraction of energy lost due to soiling. Soiling will build up
         until this value. [unitless]
-    manual_wash_dates : sequence, optional
-        List or tuple of dates as Python ``datetime.date`` when the panels were
-        washed manually. Note there is no grace period after a manual wash, so
-        soiling begins to build up immediately.
+    manual_wash_dates : sequence or pandas.DatetimeIndex, optional
+        Dates as Python ``datetime.date`` objects or exact timestamps when
+        the panels were washed manually. Date objects select the first
+        rainfall observation on that date; timestamps must exactly match
+        the rainfall index. Note there is no grace period after a manual
+        wash, so soiling begins to build up immediately.
     initial_soiling : float, default 0
         Initial fraction of energy lost due to soiling at time zero in the
         `rainfall` series input. [unitless]
@@ -221,14 +223,23 @@ def kimber(rainfall, cleaning_threshold=6, soiling_loss_rate=0.0015,
 
     # manual wash dates
     if manual_wash_dates is not None:
-        # Find the first rainfall observation on each manual wash date.
         rainfall_dates = rainfall.index.date
         for wash_date in manual_wash_dates:
-            wash_date = pd.Timestamp(wash_date).date()
-            wash_indices = np.flatnonzero(rainfall_dates == wash_date)
-            if wash_indices.size:
+            if (isinstance(wash_date, datetime.date)
+                    and not isinstance(wash_date, datetime.datetime)):
+                wash_indices = np.flatnonzero(rainfall_dates == wash_date)
+                if not wash_indices.size:
+                    continue
                 wash_index = wash_indices[0]
-                cleaning.iloc[wash_index] = soiling.iloc[wash_index]
+            else:
+                wash_indices = np.flatnonzero(
+                    rainfall.index == pd.Timestamp(wash_date)
+                )
+                if not wash_indices.size:
+                    continue
+                wash_index = wash_indices[0]
+
+            cleaning.iloc[wash_index] = soiling.iloc[wash_index]
 
     # remove soiling by foward filling cleaning where NaN
     soiling -= cleaning.ffill()

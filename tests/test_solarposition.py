@@ -822,7 +822,7 @@ def test_hour_angle_and_geometric_rise_set_on_dst_days(
         tz, day, latitude, longitude):
     # On days with a DST change, results must not depend on whether a
     # timestamp is before or after the change.
-    times = pd.date_range(f'{day} 04:00', f'{day} 23:00', freq='h', tz=tz)
+    times = pd.date_range(day + ' 04:00', day + ' 23:00', freq='h', tz=tz)
     eot = solarposition.equation_of_time_spencer71(times.dayofyear)
     decl = solarposition.declination_spencer71(times.dayofyear)
 

@@ -16,7 +16,7 @@ Bug fixes
 ~~~~~~~~~
 * :py:func:`pvlib.soiling.kimber` accepts exact timestamps in
   ``manual_wash_dates`` while preserving support for ``datetime.date`` inputs.
-  (:issue:`3053`)
+  (:issue:`3053`, :ghuser:`Athul-205`)
 * :py:func:`pvlib.soiling.kimber` no longer raises a ``KeyError`` when
   ``manual_wash_dates`` are used with intraday rainfall indexes. (:issue:`3052`)
 

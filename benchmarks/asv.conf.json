@@ -43,7 +43,7 @@
     // If missing or the empty string, the tool will be automatically
     // determined by looking for tools on the PATH environment
     // variable.
-    "environment_type": "conda",
+    "environment_type": "virtualenv",
 
     // timeout in seconds for installing any dependencies in environment
     // defaults to 10 min
@@ -58,7 +58,7 @@
 
     // The list of conda channel names to be searched for benchmark
     // dependency packages in the specified order
-    "conda_channels": ["defaults", "conda-forge"],
+    //"conda_channels": ["defaults", "conda-forge"],
 
     // The matrix of dependencies to test.  Each key is the name of a
     // package (in PyPI) and the values are version numbers.  An empty
@@ -115,17 +115,17 @@
         {
             "python": "3.11",
             "build": "",
-            "numpy": "1.23.5",
-            "pandas": "1.5.1",  // first anaconda version to support py 3.11
-            "scipy": "1.9.3",  // first anaconda version to support py 3.11
-            // Note: these don't have a minimum in setup.py
-            "h5py": "3.9.0",  // first anaconda version to support py 3.11
-            "ephem": "4.1.5",  // first anaconda version to support py 3.11
-            "numba": "0.57.0",  // first anaconda version to support py 3.11
+            "numpy": "1.23.2",
+            "pandas": "1.5.0",
+            "scipy": "1.9.2",
+            // Note: these don't have a minimum in pyproject.toml
+            "h5py": "3.9.0",
+            "ephem": "4.1.5",
+            "numba": "0.57.0",
         },
         // latest versions available
         {
-            "python": "3.11",
+            "python": "3.14",
             "build": "",
             "numpy": "",
             "pandas": "",

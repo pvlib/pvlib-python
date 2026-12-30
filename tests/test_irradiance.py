@@ -654,6 +654,46 @@ def test_get_total_irradiance_albedo(
                                       'poa_ground_diffuse']
 
 
+def test_beam_component_negative_dni():
+    # Sun behind plane of array (aoi > 90) with negative DNI -> 0
+    assert irradiance.beam_component(90, 180, 60, 0, -10) == 0
+    # Sun in front of plane of array (aoi = 60) with negative DNI
+    assert_allclose(irradiance.beam_component(0, 180, 60, 180, -10), -5)
+    # Sun parallel to plane of array (aoi = 90)
+    assert_allclose(irradiance.beam_component(0, 180, 90, 180, -10),
+                    0, atol=1e-12)
+    # pandas.Series input
+    dni = pd.Series([-10, -10])
+    zenith = pd.Series([60, 0])
+    azimuth = pd.Series([0, 180])
+    tilt = pd.Series([90, 0])
+    surf_az = pd.Series([180, 180])
+    expected = pd.Series([0.0, -10.0])
+    pd.testing.assert_series_equal(
+        irradiance.beam_component(tilt, surf_az, zenith, azimuth, dni),
+        expected,
+    )
+
+
+def test_poa_components_negative_dni():
+    # Sun behind plane of array (aoi > 90) with negative DNI -> 0
+    res_behind = irradiance.poa_components(120, -10, 50, 10)
+    assert res_behind['poa_direct'] == 0
+    # Sun in front of plane of array (aoi < 90) with negative DNI -> propagates
+    res_front = irradiance.poa_components(0, -10, 50, 10)
+    assert res_front['poa_direct'] == -10
+    # pandas.Series input
+    aoi = pd.Series([120, 0])
+    dni = pd.Series([-10, -10])
+    sky = pd.Series([50, 50])
+    ground = pd.Series([10, 10])
+    res_series = irradiance.poa_components(aoi, dni, sky, ground)
+    pd.testing.assert_series_equal(
+        res_series['poa_direct'],
+        pd.Series([0.0, -10.0], name='poa_direct'),
+    )
+
+
 @pytest.mark.parametrize('model', ['isotropic', 'klucher',
                                    'haydavies', 'reindl',
                                    'perez', 'perez-driesse'])

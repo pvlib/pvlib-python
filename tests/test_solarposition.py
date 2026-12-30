@@ -13,8 +13,13 @@ from numpy.testing import assert_allclose
 from pvlib import solarposition, spa
 from pvlib.location import Location
 
-from .conftest import (assert_frame_equal, assert_series_equal, requires_ephem,
-                       requires_numba, requires_pandas_2_0, requires_spa_c)
+from .conftest import (
+    requires_ephem,
+    requires_numba,
+    requires_pandas_2_0,
+    requires_spa_c,
+)
+from pandas.testing import assert_frame_equal, assert_series_equal
 
 # setup times and locations to be tested.
 times = pd.date_range(start=datetime.datetime(2014, 6, 24),

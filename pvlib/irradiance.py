@@ -2682,8 +2682,8 @@ def _gti_dirint_gte_90(poa_global, aoi, solar_zenith, solar_azimuth,
     kt = kt_prime_gte_90 * _kt_kt_prime_factor(airmass)
     disc_dni = np.maximum(_disc_kn(kt, airmass)[0] * I0, 0)
 
-    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime, solar_zenith,
-                                          False, temp_dew)
+    dni_gte_90 = _dirint_from_dni_ktprime(disc_dni, kt_prime_gte_90,
+                                          solar_zenith, False, temp_dew)
 
     dni_gte_90_proj = dni_gte_90 * tools.cosd(solar_zenith)
     cos_surface_tilt = tools.cosd(surface_tilt)
@@ -3908,6 +3908,10 @@ def louche(ghi, solar_zenith, datetime_or_doy, max_zenith=90):
     datetime_or_doy : numeric, pandas.DatetimeIndex
         Day of year or array of days of year e.g.
         pd.DatetimeIndex.day_of_year, or pd.DatetimeIndex.
+
+    max_zenith : numeric, default 90
+        Maximum value of zenith to allow in DNI calculation. DNI will be
+        set to 0 for times with zenith values greater than ``max_zenith``. [°]
 
     Returns
     -------

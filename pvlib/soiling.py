@@ -147,10 +147,10 @@ def kimber(rainfall, cleaning_threshold=6, soiling_loss_rate=0.0015,
         until this value. [unitless]
     manual_wash_dates : sequence or pandas.DatetimeIndex, optional
         Dates as Python ``datetime.date`` objects or exact timestamps when
-        the panels were washed manually. Date objects select the first
-        rainfall observation on that date; timestamps must exactly match
-        the rainfall index. Note there is no grace period after a manual
-        wash, so soiling begins to build up immediately.
+        the panels were washed manually. Date objects are interpreted as
+        midnight (in the rainfall index timezone, if present); timestamps
+        must exactly match the rainfall index. Note there is no grace period
+        after a manual wash, so soiling begins to build up immediately.
     initial_soiling : float, default 0
         Initial fraction of energy lost due to soiling at time zero in the
         `rainfall` series input. [unitless]
@@ -223,23 +223,12 @@ def kimber(rainfall, cleaning_threshold=6, soiling_loss_rate=0.0015,
 
     # manual wash dates
     if manual_wash_dates is not None:
-        rainfall_dates = rainfall.index.date
-        for wash_date in manual_wash_dates:
-            if (isinstance(wash_date, datetime.date)
-                    and not isinstance(wash_date, datetime.datetime)):
-                wash_indices = np.flatnonzero(rainfall_dates == wash_date)
-                if not wash_indices.size:
-                    continue
-                wash_index = wash_indices[0]
-            else:
-                wash_indices = np.flatnonzero(
-                    rainfall.index == pd.Timestamp(wash_date)
-                )
-                if not wash_indices.size:
-                    continue
-                wash_index = wash_indices[0]
-
-            cleaning.iloc[wash_index] = soiling.iloc[wash_index]
+        rain_tz = rainfall.index.tz
+        # Convert manual wash dates to timestamps in the timezone of rain.
+        manual_wash_dates = pd.DatetimeIndex(
+            manual_wash_dates, tz=rain_tz
+        )
+        cleaning[manual_wash_dates] = soiling[manual_wash_dates]
 
     # remove soiling by foward filling cleaning where NaN
     soiling -= cleaning.ffill()

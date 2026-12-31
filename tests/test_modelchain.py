@@ -1358,6 +1358,39 @@ def test_pvwatts_dc_has_no_operating_current():
         mc.run_model_from_effective_irradiance(data)
 
 
+def test_pvwatts_dc_tuple_has_no_operating_current():
+    array_kwargs = dict(
+        module_parameters=dict(
+            pdc0=320, gamma_pdc=-0.004, V_mp_ref=32, I_mp_ref=10
+        ),
+        temperature_model_parameters=dict(a=-3.47, b=-0.0594, deltaT=3),
+        array_losses_parameters=dict(dc_ohmic_percent=2),
+    )
+    system = PVSystem(
+        arrays=[
+            pvsystem.Array(pvsystem.FixedMount(), **array_kwargs),
+            pvsystem.Array(pvsystem.FixedMount(), **array_kwargs),
+        ],
+        inverter_parameters=dict(pdc0=300),
+    )
+    idx = pd.date_range("2024-06-01", periods=1, tz="UTC")
+    data = (
+        pd.DataFrame(
+            {"effective_irradiance": [800.0], "cell_temperature": [25.0]},
+            index=idx,
+        ),
+        pd.DataFrame(
+            {"effective_irradiance": [800.0], "cell_temperature": [25.0]},
+            index=idx,
+        ),
+    )
+    mc = ModelChain.with_pvwatts(
+        system, Location(32, -111), dc_ohmic_model="dc_ohms_from_percent"
+    )
+    with pytest.raises(ValueError, match="i_mp"):
+        mc.run_model_from_effective_irradiance(data)
+
+
 def test_pvwatts_dc_multiple_strings(pvwatts_dc_pvwatts_ac_system, location,
                                      weather, mocker):
     system = pvwatts_dc_pvwatts_ac_system

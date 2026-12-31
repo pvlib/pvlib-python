@@ -15,7 +15,7 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
-* The AOI projection is now clipped to zero in
+* Beam irradiance product is now set to zero in
   :py:func:`~pvlib.irradiance.beam_component` and
   :py:func:`~pvlib.irradiance.poa_components` when the sun is behind the
   plane of array.

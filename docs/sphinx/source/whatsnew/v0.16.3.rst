@@ -27,7 +27,9 @@ Bug fixes
   change. (:issue:`3026`, :pull:`3028`)
 * Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
    (:issue:`3067`, :pull:`3069`)
-
+* Raise a ``ValueError`` instead of a ``KeyError`` in
+  :py:meth:`~pvlib.modelchain.ModelChain.dc_ohms_from_percent` when the DC
+  model output lacks operating current ``i_mp``. (:issue:`3031`, :pull:`3079`)
 Enhancements
 ~~~~~~~~~~~~
 
@@ -67,3 +69,4 @@ Contributors
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
 * Chahat Bhatia (:ghuser:`chahatbhatia-source`)
+* Rohit Chaudhary (:ghuser:`rohit01678`)

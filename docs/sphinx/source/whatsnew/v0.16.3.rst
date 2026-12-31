@@ -27,6 +27,8 @@ Bug fixes
   change. (:issue:`3026`, :pull:`3028`)
 * Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
    (:issue:`3067`, :pull:`3069`)
+* Fix :py:func:`~pvlib.iotools.get_merra2` returning ``precipitable_water``
+  in mm instead of cm when ``map_variables=True``. (:issue:`3074`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -67,3 +69,4 @@ Contributors
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
 * Chahat Bhatia (:ghuser:`chahatbhatia-source`)
+* Nitesh Kumar (:ghuser:`niteshg97`)

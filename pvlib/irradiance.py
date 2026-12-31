@@ -270,7 +270,7 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
 
     Notes
     ------
-    Negative values of :term:`aoi_projection` are clipped to zero
+    Negative values of cos(AOI) are clipped to zero
     before multiplication by DNI. Negative DNI values are not clipped
     and will result in negative beam irradiance when AOI < 90°.
     """
@@ -551,7 +551,7 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
 
     Notes
     ------
-    Negative values of :term:`aoi_projection` are clipped to zero
+    Negative values of cos(AOI) are clipped to zero
     before multiplication by DNI. Negative DNI values are not clipped
     and will result in negative beam irradiance when AOI < 90°.
     '''

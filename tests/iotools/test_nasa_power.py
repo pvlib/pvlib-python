@@ -1,3 +1,4 @@
+from unittest.mock import Mock, patch
 import pandas as pd
 import pytest
 import pvlib
@@ -206,3 +207,36 @@ def test_get_nasa_power_precipitable_water_unit_conversion():
     assert 0 < mean_pw < 10, (
         f"TQV not converted from kg/m^2 to cm. Got mean={mean_pw}"
     )
+
+
+@pytest.mark.parametrize('param,expected', [
+    ('ghi', 'ALLSKY_SFC_SW_DWN'),
+    ('ALLSKY_SFC_SW_DWN', 'ALLSKY_SFC_SW_DWN'),
+    (['ghi', 'dni'], 'ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI'),
+])
+def test_get_nasa_power_string_parameter(param, expected):
+    fake_response = Mock()
+    fake_response.ok = True
+    fake_response.json.return_value = {
+        'properties': {
+            'parameter': {
+                p: {'2025020200': 0.0} for p in expected.split(',')
+            }
+        },
+        'header': {'fill_value': -999},
+        'times': {},
+        'parameters': {},
+        'geometry': {'coordinates': [7.64, 44.76, 705.88]},
+    }
+    with patch('pvlib.iotools.nasa_power.requests.get',
+               return_value=fake_response) as mock_get:
+        data, _ = pvlib.iotools.get_nasa_power(
+            latitude=44.76,
+            longitude=7.64,
+            start='2025-02-02',
+            end='2025-02-02',
+            parameters=param,
+        )
+    sent_params = mock_get.call_args.kwargs['params']['parameters']
+    assert sent_params == expected
+    assert not data.empty

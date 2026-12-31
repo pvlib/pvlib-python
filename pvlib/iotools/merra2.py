@@ -21,8 +21,13 @@ def _k_to_c(temp_k):
     return temp_k - 273.15
 
 
+def _mm_to_cm(water_mm):
+    return water_mm / 10
+
+
 UNITS = {
     'T2M': _k_to_c,
+    'TQV': _mm_to_cm,
 }
 
 
@@ -80,6 +85,9 @@ def get_merra2(latitude, longitude, start, end, username, password, dataset,
 
     Notes
     -----
+    When ``map_variables=True``, air temperature (``T2M``) is converted from
+    K to °C and precipitable water (``TQV``) from kg/m² (mm) to cm.
+
     The following datasets provide quantities useful for PV modeling:
 
     +------------------------------------+-----------+--------------------+

@@ -1032,23 +1032,39 @@ class ModelChain:
         output of the `dc_model` based on the pvsyst equivalent resistance
         method. Uses a `dc_ohmic_percent` parameter in the `losses_parameters`
         of the PVsystem.
+
+        Requires the DC model output to include operating current (`i_mp`), so
+        it is not compatible with PVWatts DC (which only provides power).
         """
+        message = (
+            "dc_ohms_from_percent requires operating current ('i_mp') in "
+            "the DC model output; PVWatts DC only provides power."
+        )
+
         if isinstance(self.results.dc, tuple):
-            Rw = self.system.dc_ohms_from_percent(unwrap=False)
-            self.results.dc_ohmic_losses = tuple(
-                pvsystem.dc_ohmic_losses(Rw, df['i_mp']).rename(
-                    'p_dc_ohmic_loss')
-                for Rw, df in zip(Rw, self.results.dc)
-            )
+            Rw_tuple = self.system.dc_ohms_from_percent(unwrap=False)
+            losses = []
+            for r_w, df in zip(Rw_tuple, self.results.dc):
+                if "i_mp" not in df:
+                    raise ValueError(message)
+                losses.append(
+                    pvsystem.dc_ohmic_losses(r_w, df["i_mp"]).rename(
+                        "p_dc_ohmic_loss"
+                    )
+                )
+            self.results.dc_ohmic_losses = tuple(losses)
             for df, loss in zip(self.results.dc, self.results.dc_ohmic_losses):
-                df['p_mp'] = df['p_mp'] - loss
+                df["p_mp"] = df["p_mp"] - loss
         else:
+            if "i_mp" not in self.results.dc:
+                raise ValueError(message)
             Rw = self.system.dc_ohms_from_percent()
             self.results.dc_ohmic_losses = pvsystem.dc_ohmic_losses(
-                Rw, self.results.dc['i_mp']
-            ).rename('p_dc_ohmic_loss')
-            self.results.dc['p_mp'] = (self.results.dc['p_mp']
-                                       - self.results.dc_ohmic_losses)
+                Rw, self.results.dc["i_mp"]
+            ).rename("p_dc_ohmic_loss")
+            self.results.dc["p_mp"] = (
+                self.results.dc["p_mp"] - self.results.dc_ohmic_losses
+            )
         return self
 
     def no_dc_ohmic_loss(self):

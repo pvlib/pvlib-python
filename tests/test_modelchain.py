@@ -1341,6 +1341,23 @@ def test_dc_model_user_func(pvwatts_dc_pvwatts_ac_system, location, weather,
     assert not mc.results.ac.empty
 
 
+def test_pvwatts_dc_has_no_operating_current():
+    system = PVSystem(
+        module_parameters=dict(pdc0=320, gamma_pdc=-0.004,
+                               V_mp_ref=32, I_mp_ref=10),
+        losses_parameters=dict(dc_ohmic_percent=2),
+        inverter_parameters=dict(pdc0=300),
+        temperature_model_parameters=dict(a=-3.47, b=-0.0594, deltaT=3),
+    )
+    data = pd.DataFrame(
+        {"effective_irradiance": [800.], "cell_temperature": [25.]},
+        index=pd.date_range("2024-06-01", periods=1, tz="UTC"))
+    mc = ModelChain.with_pvwatts(
+        system, Location(32, -111), dc_ohmic_model="dc_ohms_from_percent")
+    with pytest.raises(ValueError, match="i_mp|[Cc]urrent"):
+        mc.run_model_from_effective_irradiance(data)
+
+
 def test_pvwatts_dc_multiple_strings(pvwatts_dc_pvwatts_ac_system, location,
                                      weather, mocker):
     system = pvwatts_dc_pvwatts_ac_system

@@ -264,7 +264,11 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
         Direct normal irradiance, see :term:`dni`. [Wm⁻²]
 
     Returns
+    -------
+    beam : numeric
+        Beam component. [Wm⁻²]
     """
+
     beam = dni * np.maximum(
         aoi_projection(surface_tilt, surface_azimuth,
                        solar_zenith, solar_azimuth), 0)
@@ -536,6 +540,9 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
         * ``poa_ground_diffuse`` : The ground diffuse component of irradiance
           on a tilted plane. [Wm⁻²]
 
+        If ``poa_sky_diffuse`` is a dict or DataFrame, ``irrads`` will
+        contain additional keys for each of the diffuse components returned by
+        the selected diffuse irradiance model.
     '''
 
     if isinstance(poa_sky_diffuse, dict):

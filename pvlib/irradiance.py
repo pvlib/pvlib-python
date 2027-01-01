@@ -264,15 +264,6 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
         Direct normal irradiance, see :term:`dni`. [Wm⁻²]
 
     Returns
-    -------
-    beam : numeric
-        Beam component. [Wm⁻²]
-
-    Notes
-    ------
-    Negative values of cos(AOI) are clipped to zero
-    before multiplication by DNI. Negative DNI values are not clipped
-    and will result in negative beam irradiance when AOI < 90°.
     """
     beam = dni * np.maximum(
         aoi_projection(surface_tilt, surface_azimuth,

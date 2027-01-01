@@ -37,6 +37,8 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
+* Add reverse transposition gallery example for
+  :py:func:`pvlib.irradiance.gti_dirint`. (:pull:`3040`)
 * Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
 
 
@@ -63,6 +65,7 @@ Maintenance
 Contributors
 ~~~~~~~~~~~~
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
+* Will Holmgren (:ghuser:`wholmgren`)
 * :ghuser:`musaaak`
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)

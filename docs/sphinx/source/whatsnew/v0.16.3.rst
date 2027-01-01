@@ -14,6 +14,14 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
+* :py:func:`pvlib.solarposition.hour_angle` and
+  :py:func:`pvlib.solarposition.sun_rise_set_transit_geometric` no longer
+  return results one hour off for timestamps after a daylight saving time
+  change on the same day. The geometric sunrise, sunset and transit times
+  no longer raise for timezones where the change happens at midnight, and
+  :py:func:`~pvlib.solarposition.hour_angle` no longer raises for an
+  ambiguous local midnight. (:pull:`3000`)
+
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
 * Beam irradiance product is now set to zero in
   :py:func:`~pvlib.irradiance.beam_component` and
@@ -62,6 +70,8 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
+* Chetan Sahney (:ghuser:`Chetansahney`)
+
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
 * Hardik Sachdeva (:ghuser:`hardik817`)

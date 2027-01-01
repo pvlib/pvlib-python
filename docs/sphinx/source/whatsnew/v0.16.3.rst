@@ -15,10 +15,10 @@ Deprecations
 Bug fixes
 ~~~~~~~~~
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
-* Beam irradiance product is now set to 0 in
+* Beam irradiance product is now set to zero in
   :py:func:`~pvlib.irradiance.beam_component` and
-  :py:func:`~pvlib.irradiance.poa_components` when the sun is behind the
-  plane of array.
+  :py:func:`~pvlib.irradiance.poa_components` to avoid positive beam irradiance
+  when DNI is negative and the sun is behind the plane of array.
   (:issue:`2903`, :pull:`3066`)
 * :py:func:`pvlib.pvsystem.sapm` no longer returns ``nan`` for ``v_mp`` and
   ``p_mp`` when ``effective_irradiance`` is zero. (:issue:`3060`, :pull:`3062`)

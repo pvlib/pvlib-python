@@ -264,15 +264,6 @@ def beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth,
         Direct normal irradiance, see :term:`dni`. [Wm⁻²]
 
     Returns
-    -------
-    beam : numeric
-        Beam component. [Wm⁻²]
-
-    Notes
-    ------
-    Beam irradiance set to zero when AOI > 90°. Negative DNI values
-    are not clipped and will result in negative beam irradiance when
-    AOI < 90°.
     """
     beam = dni * np.maximum(
         aoi_projection(surface_tilt, surface_azimuth,
@@ -545,15 +536,6 @@ def poa_components(aoi, dni, poa_sky_diffuse, poa_ground_diffuse):
         * ``poa_ground_diffuse`` : The ground diffuse component of irradiance
           on a tilted plane. [Wm⁻²]
 
-        If ``poa_sky_diffuse`` is a dict or DataFrame, ``irrads`` will
-        contain additional keys for each of the diffuse components returned by
-        the selected diffuse irradiance model.
-
-    Notes
-    ------
-    Beam irradiance is set to zero when AOI > 90°. Negative DNI values
-    are not clipped and will result in negative beam irradiance when
-    AOI < 90°.
     '''
 
     if isinstance(poa_sky_diffuse, dict):

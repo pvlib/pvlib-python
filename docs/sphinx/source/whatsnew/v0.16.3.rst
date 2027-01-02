@@ -38,6 +38,9 @@ Documentation
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
 * Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
+* Clarify in :py:func:`pvlib.soiling.kimber` documentation that
+  ``manual_wash_dates`` accepts exact timestamps as well as
+  ``datetime.date`` inputs. (:issue:`3053`, :ghuser:`Athul-205`)
 
 
 Testing
@@ -62,6 +65,7 @@ Maintenance
 
 Contributors
 ~~~~~~~~~~~~
+* Athul A (:ghuser:`Athul-205`)
 * Hunter Sandoval (:ghuser:`HunterSandoval`)
 * :ghuser:`musaaak`
 * Hardik Sachdeva (:ghuser:`hardik817`)

@@ -39,6 +39,7 @@ Multiple gridded irradiance datasets and weather data with global coverage.
    iotools.get_pvgis_tmy
    iotools.read_pvgis_tmy
    iotools.get_pvgis_hourly
+   iotools.get_pvgis_hourly_irradiance
    iotools.read_pvgis_hourly
    iotools.get_pvgis_horizon
 

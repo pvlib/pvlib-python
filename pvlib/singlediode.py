@@ -184,10 +184,11 @@ def bishop88(diode_voltage, photocurrent, saturation_current,
         brk_pwr_2 = np.power(brk_term, -breakdown_exp - 2)
         brk_fctr = breakdown_factor * g_sh
         grad_i_brk = brk_fctr * (brk_pwr + diode_voltage *
-                                 -breakdown_exp * brk_pwr_1)
-        grad2i_brk = (brk_fctr * -breakdown_exp        # noqa: W503
-                      * (2 * brk_pwr_1 + diode_voltage   # noqa: W503
-                         * (-breakdown_exp - 1) * brk_pwr_2))  # noqa: W503
+                                 breakdown_exp / breakdown_voltage * brk_pwr_1)
+        grad2i_brk = (brk_fctr * breakdown_exp / breakdown_voltage
+                      * (2 * brk_pwr_1 + diode_voltage
+                         * (breakdown_exp + 1) / breakdown_voltage
+                         * brk_pwr_2))
         grad_i = -g_diode - g_sh - grad_i_recomb - grad_i_brk  # di/dvd
         grad_v = 1.0 - grad_i * resistance_series  # dv/dvd
         # dp/dv = d(iv)/dv = v * di/dv + i

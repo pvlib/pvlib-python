@@ -117,6 +117,21 @@ def test_numerical_precision():
     assert np.allclose(expected['grad_p'], results[6])
     assert np.allclose(expected['grad2p'], results[7])
 
+    # gradients with reverse breakdown, at diode voltages of -4, -2 and 2 V.
+    # Expected values from differentiating the equation in the bishop88
+    # docstring with SymPy, evaluated with 40 digits.
+    results = bishop88(np.array([-4., -2., 2.]), *ARGS, breakdown_factor=0.1,
+                       breakdown_voltage=-5.5, breakdown_exp=3.28,
+                       gradients=True)
+    expected = [
+        [-0.20888679124428, -0.00674893687886, -0.00299207655797],  # grad_i
+        [1.07728811276038, 1.00249710664518, 1.00110706832645],  # grad_v
+        [-0.19390058125587, -0.00673212604219, -0.00298876778782],  # grad
+        [7.16369391079566, 5.90072304744689, 5.85837790264096],  # grad_p
+        [-3.73092326860733, -0.03618972531395, -0.00599090804380],  # grad2p
+    ]
+    np.testing.assert_allclose(results[3:], expected, rtol=1e-10)
+
 
 if __name__ == '__main__':  # pragma: no cover
     expected = generate_numerical_precision()

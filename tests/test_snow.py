@@ -17,6 +17,16 @@ def test_fully_covered_nrel():
                          index=dt)
     fully_covered = snow.fully_covered_nrel(snowfall_data)
     assert_series_equal(expected, fully_covered)
+    # Spring-forward DST transition in America/Denver (2024-03-10 has 23 hours)
+    # Start at 2024-03-11 00:00, t_prev = 2024-03-10 00:00 (23 h earlier),
+    # so 23.5 cm exceeds the default 1.0 cm/h threshold (23.5 / 23 > 1.0),
+    # whereas dividing by 24 h would falsely evaluate to False.
+    dt_dst = pd.date_range(start="2024-03-11", periods=3, freq="D",
+                           tz="America/Denver")
+    snowfall_dst = pd.Series([23.5, 0.0, 48.0], index=dt_dst)
+    expected_dst = pd.Series([True, False, True], index=dt_dst)
+    fully_covered_dst = snow.fully_covered_nrel(snowfall_dst)
+    assert_series_equal(expected_dst, fully_covered_dst)
 
 
 def test_fully_covered_nrel_with_snow_depth():

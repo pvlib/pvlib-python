@@ -27,7 +27,7 @@ def fully_covered_nrel(snowfall, snow_depth=None, threshold_snowfall=1.,
     Parameters
     ----------
     snowfall: Series
-        Snowfall in each time period. [cm]
+        Snowfall in each time period [cm]. Index must be timezone-aware.
     snow_depth: Series, optional
         Snow depth on the ground at the beginning of each time period.
         Must have the same index as ``snowfall``. [cm]
@@ -35,7 +35,7 @@ def fully_covered_nrel(snowfall, snow_depth=None, threshold_snowfall=1.,
         Hourly snowfall above which the row is fully covered for that hour.
         [cm/hr]
     threshold_depth: float, default 1.0
-        Snow depth on the ground, above which snow can affect the modules. [cm]
+        Snow depth on the ground. [cm]
 
     Returns
     ----------
@@ -47,8 +47,12 @@ def fully_covered_nrel(snowfall, snow_depth=None, threshold_snowfall=1.,
     -----
     Implements the model described in [1]_ with minor improvements in [2]_.
 
-    ``snow_depth`` is used to return `False` (not fully covered) when snow
-    is less than ``threshold_depth``. This check is described in [2]_ as needed
+    When ``snow_depth`` is not provided, a panel is fully covered when
+    ``snowfall`` exceeds ``threshold_snowfall``.
+
+    When ``snow_depth`` is not provided, a panel is fully covered when
+    ``snowfall`` exceeds ``threshold_snowfall`` and ``snow_depth`` exceeds
+    ``threshold_depth``. This check is described in [2]_ as needed
     for systems with low tilt angle.
 
     References
@@ -66,7 +70,13 @@ def fully_covered_nrel(snowfall, snow_depth=None, threshold_snowfall=1.,
     # otherwise the first snowfall value is ignored
     freq = _pandas_infer_freq_BaseOffset_transition_handler(snowfall.index)
     if freq is not None:
-        timedelta = pd.tseries.frequencies.to_offset(freq) / pd.Timedelta('1h')
+        offset = pd.tseries.frequencies.to_offset(freq)
+        t0 = snowfall.index[0]
+        # handle the rare case when t[0] falls on a DST transition
+        # strip the timezone, substract offset, then re-localize
+        t_prev = (t0.tz_localize(None) - offset).tz_localize(
+            t0.tz, ambiguous=False, nonexistent="shift_forward")
+        timedelta = (t0 - t_prev) / pd.Timedelta("1h")
         hourly_snow_rate.iloc[0] = snowfall.iloc[0] / timedelta
     else:  # can't infer frequency from index
         hourly_snow_rate.iloc[0] = 0  # replaces NaN

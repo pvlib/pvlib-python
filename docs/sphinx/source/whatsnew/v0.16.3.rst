@@ -14,7 +14,8 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
-* Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
+* Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model
+ from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
 * Beam irradiance product is now set to zero in
   :py:func:`~pvlib.irradiance.beam_component` and
   :py:func:`~pvlib.irradiance.poa_components` to avoid positive beam irradiance
@@ -26,7 +27,9 @@ Bug fixes
   the angle of incidence is 90 degrees or more. The number of NaN values may also
   change. (:issue:`3026`, :pull:`3028`)
 * Fix sign of ``dEgdT`` term in :py:func:`pvlib.ivtools.sdm.fit_desoto_sandia`
-   (:issue:`3067`, :pull:`3069`)
+  (:issue:`3067`, :pull:`3069`)
+* Fix :py:func:`pvlib.snow.fully_covered_nrel` to be compatible with pandas 3
+  (:issue`3070`, :pull:`3081`)
 
 Enhancements
 ~~~~~~~~~~~~
@@ -37,7 +40,8 @@ Documentation
 * Document how :py:class:`~pvlib.modelchain.ModelChain`
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
-* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
+* Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`.
+  (:issue:`3046`, :pull:`3051`)
 
 
 Testing
@@ -67,3 +71,4 @@ Contributors
 * Hardik Sachdeva (:ghuser:`hardik817`)
 * Durgaprasad M R (:ghuser:`durgaprasad-mr`)
 * Chahat Bhatia (:ghuser:`chahatbhatia-source`)
+* Cliff Hansen (:ghuuser:`cwhanse`)

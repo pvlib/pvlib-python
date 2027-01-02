@@ -2,6 +2,7 @@
 tests for pvlib/iotools/merra2.py
 """
 
+import numpy as np
 import pandas as pd
 import pytest
 import pvlib
@@ -73,6 +74,36 @@ def expected_meta():
             # 'Request_time': '2026-08-05 12:35:09'
         }
     }
+
+
+@pytest.mark.parametrize('kwargs, column, values', [
+    ({}, 'precipitable_water', [2.5, 0., 1.275, np.nan]),
+    ({'map_variables': True}, 'precipitable_water', [2.5, 0., 1.275, np.nan]),
+    ({'map_variables': False}, 'TQV', [25., 0., 12.75, np.nan]),
+])
+def test_get_merra2_precipitable_water(requests_mock, kwargs, column, values):
+    requests_mock.post(
+        'https://urs.earthdata.nasa.gov/api/users/find_or_create_token',
+        json={'access_token': 'token'})
+    # TQV is in kg/m² (mm of water), while pvlib uses cm.
+    requests_mock.get('https://api.giovanni.earthdata.nasa.gov/timeseries',
+                      text='lat,40.0\nlon,-80.0\nunit,kg m-2\nundef,1e+15\n\n'
+                           'Timestamp (UTC),Data\n'
+                           '2020-06-01 15:30:00,25.0\n'
+                           '2020-06-01 16:30:00,0.0\n'
+                           '2020-06-01 17:30:00,12.75\n'
+                           '2020-06-01 18:30:00,1e+15\n')
+
+    data, meta = pvlib.iotools.get_merra2(
+        40, -80, '2020-06-01 15:00', '2020-06-01 19:00',
+        username='user', password='password', dataset='M2T1NXSLV.5.12.4',
+        variables=['TQV'], **kwargs)
+
+    index = pd.date_range('2020-06-01 15:30', periods=4, freq='h', tz='UTC',
+                          name='Timestamp (UTC)')
+    expected = pd.DataFrame({column: values}, index=index)
+    pd.testing.assert_frame_equal(data, expected, check_freq=False)
+    assert meta['TQV']['unit'] == 'kg m-2'
 
 
 @requires_earthdata_credentials

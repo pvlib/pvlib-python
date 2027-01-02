@@ -118,6 +118,10 @@ def get_nasa_power(latitude, longitude, start, end,
     start = pd.Timestamp(start)
     end = pd.Timestamp(end)
 
+    # Allow specifying single parameters as string
+    if isinstance(parameters, str):
+        parameters = [parameters]
+
     # allow the use of pvlib parameter names
     parameter_dict = {v: k for k, v in VARIABLE_MAP.items()}
     parameters = [parameter_dict.get(p, p) for p in parameters]

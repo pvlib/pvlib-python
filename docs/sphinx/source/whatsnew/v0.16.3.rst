@@ -14,12 +14,6 @@ Deprecations
 
 Bug fixes
 ~~~~~~~~~
-* :py:func:`pvlib.soiling.kimber` accepts exact timestamps in
-  ``manual_wash_dates`` while preserving midnight-based matching for
-  ``datetime.date`` inputs. (:issue:`3053`, :ghuser:`Athul-205`)
-* :py:func:`pvlib.soiling.kimber` no longer raises a ``KeyError`` when
-  ``manual_wash_dates`` are used with intraday rainfall indexes. (:issue:`3052`)
-
 * Fix :py:attr:`pvlib.modelchain.ModelChain.ac_model` assigning ``'adr'`` model from substrings such as ``'a'`` or ``''`` . (:issue:`3030`, :pull:`3043`)
 * Beam irradiance product is now set to 0 in
   :py:func:`~pvlib.irradiance.beam_component` and
@@ -44,6 +38,9 @@ Documentation
   ``spectral_model='first_solar'`` gets its required inputs (coefficients
   and precipitable water). (:issue:`2259`, :pull:`3003`)
 * Document the ``max_zenith`` parameter of :py:func:`pvlib.irradiance.louche`. (:issue:`3046`, :pull:`3051`)
+* Clarify in :py:func:`pvlib.soiling.kimber` documentation that
+  ``manual_wash_dates`` accepts exact timestamps as well as
+  ``datetime.date`` inputs. (:issue:`3053`, :ghuser:`Athul-205`)
 
 
 Testing

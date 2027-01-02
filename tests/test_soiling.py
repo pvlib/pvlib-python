@@ -231,30 +231,23 @@ def test_kimber_initial_soil(greensboro_rain, expected_kimber_initial_soil):
     assert np.allclose(norain.values, expected_kimber_initial_soil)
 
 
-def test_kimber_manual_wash_date_with_intraday_index():
+def test_kimber_manual_wash_dates_with_intraday_index():
     """Date-only manual washes retain midnight-based matching."""
     index = pd.date_range(
         '2021-01-01 00:30', periods=72, freq='1h', tz='Etc/GMT+7'
     )
     rainfall = pd.Series(0.0, index=index)
 
+    # single date-only manual wash
     with pytest.raises(KeyError):
         kimber(rainfall, manual_wash_dates=[datetime.date(2021, 1, 2)])
 
-
-def test_kimber_multiple_manual_wash_dates_with_intraday_index():
-    """Date-only manual washes retain midnight-based matching."""
-    index = pd.date_range(
-        '2021-01-01 00:30', periods=72, freq='1h', tz='Etc/GMT+7'
-    )
-    rainfall = pd.Series(0.0, index=index)
-    wash_dates = [
-        datetime.date(2021, 1, 2),
-        datetime.date(2021, 1, 3),
-    ]
-
+    # multiple date-only manual washes
     with pytest.raises(KeyError):
-        kimber(rainfall, manual_wash_dates=wash_dates)
+        kimber(rainfall, manual_wash_dates=[
+            datetime.date(2021, 1, 2),
+            datetime.date(2021, 1, 3),
+        ])
 
 
 def test_kimber_manual_wash_with_exact_timestamp():
